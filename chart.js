@@ -427,6 +427,7 @@
       this.points = [];
       this.baselineBpm = null;
       this.baselineTemp = null;
+      this.lieBpmThreshold = 12;
       this.showBaseline = true;
       this._dirty = true;
       this._rafId = null;
@@ -445,6 +446,12 @@
 
     setShowBaseline(visible) {
       this.showBaseline = Boolean(visible);
+      this.requestDraw();
+    }
+
+    setLieThreshold(deltaBpm) {
+      var val = Number(deltaBpm);
+      this.lieBpmThreshold = Number.isFinite(val) && val > 0 ? val : 12;
       this.requestDraw();
     }
 
@@ -509,6 +516,9 @@
         if (this.baselineBpm !== null) {
           bMin = Math.min(bMin, this.baselineBpm);
           bMax = Math.max(bMax, this.baselineBpm);
+          if (this.showBaseline) {
+            bMax = Math.max(bMax, this.baselineBpm + this.lieBpmThreshold + 4);
+          }
         }
         if (this.baselineTemp !== null) {
           tMin = Math.min(tMin, this.baselineTemp);
@@ -611,6 +621,25 @@
             ctx.textAlign = 'left';
             ctx.textBaseline = 'bottom';
             ctx.fillText('Base ' + this.baselineBpm + ' BPM', padLeft + 6, Math.max(padTop + 12, bBaseY - 3));
+          }
+
+          var lieThreshBpm = this.baselineBpm + this.lieBpmThreshold;
+          var lieThreshY = padTop + plotH - ((lieThreshBpm - bpmMin) / (bpmMax - bpmMin || 1)) * plotH;
+          if (lieThreshY >= padTop && lieThreshY <= padTop + plotH) {
+            ctx.setLineDash([2, 4]);
+            ctx.lineWidth = 1.3;
+            ctx.strokeStyle = 'rgba(239, 68, 68, 0.72)';
+            ctx.beginPath();
+            ctx.moveTo(padLeft, lieThreshY);
+            ctx.lineTo(padLeft + plotW, lieThreshY);
+            ctx.stroke();
+
+            ctx.fillStyle = '#f87171';
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'bottom';
+            ctx.fillText('Soglia Bugia ' + lieThreshBpm + ' BPM', padLeft + 6, Math.max(padTop + 12, lieThreshY - 3));
+            ctx.setLineDash([6, 4]);
+            ctx.lineWidth = 1.4;
           }
         }
 

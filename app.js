@@ -81,6 +81,10 @@
       cmdRestart: document.getElementById('cmd-restart'),
       cmdDump: document.getElementById('cmd-dump'),
       cmdErase: document.getElementById('cmd-erase'),
+      verdictPill: document.getElementById('verdict-pill'),
+      verdictDot: document.getElementById('verdict-dot'),
+      verdictLabel: document.getElementById('verdict-label'),
+      thresholdSelect: document.getElementById('threshold-select'),
       sessionHint: document.getElementById('session-hint'),
 
       simStrip: document.getElementById('simulator-strip'),
@@ -141,7 +145,9 @@
       transport: 'none', // 'none' | 'serial' | 'simulator'
       flashRecords: [],
       lastStatus: 3,
+      lastSample: null,
       lastTrendPushAt: 0,
+      lieBpmThreshold: 12,
       showBaseline: true,
       collapsedSections: {
         flash: true,
@@ -195,6 +201,7 @@
         if (state.transport === 'serial') {
           state.transport = 'none';
         }
+        state.lastSample = null;
         parser.reset();
         updateConnectionUI();
         setDisconnectedStatus();
@@ -315,11 +322,64 @@
       }, 4200);
     }
 
+    function setVerdict(kind, text) {
+      var pillMap = {
+        truth: 'verdict-truth',
+        lie: 'verdict-lie',
+        motion: 'verdict-motion',
+        cal: 'verdict-cal',
+        idle: 'verdict-idle'
+      };
+      var dotMap = {
+        truth: 'bg-green-400 shadow-[0_0_8px_rgba(74,222,128,0.85)]',
+        lie: 'bg-red-500 shadow-[0_0_10px_rgba(239,68,68,0.95)]',
+        motion: 'bg-amber-400',
+        cal: 'bg-blue-400',
+        idle: 'bg-slate-400'
+      };
+      els.verdictPill.className = 'liquid-glass section-card flex flex-wrap items-center justify-between gap-3 rounded-3xl px-5 py-3.5 ' + (pillMap[kind] || 'verdict-idle');
+      els.verdictDot.className = 'h-3.5 w-3.5 shrink-0 rounded-full ' + (dotMap[kind] || 'bg-slate-400');
+      els.verdictLabel.textContent = text;
+    }
+
+    function updateVerdict(sample) {
+      if (!sample || state.transport === 'none' || sample.status === 3) {
+        setVerdict('idle', 'In attesa');
+        return;
+      }
+      if (sample.status === 1) {
+        setVerdict('motion', 'Movimento');
+        return;
+      }
+      if (sample.status === 2) {
+        setVerdict('cal', 'Calibrazione');
+        return;
+      }
+      if (state.baseline.bpm === null || state.baseline.temp === null) {
+        setVerdict('idle', 'In attesa');
+        return;
+      }
+
+      var deltaBpm = sample.bpm - state.baseline.bpm;
+      var deltaTempDrop = state.baseline.temp - sample.temp;
+      var isLie =
+        deltaBpm >= state.lieBpmThreshold ||
+        (deltaBpm >= Math.round(state.lieBpmThreshold * 0.65) && deltaTempDrop >= 0.5) ||
+        deltaTempDrop >= 1.0;
+
+      if (isLie) {
+        setVerdict('lie', 'Possibile Bugia');
+      } else {
+        setVerdict('truth', 'Verità');
+      }
+    }
+
     function setDisconnectedStatus() {
       els.statusPill.className = 'liquid-pill status-pill-idle inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-semibold';
       els.statusDot.className = 'h-2.5 w-2.5 rounded-full bg-slate-400';
       els.statusLabel.textContent = 'Disconnesso';
       els.sessionHint.innerHTML = 'Collega il dispositivo via USB o attiva il Simulatore, poi premi <strong>Avvia</strong>.';
+      setVerdict('idle', 'In attesa');
     }
 
     function updateSystemStatus(statusCode) {
@@ -458,7 +518,9 @@
       }
 
       state.lastStatus = sample.status;
+      state.lastSample = sample;
       updateSystemStatus(sample.status);
+      updateVerdict(sample);
 
       els.kpiBpm.textContent = String(sample.bpm);
       els.kpiTemp.textContent = sample.temp.toFixed(1);
@@ -721,6 +783,7 @@
       if (state.transport === 'simulator') {
         simulator.stop();
         state.transport = 'none';
+        state.lastSample = null;
         parser.reset();
         updateConnectionUI();
         setDisconnectedStatus();
@@ -763,6 +826,7 @@
 
       parser.reset();
       state.lastStatus = 3;
+      state.lastSample = null;
       state.lastTrendPushAt = 0;
       state.baseline = {
         bpm: null,
@@ -802,6 +866,7 @@
         setDisconnectedStatus();
       } else {
         updateSystemStatus(3);
+        setVerdict('idle', 'In attesa');
       }
 
       showToast('Sessione riavviata.', 'success');
@@ -874,6 +939,15 @@
       state.showBaseline = !state.showBaseline;
       this.setAttribute('aria-pressed', state.showBaseline ? 'true' : 'false');
       trendChart.setShowBaseline(state.showBaseline);
+    });
+
+    els.thresholdSelect.addEventListener('change', function () {
+      var val = Number(this.value) || 12;
+      state.lieBpmThreshold = val;
+      trendChart.setLieThreshold(val);
+      if (state.lastSample) {
+        updateVerdict(state.lastSample);
+      }
     });
 
     els.btnClearTrend.addEventListener('click', function () {

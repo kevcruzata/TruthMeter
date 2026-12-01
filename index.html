@@ -31,34 +31,33 @@
 <body class="min-h-screen font-sans text-slate-100 antialiased selection:bg-blue-500/30 selection:text-white">
   <!-- Initial Landing / Start Screen -->
   <section id="landing-screen" class="relative z-10 flex min-h-screen flex-col items-center justify-center px-4 py-10">
-    <div class="flex w-full max-w-xl flex-col items-center gap-7 px-8 py-10 text-center">
-      <img
-        src="basys_mx3.png"
-        alt="TruthMeter — Basys MX3"
-        class="mx-auto max-h-44 w-auto select-none object-contain drop-shadow-[0_16px_34px_rgba(0,0,0,0.72)] sm:max-h-52"
-      >
+    <div class="flex w-full max-w-2xl flex-col items-center justify-center text-center">
+      <div class="relative inline-block">
+        <img
+          src="basys_mx3.png"
+          alt="TruthMeter — Basys MX3"
+          class="mx-auto max-h-60 w-auto select-none object-contain drop-shadow-[0_18px_36px_rgba(0,0,0,0.75)] sm:max-h-72"
+        >
 
-      <button
-        id="btn-start-testing"
-        type="button"
-        class="liquid-btn liquid-btn-primary inline-flex items-center gap-3 rounded-full px-8 py-3.5 text-base font-semibold tracking-tight text-white"
-      >
-        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <path d="M8 5.14v14l11-7-11-7z"></path>
-        </svg>
-        <span>Start Testing</span>
-      </button>
-
-      <div class="space-y-0.5 text-xs leading-snug text-slate-300/80">
-        <p class="font-semibold text-slate-100">Progetto in ProMC 2026-2027</p>
-        <p>Voltjan Dollamaja · Kevin Cruzata · Natalia Cvetkov</p>
-        <p class="font-medium text-slate-300/70">Studenti - I2A</p>
+        <div class="absolute inset-x-0 bottom-[3%] flex justify-center">
+          <button
+            id="btn-start-testing"
+            type="button"
+            class="liquid-btn liquid-btn-success inline-flex min-w-[200px] items-center justify-center gap-2.5 rounded-full px-7 py-3 text-base font-bold tracking-tight text-white shadow-2xl"
+          >
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M8 5.14v14l11-7-11-7z"></path>
+            </svg>
+            <span>Start Testing</span>
+          </button>
+        </div>
       </div>
     </div>
   </section>
 
   <!-- Main Dashboard (hidden until Start Testing) -->
-  <div id="app-dashboard" class="relative z-10 mx-auto hidden w-full max-w-[1440px] flex-col px-4 py-3 sm:px-5">
+  <div id="app-dashboard" class="relative z-10 mx-auto hidden min-h-screen w-full max-w-[1440px] flex-col px-4 py-4 sm:px-6">
+    <div class="my-auto flex w-full flex-col">
     <!-- Unsupported Browser Warning Banner -->
     <div id="browser-warning" role="alert" class="liquid-glass mb-3 hidden items-start gap-3 rounded-2xl bg-amber-950/55 px-4 py-2.5 text-sm text-amber-100">
       <svg class="mt-0.5 h-5 w-5 shrink-0 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -79,6 +78,24 @@
         <!-- Main Connection Card -->
         <header class="liquid-glass flex flex-col items-center gap-2.5 rounded-3xl px-4 py-3">
           <div class="relative flex w-full items-start justify-center">
+            <!-- Theme Toggle Button (Dark / Light) -->
+            <button
+              id="btn-theme-toggle"
+              type="button"
+              aria-pressed="false"
+              aria-label="Passa al tema chiaro"
+              title="Cambia tema chiaro/scuro"
+              class="theme-toggle-btn absolute top-0 left-0"
+            >
+              <svg id="icon-sun" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4"></circle>
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+              </svg>
+              <svg id="icon-moon" class="hidden h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+              </svg>
+            </button>
+
             <img
               src="basys_mx3.png"
               alt="TruthMeter — Basys MX3 Lie Detector"
@@ -178,80 +195,100 @@
         </section>
       </div>
 
-      <!-- Right Column: Smaller Non-Collapsible Frequenza Cardiaca & Temperatura Cards -->
-      <section id="vitals-section" aria-label="Parametri vitali" class="grid grid-cols-2 gap-3 lg:col-span-5">
-        <!-- 1. Frequenza Cardiaca -->
-        <article id="section-bpm" data-section="bpm" class="liquid-glass section-card flex flex-col justify-between gap-3 rounded-3xl p-4">
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-1.5">
-              <h2 class="text-sm font-bold text-white sm:text-base">Frequenza Cardiaca</h2>
-              <div class="info-trigger">
-                <button type="button" class="info-icon-btn" aria-label="Dettagli sensore battito cardiaco">
-                  <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <circle cx="12" cy="12" r="10"></circle>
-                    <line x1="12" y1="8" x2="12" y2="12"></line>
-                    <line x1="12" y1="16" x2="12.01" y2="16"></line>
-                  </svg>
-                </button>
-                <div class="info-tooltip info-tooltip-right" role="tooltip">
-                  <strong class="text-white">B29</strong> – Heartbeat Sensor (sensore ottico analogico)
+      <!-- Right Column: Frequenza Cardiaca & Temperatura + Larger Verdict Card Underneath -->
+      <div class="flex flex-col gap-3 lg:col-span-5">
+        <section id="vitals-section" aria-label="Parametri vitali" class="grid flex-1 grid-cols-2 gap-3">
+          <!-- 1. Frequenza Cardiaca -->
+          <article id="section-bpm" data-section="bpm" class="liquid-glass section-card flex flex-col justify-between gap-3 rounded-3xl p-4">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <h2 class="text-sm font-bold text-white sm:text-base">Frequenza Cardiaca</h2>
+                <div class="info-trigger">
+                  <button type="button" class="info-icon-btn" aria-label="Dettagli sensore battito cardiaco">
+                    <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="12" cy="12" r="10"></circle>
+                      <line x1="12" y1="8" x2="12" y2="12"></line>
+                      <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                    </svg>
+                  </button>
+                  <div class="info-tooltip info-tooltip-right" role="tooltip">
+                    <strong class="text-white">B29</strong> – Heartbeat Sensor (sensore ottico analogico)
+                  </div>
                 </div>
+              </div>
+
+              <div id="heart-icon" class="icon-badge-heart flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl" aria-hidden="true">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"></path>
+                </svg>
               </div>
             </div>
 
-            <div id="heart-icon" class="icon-badge-heart flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl" aria-hidden="true">
-              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"></path>
-              </svg>
+            <div class="flex items-baseline gap-2">
+              <span id="kpi-bpm" class="tabular text-4xl font-extrabold tracking-tight text-white xl:text-5xl">--</span>
+              <span class="text-base font-semibold text-red-500">BPM</span>
             </div>
-          </div>
 
-          <div class="flex items-baseline gap-2">
-            <span id="kpi-bpm" class="tabular text-4xl font-extrabold tracking-tight text-white xl:text-5xl">--</span>
-            <span class="text-base font-semibold text-red-500">BPM</span>
-          </div>
+            <div>
+              <span id="kpi-bpm-base" class="liquid-pill inline-block rounded-full px-2.5 py-1 text-xs font-medium text-slate-300">Baseline: --</span>
+            </div>
+          </article>
 
-          <div>
-            <span id="kpi-bpm-base" class="liquid-pill inline-block rounded-full px-2.5 py-1 text-xs font-medium text-slate-300">Baseline: --</span>
-          </div>
-        </article>
-
-        <!-- 2. Temperatura -->
-        <article id="section-temp" data-section="temp" class="liquid-glass section-card flex flex-col justify-between gap-3 rounded-3xl p-4">
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-1.5">
-              <h2 class="text-sm font-bold text-white sm:text-base">Temperatura</h2>
-              <div class="info-trigger">
-                <button type="button" class="info-icon-btn" aria-label="Dettagli sensore di temperatura">
-                  <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <circle cx="12" cy="12" r="10"></circle>
-                    <line x1="12" y1="8" x2="12" y2="12"></line>
-                    <line x1="12" y1="16" x2="12.01" y2="16"></line>
-                  </svg>
-                </button>
-                <div class="info-tooltip info-tooltip-right" role="tooltip">
-                  <strong class="text-white">B31</strong> – NTC 10k (termistore analogico)
+          <!-- 2. Temperatura -->
+          <article id="section-temp" data-section="temp" class="liquid-glass section-card flex flex-col justify-between gap-3 rounded-3xl p-4">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <h2 class="text-sm font-bold text-white sm:text-base">Temperatura</h2>
+                <div class="info-trigger">
+                  <button type="button" class="info-icon-btn" aria-label="Dettagli sensore di temperatura">
+                    <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="12" cy="12" r="10"></circle>
+                      <line x1="12" y1="8" x2="12" y2="12"></line>
+                      <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                    </svg>
+                  </button>
+                  <div class="info-tooltip info-tooltip-right" role="tooltip">
+                    <strong class="text-white">B31</strong> – NTC 10k (termistore analogico)
+                  </div>
                 </div>
+              </div>
+
+              <div class="icon-badge-temp flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl" aria-hidden="true">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M15 13V5a3 3 0 0 0-6 0v8a5 5 0 1 0 6 0zm-3-9a1 1 0 0 1 1 1v4h-2V5a1 1 0 0 1 1-1z"></path>
+                </svg>
               </div>
             </div>
 
-            <div class="icon-badge-temp flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl" aria-hidden="true">
-              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M15 13V5a3 3 0 0 0-6 0v8a5 5 0 1 0 6 0zm-3-9a1 1 0 0 1 1 1v4h-2V5a1 1 0 0 1 1-1z"></path>
-              </svg>
+            <div class="flex items-baseline gap-2">
+              <span id="kpi-temp" class="tabular text-4xl font-extrabold tracking-tight text-white xl:text-5xl">--.-</span>
+              <span class="text-base font-semibold text-blue-400">°C</span>
             </div>
+
+            <div>
+              <span id="kpi-temp-base" class="liquid-pill inline-block rounded-full px-2.5 py-1 text-xs font-medium text-slate-300">Baseline: --</span>
+            </div>
+          </article>
+        </section>
+
+        <!-- Larger Verdict Card Underneath BPM & Temperatura -->
+        <div id="verdict-pill" role="status" aria-live="polite" class="liquid-glass section-card verdict-idle flex flex-wrap items-center justify-between gap-3 rounded-3xl px-5 py-3.5">
+          <div class="flex items-center gap-3">
+            <span id="verdict-dot" class="h-3.5 w-3.5 shrink-0 rounded-full bg-slate-400"></span>
+            <span id="verdict-label" class="text-xl font-extrabold tracking-tight sm:text-2xl">In attesa</span>
           </div>
 
-          <div class="flex items-baseline gap-2">
-            <span id="kpi-temp" class="tabular text-4xl font-extrabold tracking-tight text-white xl:text-5xl">--.-</span>
-            <span class="text-base font-semibold text-blue-400">°C</span>
+          <div class="liquid-pill flex items-center gap-1.5 rounded-full px-3 py-0.5 text-xs font-medium text-slate-200">
+            <label for="threshold-select" class="text-slate-400">Soglia</label>
+            <select id="threshold-select" aria-label="Seleziona soglia BPM per possibile bugia" class="liquid-select cursor-pointer bg-transparent font-semibold text-white outline-none">
+              <option value="8">+8 BPM</option>
+              <option value="12" selected>+12 BPM</option>
+              <option value="16">+16 BPM</option>
+              <option value="20">+20 BPM</option>
+            </select>
           </div>
-
-          <div>
-            <span id="kpi-temp-base" class="liquid-pill inline-block rounded-full px-2.5 py-1 text-xs font-medium text-slate-300">Baseline: --</span>
-          </div>
-        </article>
-      </section>
+        </div>
+      </div>
     </div>
 
     <main class="flex flex-col">
@@ -283,7 +320,7 @@
                 <span>Auto-scala</span>
               </label>
 
-              <select id="ppg-window" aria-label="Finestra campioni oscilloscopio" class="liquid-pill cursor-pointer rounded-full px-2.5 py-1 text-xs font-semibold text-slate-200 outline-none">
+              <select id="ppg-window" aria-label="Finestra campioni oscilloscopio" class="liquid-pill liquid-select cursor-pointer rounded-full text-xs font-semibold text-slate-200 outline-none">
                 <option value="200">200 camp.</option>
                 <option value="400" selected>400 camp.</option>
                 <option value="800">800 camp.</option>
@@ -484,6 +521,12 @@
         </div>
       </article>
     </main>
+
+      <!-- Single-line Centered Footer Credits -->
+      <footer class="mt-5 pb-1 text-center text-xs font-medium text-slate-300/75">
+        Progetto in ProMC 2026-2027 · Voltjan Dollamaja, Kevin Cruzata, Natalia Cvetkov · Studenti - I2A
+      </footer>
+    </div>
   </div>
 
   <!-- Floating Toast Container -->
