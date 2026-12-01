@@ -31,27 +31,25 @@
 <body class="min-h-screen font-sans text-slate-100 antialiased selection:bg-blue-500/30 selection:text-white">
   <!-- Initial Landing / Start Screen -->
   <section id="landing-screen" class="relative z-10 flex min-h-screen flex-col items-center justify-center px-4 py-10">
-    <div class="flex w-full max-w-2xl flex-col items-center justify-center text-center">
-      <div class="relative inline-block">
-        <img
-          src="basys_mx3.png"
-          alt="TruthMeter — Basys MX3"
-          class="mx-auto max-h-60 w-auto select-none object-contain drop-shadow-[0_18px_36px_rgba(0,0,0,0.75)] sm:max-h-72"
-        >
+    <div class="flex w-full max-w-3xl flex-col items-center justify-center text-center">
+      <img
+        src="tm_title.svg"
+        alt="TruthMeter"
+        class="mx-auto max-h-52 w-auto select-none object-contain drop-shadow-[0_18px_36px_rgba(0,0,0,0.75)] sm:max-h-64"
+      >
 
-        <div class="absolute inset-x-0 bottom-[2%] flex items-center justify-center">
-          <span class="start-btn-wash" aria-hidden="true"></span>
-          <button
-            id="btn-start-testing"
-            type="button"
-            class="liquid-btn liquid-btn-success relative z-10 inline-flex min-w-[200px] items-center justify-center gap-2.5 rounded-full px-7 py-3 text-base font-bold tracking-tight text-white shadow-2xl"
-          >
-            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M8 5.14v14l11-7-11-7z"></path>
-            </svg>
-            <span>Start Testing</span>
-          </button>
-        </div>
+      <div class="relative mt-5 flex items-center justify-center">
+        <span class="start-btn-wash" aria-hidden="true"></span>
+        <button
+          id="btn-start-testing"
+          type="button"
+          class="liquid-btn liquid-btn-success relative z-10 inline-flex min-w-[200px] items-center justify-center gap-2.5 rounded-full px-7 py-3 text-base font-bold tracking-tight text-white shadow-2xl"
+        >
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M8 5.14v14l11-7-11-7z"></path>
+          </svg>
+          <span>Start Testing</span>
+        </button>
       </div>
     </div>
   </section>
@@ -77,51 +75,17 @@
       <!-- Left Column: Main Connection Card + Control Card -->
       <div class="flex flex-col gap-3 lg:col-span-7">
         <!-- Main Connection Card -->
-        <header class="liquid-glass flex flex-col items-center gap-2.5 rounded-3xl px-4 py-3">
-          <div class="relative flex w-full items-start justify-center">
-            <img
-              src="basys_mx3.png"
-              alt="TruthMeter — Basys MX3 Lie Detector"
-              class="mx-auto max-h-20 w-auto select-none object-contain drop-shadow-[0_12px_26px_rgba(0,0,0,0.75)] sm:max-h-24"
-            >
+        <header class="liquid-glass relative flex flex-col items-center justify-between gap-3 rounded-3xl px-4 py-3 sm:flex-row sm:items-center sm:gap-4">
+          <!-- Left: Title SVG -->
+          <img
+            src="tm_title.svg"
+            alt="TruthMeter — Lie Detector"
+            class="max-h-16 w-auto shrink-0 select-none object-contain drop-shadow-[0_10px_22px_rgba(0,0,0,0.7)] sm:max-h-20"
+          >
 
-            <!-- Hardware Board Info Trigger (!) -->
-            <div class="info-trigger absolute top-0 right-0">
-              <button type="button" class="info-icon-btn" aria-label="Specifiche hardware Basys MX3">
-                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <circle cx="12" cy="12" r="10"></circle>
-                  <line x1="12" y1="8" x2="12" y2="12"></line>
-                  <line x1="12" y1="16" x2="12.01" y2="16"></line>
-                </svg>
-              </button>
-              <div class="info-tooltip info-tooltip-right space-y-1.5" role="tooltip">
-                <p><strong class="text-white">Scheda di sviluppo (Trainer Board):</strong> Digilent Basys MX3</p>
-                <p><strong class="text-white">Microcontrollore:</strong> Microchip PIC32MX370F512L</p>
-                <p><strong class="text-white">Accelerometro (integrato sulla Basys MX3):</strong> NXP / Freescale MMA8652FCR1 (3 assi, 12 bit, interfaccia I²C)</p>
-              </div>
-            </div>
-          </div>
-
-          <!-- Stacked Header Controls: Baud + Status above Connetti USB + Simulatore -->
-          <div class="flex w-full flex-col items-center gap-2 border-t border-white/10 pt-2.5">
-            <!-- Row 1: Baud & Connection Status -->
-            <div class="flex flex-wrap items-center justify-center gap-2">
-              <div class="liquid-pill flex items-center gap-2 rounded-full px-3 py-1 text-xs font-medium text-slate-200">
-                <label for="baud-select" class="text-slate-400">Baud</label>
-                <select id="baud-select" aria-label="Seleziona Baud Rate" class="cursor-pointer bg-transparent font-semibold text-white outline-none disabled:cursor-not-allowed disabled:opacity-50">
-                  <option value="9600">9600</option>
-                  <option value="115200" selected>115200</option>
-                </select>
-              </div>
-
-              <div id="status-pill" role="status" aria-live="polite" class="liquid-pill status-pill-idle inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold">
-                <span id="status-dot" class="h-2.5 w-2.5 rounded-full bg-slate-400"></span>
-                <span id="status-label">Disconnesso</span>
-              </div>
-            </div>
-
-            <!-- Row 2: Connetti USB & Simulatore -->
-            <div class="flex flex-wrap items-center justify-center gap-2">
+          <!-- Right: Connetti USB + Simulatore above Baud + Status -->
+          <div class="flex flex-col items-center justify-center sm:items-end sm:pr-8">
+            <div class="flex flex-wrap items-center justify-center gap-2 sm:justify-end">
               <button id="btn-connect" type="button" class="liquid-btn liquid-btn-primary inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-semibold sm:text-sm">
                 <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                   <path d="M12 2v6m0 0l3-3m-3 3L9 5M5 10h14a2 2 0 0 1 2 2v3a7 7 0 0 1-7 7h-4a7 7 0 0 1-7-7v-3a2 2 0 0 1 2-2z"></path>
@@ -136,6 +100,37 @@
                 </svg>
                 <span id="btn-simulator-label">Simulatore</span>
               </button>
+            </div>
+
+            <div class="mt-2.5 flex flex-wrap items-center justify-center gap-2 sm:justify-end">
+              <div class="liquid-pill flex items-center gap-2 rounded-full px-3 py-1 text-xs font-medium text-slate-200">
+                <label for="baud-select" class="text-slate-400">Baud</label>
+                <select id="baud-select" aria-label="Seleziona Baud Rate" class="cursor-pointer bg-transparent font-semibold text-white outline-none disabled:cursor-not-allowed disabled:opacity-50">
+                  <option value="9600">9600</option>
+                  <option value="115200" selected>115200</option>
+                </select>
+              </div>
+
+              <div id="status-pill" role="status" aria-live="polite" class="liquid-pill status-pill-idle inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold">
+                <span id="status-dot" class="h-2.5 w-2.5 rounded-full bg-slate-400"></span>
+                <span id="status-label">Disconnesso</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Hardware Board Info Trigger (!) -->
+          <div class="info-trigger absolute top-2.5 right-2.5">
+            <button type="button" class="info-icon-btn" aria-label="Specifiche hardware Basys MX3">
+              <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+              </svg>
+            </button>
+            <div class="info-tooltip info-tooltip-right space-y-1.5" role="tooltip">
+              <p><strong class="text-white">Scheda di sviluppo (Trainer Board):</strong> Digilent Basys MX3</p>
+              <p><strong class="text-white">Microcontrollore:</strong> Microchip PIC32MX370F512L</p>
+              <p><strong class="text-white">Accelerometro (integrato sulla Basys MX3):</strong> NXP / Freescale MMA8652FCR1 (3 assi, 12 bit, interfaccia I²C)</p>
             </div>
           </div>
         </header>
