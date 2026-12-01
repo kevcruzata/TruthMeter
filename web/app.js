@@ -14,7 +14,7 @@
     },
     1: {
       label: 'Movimento rilevato',
-      hint: 'Misura disturbata (accelerometro I2C): tieni fermo il dito.',
+      hint: 'Artefatto motorio (> 0.12 g sull\'accelerometro I2C): calcolo stress sospeso, tieni fermo il dito.',
       pillClass: 'status-pill-motion',
       dotClass: 'bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.85)]',
       tagLabel: 'Movimento',
@@ -53,7 +53,26 @@
     var hh = String(d.getHours()).padStart(2, '0');
     var mm = String(d.getMinutes()).padStart(2, '0');
     var ss = String(d.getSeconds()).padStart(2, '0');
-    return hh + ':' + mm + ':' + ss;
+    var mmm = String(d.getMilliseconds()).padStart(3, '0');
+    return hh + ':' + mm + ':' + ss + '.' + mmm;
+  }
+
+  function formatElapsedTimer(ms) {
+    var safeMs = Math.max(0, Math.round(ms));
+    var totalTenths = Math.floor(safeMs / 100);
+    var tenths = totalTenths % 10;
+    var totalSec = Math.floor(totalTenths / 10);
+    var sec = totalSec % 60;
+    var min = Math.floor(totalSec / 60);
+    return String(min).padStart(2, '0') + ':' + String(sec).padStart(2, '0') + '.' + tenths;
+  }
+
+  function formatMarkerShort(ms) {
+    var safeMs = Math.max(0, Math.floor(ms));
+    var totalSec = Math.floor(safeMs / 1000);
+    var sec = totalSec % 60;
+    var min = Math.floor(totalSec / 60);
+    return String(min).padStart(2, '0') + ':' + String(sec).padStart(2, '0');
   }
 
   function initApp() {
@@ -78,7 +97,11 @@
       cmdStart: document.getElementById('cmd-start'),
       cmdStop: document.getElementById('cmd-stop'),
       cmdBaseline: document.getElementById('cmd-baseline'),
+      cmdMarkQuestion: document.getElementById('cmd-mark-question'),
       cmdRestart: document.getElementById('cmd-restart'),
+      btnExportSession: document.getElementById('btn-export-session'),
+      sessionTimer: document.getElementById('session-timer'),
+      sessionTimerDot: document.getElementById('session-timer-dot'),
       cmdDump: document.getElementById('cmd-dump'),
       cmdErase: document.getElementById('cmd-erase'),
       verdictPill: document.getElementById('verdict-pill'),
@@ -113,6 +136,7 @@
       btnClearTrend: document.getElementById('btn-clear-trend'),
       trendCanvas: document.getElementById('trend-canvas'),
 
+      flashIntervalSelect: document.getElementById('flash-interval-select'),
       flashStatusBadge: document.getElementById('flash-status-badge'),
       btnExportFlash: document.getElementById('btn-export-flash'),
       flashCount: document.getElementById('flash-count'),
@@ -147,12 +171,25 @@
     var state = {
       transport: 'none', // 'none' | 'serial' | 'simulator'
       flashRecords: [],
+      flashSampleIntervalMs: 20,
+      flashBaseEpochMs: null,
       lastStatus: 3,
       lastSample: null,
       lastTrendPushAt: 0,
-      lieBpmThreshold: 12,
+      lieBpmThreshold: 10,
       lieTempThreshold: 0.3,
+      bpmOverThresholdSince: null,
       showBaseline: true,
+      session: {
+        running: false,
+        startPerfMs: null,
+        startEpochMs: null,
+        elapsedMs: 0,
+        timerId: null,
+        liveRecords: [],
+        questionMarkers: [],
+        pendingQuestionTag: null
+      },
       collapsedSections: {
         flash: true,
         terminal: true
@@ -205,6 +242,7 @@
         if (state.transport === 'serial') {
           state.transport = 'none';
         }
+        pauseSessionTimer();
         state.lastSample = null;
         parser.reset();
         updateConnectionUI();
@@ -227,14 +265,31 @@
     // --- Landing Screen Transition ---
 
     els.btnStartTesting.addEventListener('click', function () {
-      hideFlexEl(els.landingScreen);
-      showFlexEl(els.appDashboard);
-      document.body.classList.add('dashboard-active');
-      global.requestAnimationFrame(function () {
-        ppgChart.requestDraw();
-        trendChart.requestDraw();
-        flashChart.draw();
-      });
+      if (els.landingScreen.classList.contains('landing-leaving')) {
+        return;
+      }
+      var reducedMotion =
+        typeof global.matchMedia === 'function' &&
+        global.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      els.landingScreen.classList.add('landing-leaving');
+      setTimeout(function () {
+        hideFlexEl(els.landingScreen);
+        els.landingScreen.classList.remove('landing-leaving');
+        showFlexEl(els.appDashboard);
+        els.appDashboard.classList.add('dashboard-entering');
+        document.body.classList.add('dashboard-active');
+        global.requestAnimationFrame(function () {
+          ppgChart.requestDraw();
+          trendChart.requestDraw();
+          flashChart.draw();
+        });
+        setTimeout(function () {
+          els.appDashboard.classList.remove('dashboard-entering');
+          ppgChart.requestDraw();
+          trendChart.requestDraw();
+        }, reducedMotion ? 0 : 1100);
+      }, reducedMotion ? 0 : 340);
     });
 
     // --- Section Collapse Manager ---
@@ -356,41 +411,55 @@
       }
     }
 
-    function updateVerdict(sample) {
+    function updateVerdict(sample, nowMs) {
+      var now = typeof nowMs === 'number' ? nowMs : Date.now();
       if (!sample || state.transport === 'none' || sample.status === 3) {
+        state.bpmOverThresholdSince = null;
         setVerdict('idle', 'In attesa', null);
         return;
       }
       if (sample.status === 1) {
-        setVerdict('motion', 'Misura disturbata', null);
+        state.bpmOverThresholdSince = null;
+        setVerdict('motion', '⚠ Misura disturbata (Artefatto motorio)', null);
         return;
       }
       if (sample.status === 2) {
+        state.bpmOverThresholdSince = null;
         setVerdict('cal', 'Calibrazione', null);
         return;
       }
       if (state.baseline.bpm === null || state.baseline.temp === null) {
+        state.bpmOverThresholdSince = null;
         setVerdict('idle', 'In attesa', null);
         return;
       }
 
       var deltaBpm = Math.max(0, sample.bpm - state.baseline.bpm);
       var deltaTempCalo = Math.round(Math.max(0, state.baseline.temp - sample.temp) * 1000) / 1000;
+      var bpmExceeded = deltaBpm >= state.lieBpmThreshold;
+      if (bpmExceeded) {
+        if (state.bpmOverThresholdSince === null) {
+          state.bpmOverThresholdSince = now;
+        }
+      } else {
+        state.bpmOverThresholdSince = null;
+      }
+
+      var bpmSustained = bpmExceeded && (now - state.bpmOverThresholdSince) >= 2000;
+      var tempExceeded = deltaTempCalo >= state.lieTempThreshold;
       var rawStress = (deltaBpm / state.lieBpmThreshold) * 70 + (deltaTempCalo / state.lieTempThreshold) * 30;
       var stressScore = Math.max(0, Math.min(100, Math.round(rawStress)));
-      var isLie =
-        rawStress >= 100 ||
-        deltaBpm >= state.lieBpmThreshold ||
-        deltaTempCalo >= state.lieTempThreshold;
+      var isLie = bpmSustained || tempExceeded;
 
       if (isLie) {
-        setVerdict('lie', 'Stress Rilevato - Bugia', stressScore);
+        setVerdict('lie', 'Bugia / Stress Rilevato', stressScore);
       } else {
-        setVerdict('truth', 'Calma - Verità', stressScore);
+        setVerdict('truth', 'Verità / Calma', stressScore);
       }
     }
 
     function setDisconnectedStatus() {
+      state.bpmOverThresholdSince = null;
       els.statusPill.className = 'liquid-pill status-pill-idle inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold';
       els.statusDot.className = 'h-2.5 w-2.5 rounded-full bg-slate-400';
       els.statusLabel.textContent = 'Disconnesso';
@@ -467,7 +536,117 @@
       }
     }
 
-    // --- Baseline Calibration ---
+    // --- Baseline Calibration & Session Timer ---
+
+    function getCurrentElapsedMs() {
+      if (state.session.running && state.session.startPerfMs !== null) {
+        return Math.max(0, global.performance.now() - state.session.startPerfMs);
+      }
+      return Math.max(0, state.session.elapsedMs);
+    }
+
+    function updateTimerDisplay() {
+      els.sessionTimer.textContent = formatElapsedTimer(getCurrentElapsedMs());
+    }
+
+    function startSessionTimer() {
+      if (state.session.startEpochMs === null) {
+        state.session.startEpochMs = Date.now() - state.session.elapsedMs;
+      }
+      if (!state.session.running) {
+        state.session.startPerfMs = global.performance.now() - state.session.elapsedMs;
+        state.session.running = true;
+      }
+      if (state.session.timerId === null) {
+        state.session.timerId = global.setInterval(updateTimerDisplay, 50);
+      }
+      els.sessionTimerDot.className = 'h-2 w-2 rounded-full bg-green-400 shadow-[0_0_8px_rgba(74,222,128,0.85)]';
+      els.cmdMarkQuestion.disabled = state.transport === 'none';
+      updateTimerDisplay();
+    }
+
+    function pauseSessionTimer() {
+      if (state.session.running) {
+        state.session.elapsedMs = Math.round(getCurrentElapsedMs());
+        state.session.running = false;
+      }
+      if (state.session.timerId !== null) {
+        global.clearInterval(state.session.timerId);
+        state.session.timerId = null;
+      }
+      els.sessionTimerDot.className = 'h-2 w-2 rounded-full bg-slate-400';
+      els.cmdMarkQuestion.disabled = true;
+      updateTimerDisplay();
+    }
+
+    function resetSessionTimer() {
+      if (state.session.timerId !== null) {
+        global.clearInterval(state.session.timerId);
+        state.session.timerId = null;
+      }
+      state.session.running = false;
+      state.session.startPerfMs = null;
+      state.session.startEpochMs = null;
+      state.session.elapsedMs = 0;
+      state.session.liveRecords = [];
+      state.session.questionMarkers = [];
+      state.session.pendingQuestionTag = null;
+      els.sessionTimerDot.className = 'h-2 w-2 rounded-full bg-slate-400';
+      els.sessionTimer.textContent = '00:00.0';
+      els.cmdMarkQuestion.disabled = true;
+      els.btnExportSession.disabled = true;
+    }
+
+    function markQuestion() {
+      if (state.transport === 'none') {
+        showToast('Avvia una sessione prima di segnare una domanda.', 'warning');
+        return;
+      }
+      if (!state.session.running) {
+        startSessionTimer();
+      }
+      var elapsedMs = Math.round(getCurrentElapsedMs());
+      var timestampIso = new Date().toISOString();
+      var num = state.session.questionMarkers.length + 1;
+      var qId = 'D' + num;
+      var marker = {
+        id: qId,
+        number: num,
+        elapsedMs: elapsedMs,
+        timestampIso: timestampIso,
+        label: qId + ' (' + formatMarkerShort(elapsedMs) + ')'
+      };
+      state.session.questionMarkers.push(marker);
+      trendChart.addQuestionMarker(marker);
+      ppgChart.addQuestionMarker(marker);
+
+      var recs = state.session.liveRecords;
+      if (recs.length > 0 && !recs[recs.length - 1].questionEvent && Math.abs(elapsedMs - recs[recs.length - 1].elapsedMs) <= 100) {
+        recs[recs.length - 1].questionEvent = qId;
+      } else {
+        state.session.pendingQuestionTag = qId;
+      }
+
+      appendTerminal('SYS', '🚩 Domanda ' + qId + ' @ ' + formatElapsedTimer(elapsedMs));
+      showToast('Domanda ' + qId + ' segnata (' + formatElapsedTimer(elapsedMs) + ').', 'info');
+    }
+
+    function recomputeFlashTimestamps() {
+      var recs = state.flashRecords;
+      if (!recs || recs.length === 0) {
+        return;
+      }
+      var interval = state.flashSampleIntervalMs || 20;
+      if (state.flashBaseEpochMs === null) {
+        state.flashBaseEpochMs = Date.now() - recs.length * interval;
+      }
+      for (var i = 0; i < recs.length; i++) {
+        var elapsed = (recs[i].index - 1) * interval;
+        recs[i].elapsedMs = elapsed;
+        recs[i].timestampIso = new Date(state.flashBaseEpochMs + elapsed).toISOString();
+        recs[i].questionEvent = recs[i].questionEvent || '';
+      }
+    }
 
     function applyBaseline(bpm, temp) {
       state.baseline.bpm = bpm;
@@ -478,6 +657,7 @@
     }
 
     function resetBaselineAccumulator() {
+      state.bpmOverThresholdSince = null;
       state.baseline.bpmSum = 0;
       state.baseline.tempSum = 0;
       state.baseline.count = 0;
@@ -498,9 +678,40 @@
     // --- Telemetry Handlers ---
 
     function handleLiveSample(sample) {
+      if ((sample.status === 0 || sample.status === 2) && !state.session.running && state.transport !== 'none') {
+        startSessionTimer();
+      } else if (sample.status === 3 && state.session.running) {
+        pauseSessionTimer();
+      }
+
+      var elapsedMs = Math.round(getCurrentElapsedMs());
+      var timestampIso = new Date().toISOString();
+      sample.elapsedMs = elapsedMs;
+      sample.timestampIso = timestampIso;
+
       if (els.chkTermLive.checked) {
         appendTerminal('RX', sample.raw);
       }
+
+      var questionEvent = '';
+      if (state.session.pendingQuestionTag) {
+        questionEvent = state.session.pendingQuestionTag;
+        state.session.pendingQuestionTag = null;
+      }
+
+      state.session.liveRecords.push({
+        timestampIso: timestampIso,
+        elapsedMs: elapsedMs,
+        adc: sample.adc,
+        bpm: sample.bpm,
+        temp: sample.temp,
+        status: sample.status,
+        questionEvent: questionEvent
+      });
+      if (state.session.liveRecords.length > 30000) {
+        state.session.liveRecords.shift();
+      }
+      els.btnExportSession.disabled = false;
 
       if (sample.status === 2) {
         if (!state.baseline.calibrating) {
@@ -552,12 +763,13 @@
       var now = Date.now();
       if (now - state.lastTrendPushAt >= 200) {
         state.lastTrendPushAt = now;
-        trendChart.push(sample.bpm, sample.temp);
+        trendChart.push(sample.bpm, sample.temp, sample.elapsedMs);
       }
     }
 
     function handleFlashStart() {
       state.flashRecords = [];
+      state.flashBaseEpochMs = null;
       els.flashStatusBadge.textContent = 'Download in corso...';
       els.flashStatusBadge.className = 'liquid-pill rounded-full px-3 py-1 text-xs font-semibold text-blue-300 border-blue-400/35';
       els.btnExportFlash.disabled = true;
@@ -571,6 +783,8 @@
     function handleFlashEnd(records) {
       state.flashRecords = records || [];
       var count = state.flashRecords.length;
+      state.flashBaseEpochMs = Date.now() - count * state.flashSampleIntervalMs;
+      recomputeFlashTimestamps();
 
       els.flashStatusBadge.textContent = count + ' campioni';
       els.flashStatusBadge.className = 'liquid-pill rounded-full px-3 py-1 text-xs font-semibold text-green-300 border-green-400/35';
@@ -578,6 +792,7 @@
       appendTerminal('RX', 'FLASH_END (' + count + ' campioni)');
 
       renderFlashSummary(state.flashRecords);
+      flashChart.setSampleIntervalMs(state.flashSampleIntervalMs);
       flashChart.setRecords(state.flashRecords);
       renderFlashTable(state.flashRecords);
 
@@ -624,7 +839,7 @@
       if (records.length === 0) {
         var emptyTr = document.createElement('tr');
         var emptyTd = document.createElement('td');
-        emptyTd.colSpan = 5;
+        emptyTd.colSpan = 6;
         emptyTd.className = 'px-4 py-6 text-center text-slate-400';
         emptyTd.textContent = 'Nessun dato salvato.';
         emptyTr.appendChild(emptyTd);
@@ -645,6 +860,10 @@
         var tdIdx = document.createElement('td');
         tdIdx.className = 'tabular px-4 py-2 font-medium text-slate-400';
         tdIdx.textContent = String(rec.index);
+
+        var tdTime = document.createElement('td');
+        tdTime.className = 'tabular px-4 py-2 font-mono text-slate-300';
+        tdTime.textContent = formatElapsedTimer(typeof rec.elapsedMs === 'number' ? rec.elapsedMs : (rec.index - 1) * state.flashSampleIntervalMs);
 
         var tdAdc = document.createElement('td');
         tdAdc.className = 'tabular px-4 py-2 font-semibold text-white';
@@ -667,6 +886,7 @@
         tdSt.appendChild(tag);
 
         tr.appendChild(tdIdx);
+        tr.appendChild(tdTime);
         tr.appendChild(tdAdc);
         tr.appendChild(tdBpm);
         tr.appendChild(tdTemp);
@@ -687,6 +907,7 @@
 
     function clearFlashUI() {
       state.flashRecords = [];
+      state.flashBaseEpochMs = null;
       els.flashStatusBadge.textContent = 'Cancellato';
       els.flashStatusBadge.className = 'liquid-pill rounded-full px-3 py-1 text-xs font-semibold text-slate-300';
       els.btnExportFlash.disabled = true;
@@ -705,6 +926,11 @@
 
       if (char === 'R') {
         resetBaselineAccumulator();
+        startSessionTimer();
+      } else if (char === 'S') {
+        startSessionTimer();
+      } else if (char === 'P') {
+        pauseSessionTimer();
       }
 
       if (state.transport === 'serial') {
@@ -799,6 +1025,7 @@
       if (state.transport === 'simulator') {
         simulator.stop();
         state.transport = 'none';
+        pauseSessionTimer();
         state.lastSample = null;
         parser.reset();
         updateConnectionUI();
@@ -827,6 +1054,9 @@
     els.cmdBaseline.addEventListener('click', function () {
       sendSingleByteCommand('R');
     });
+    els.cmdMarkQuestion.addEventListener('click', function () {
+      markQuestion();
+    });
 
     async function restartAll() {
       if (state.transport === 'serial') {
@@ -841,9 +1071,11 @@
       }
 
       parser.reset();
+      resetSessionTimer();
       state.lastStatus = 3;
       state.lastSample = null;
       state.lastTrendPushAt = 0;
+      state.bpmOverThresholdSince = null;
       state.baseline = {
         bpm: null,
         temp: null,
@@ -922,7 +1154,7 @@
         var scenario = this.getAttribute('data-scenario');
         syncScenarioButtons(scenario);
         simulator.setScenario(scenario);
-        appendTerminal('SYS', 'Scenario simulatore: ' + scenario);
+        appendTerminal('SYS', 'Scenario simulatore: ' + this.textContent.trim());
       });
     }
 
@@ -958,7 +1190,7 @@
     });
 
     els.thresholdSelect.addEventListener('change', function () {
-      var val = Number(this.value) || 12;
+      var val = Number(this.value) || 10;
       state.lieBpmThreshold = val;
       trendChart.setLieThreshold(val);
       if (state.lastSample) {
@@ -979,14 +1211,38 @@
       trendChart.clear();
     });
 
+    els.btnExportSession.addEventListener('click', function () {
+      if (state.session.liveRecords.length === 0) return;
+      var rows = state.session.liveRecords.map(function (r) {
+        return r.timestampIso + ',' + r.elapsedMs + ',' + r.adc + ',' + r.bpm + ',' + r.temp.toFixed(1) + ',' + r.status + ',' + (r.questionEvent || '');
+      });
+      downloadCsv(
+        'truthmeter_sessione_' + buildTimestampSuffix() + '.csv',
+        'Timestamp_ISO,Tempo_Relativo_ms,ADC,BPM,Temp_C,Stato,Evento_Domanda',
+        rows
+      );
+    });
+
+    els.flashIntervalSelect.addEventListener('change', function () {
+      var val = Number(this.value) || 20;
+      state.flashSampleIntervalMs = val;
+      flashChart.setSampleIntervalMs(val);
+      if (state.flashRecords.length > 0) {
+        recomputeFlashTimestamps();
+        flashChart.setRecords(state.flashRecords);
+        renderFlashTable(state.flashRecords);
+      }
+    });
+
     els.btnExportFlash.addEventListener('click', function () {
       if (state.flashRecords.length === 0) return;
+      recomputeFlashTimestamps();
       var rows = state.flashRecords.map(function (r) {
-        return r.index + ',' + r.adc + ',' + r.bpm + ',' + r.temp.toFixed(1) + ',' + r.status;
+        return r.timestampIso + ',' + r.elapsedMs + ',' + r.adc + ',' + r.bpm + ',' + r.temp.toFixed(1) + ',' + r.status + ',' + (r.questionEvent || '');
       });
       downloadCsv(
         'truthmeter_salvataggio_' + buildTimestampSuffix() + '.csv',
-        'Index,ADC,BPM,Temp_C,Stato',
+        'Timestamp_ISO,Tempo_Relativo_ms,ADC,BPM,Temp_C,Stato,Evento_Domanda',
         rows
       );
     });

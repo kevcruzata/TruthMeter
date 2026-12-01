@@ -1,20 +1,27 @@
 # TruthMeter — Lie Detector (Basys MX3)
 
-Interfaccia web **Dark Mode Pure-Blur Glass** basata su **Tailwind CSS** e font **Inter** per **TruthMeter**, sistema lie detector su scheda **Digilent Basys MX3 (PIC32MX370F512L)**.
-Funziona localmente su **macOS** e **Windows** aprendo direttamente `index.html` in **Google Chrome** o **Microsoft Edge** tramite **Web Serial API** (oppure in modalità **Simulatore** senza hardware collegato).
+Sistema Lie Detector basato su scheda **Digilent Basys MX3 (PIC32MX370F512L)** con interfaccia web locale (**Google Chrome** / **Microsoft Edge** via **Web Serial API** su macOS e Windows) e modalità **Simulatore** integrata.
 
-Progetti in ProMC 2026-2027 di Voltjan Dollamaja · Kevin Cruzata · Natalia Cvetkov · studenti - I2A.
+Progetti in ProMC 2026-2027 di Voltjan Dollamaja · Kevin Cruzata · Natalia Cvetkov · Studenti I2A · SUPSI-DTI.
 
 ---
 
-## Sezioni dell'Interfaccia (richiudibili singolarmente)
+## Struttura delle Cartelle
 
-1. **Frequenza Cardiaca** — Lettura BPM in tempo reale dal sensore ottico B29 con riferimento baseline.
-2. **Temperatura** — Temperatura del dito in °C (1 decimale) dal termistore B31 con riferimento baseline.
-3. **Oscilloscopio** — Tracciato PPG in tempo reale (`0–1023`) con auto-scala, finestra campioni (`200`/`400`/`800`), pausa e pulizia grafico.
-4. **Andamento BPM e Temperatura** — Grafico a doppio asse con linee di riferimento Baseline attivabili/disattivabili.
-5. **Salvataggio** — Scaricamento, cancellazione protetta da conferma modale, grafico di replay, tabella campioni ed esportazione CSV dalla memoria Flash SPI (chiusa per default).
-6. **Terminale Seriale** — Monitor UART4 in fondo alla pagina con legenda comandi e invio diretto comandi TX (chiuso per default).
+- `web/` — Interfaccia web locale: aprire `web/index.html` in Chrome o Edge per avviare **TruthMeter**.
+- `mplab/` — Cartella dedicata al progetto firmware MPLAB X per PIC32MX370F512L.
+
+---
+
+## Funzionalità dell'Interfaccia Web (`web/`)
+
+1. **Frequenza Cardiaca & Temperatura** — Letture in tempo reale dal sensore ottico **B29** e dal termistore **B31 (NTC 10k)** con riferimento Baseline.
+2. **Valutazione Stress / Verdetto** — Indice di Stress (%) combinato su $\Delta\text{BPM}$ (`+10 BPM` default, finestra di stabilità **2 s**) e $\Delta T$ (`-0.3 °C` default), con sospensione automatica su artefatto motorio (`STATO === 1`, $> 0.12\text{ g}$).
+3. **Cronometro Sessione & Marcatori Domanda (`🚩 Segna Domanda`)** — Timer ad alta precisione (`performance.now()`, `MM:SS.d`) e marcatori `D1, D2...` disegnati come linee verticali tratteggiate ambra sui grafici per evidenziare la latenza fisiologica (3–10 s).
+4. **Oscilloscopio & Andamento BPM / Temperatura** — Tracciato ottico PPG grezzo (`0–1023`) e grafico a doppio asse con linee di riferimento Baseline, Soglie e marcatori domanda.
+5. **Salvataggio (Flash SPI)** — Download dalla memoria Flash (`S25FL132K`), ricostruzione automatica dei timestamp in base alla frequenza di campionamento (`100/50/25/10 Hz`), cancellazione protetta ed esportazione CSV.
+6. **Terminale Seriale & Esportazione CSV** — Log `[HH:MM:SS.mmm]` UART4 ed export `.csv` con colonne:
+   `Timestamp_ISO,Tempo_Relativo_ms,ADC,BPM,Temp_C,Stato,Evento_Domanda`
 
 ---
 

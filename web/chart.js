@@ -41,6 +41,109 @@
     return { ctx: ctx, width: width, height: height };
   }
 
+  function formatElapsedTenths(ms) {
+    var safeMs = Math.max(0, Math.round(ms));
+    var totalTenths = Math.floor(safeMs / 100);
+    var tenths = totalTenths % 10;
+    var totalSec = Math.floor(totalTenths / 10);
+    var sec = totalSec % 60;
+    var min = Math.floor(totalSec / 60);
+    return String(min).padStart(2, '0') + ':' + String(sec).padStart(2, '0') + '.' + tenths;
+  }
+
+  function drawQuestionMarkers(ctx, markers, points, getX, padLeft, plotW, padTop, plotH) {
+    if (!markers || markers.length === 0 || !points || points.length === 0) {
+      return;
+    }
+
+    var timed = [];
+    for (var i = 0; i < points.length; i++) {
+      if (typeof points[i].elapsedMs === 'number' && Number.isFinite(points[i].elapsedMs)) {
+        timed.push({ idx: i, t: points[i].elapsedMs });
+      }
+    }
+    if (timed.length === 0) {
+      return;
+    }
+
+    var minT = timed[0].t;
+    var maxT = timed[timed.length - 1].t;
+
+    ctx.save();
+    ctx.font = '600 10px Inter, ui-monospace, SFMono-Regular, monospace';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+
+    for (var m = 0; m < markers.length; m++) {
+      var marker = markers[m];
+      if (typeof marker.elapsedMs !== 'number' || !Number.isFinite(marker.elapsedMs)) {
+        continue;
+      }
+      if (marker.elapsedMs < minT - 250 || marker.elapsedMs > maxT + 1500) {
+        continue;
+      }
+
+      var mx;
+      if (timed.length === 1 || marker.elapsedMs <= minT) {
+        mx = getX(timed[0].idx);
+      } else if (marker.elapsedMs >= maxT) {
+        mx = getX(timed[timed.length - 1].idx);
+      } else {
+        mx = getX(timed[timed.length - 1].idx);
+        for (var s = 0; s < timed.length - 1; s++) {
+          var a = timed[s];
+          var b = timed[s + 1];
+          if (marker.elapsedMs >= a.t && marker.elapsedMs <= b.t) {
+            var span = b.t - a.t;
+            var frac = span > 0 ? (marker.elapsedMs - a.t) / span : 0;
+            var xA = getX(a.idx);
+            var xB = getX(b.idx);
+            mx = xA + frac * (xB - xA);
+            break;
+          }
+        }
+      }
+
+      if (mx < padLeft || mx > padLeft + plotW) {
+        continue;
+      }
+
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.88)';
+      ctx.lineWidth = 1.4;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ctx.moveTo(mx, padTop);
+      ctx.lineTo(mx, padTop + plotH);
+      ctx.stroke();
+
+      ctx.setLineDash([]);
+      var text = marker.label || marker.id || 'D';
+      var textW = ctx.measureText(text).width;
+      var pillW = textW + 10;
+      var pillH = 16;
+      var pillX = Math.max(padLeft + 2, Math.min(padLeft + plotW - pillW - 2, mx - pillW / 2));
+      var pillY = padTop + 4;
+
+      ctx.fillStyle = 'rgba(180, 83, 9, 0.92)';
+      ctx.beginPath();
+      if (typeof ctx.roundRect === 'function') {
+        ctx.roundRect(pillX, pillY, pillW, pillH, 4);
+      } else {
+        ctx.rect(pillX, pillY, pillW, pillH);
+      }
+      ctx.fill();
+
+      ctx.strokeStyle = 'rgba(253, 224, 71, 0.75)';
+      ctx.lineWidth = 0.8;
+      ctx.stroke();
+
+      ctx.fillStyle = '#fef3c7';
+      ctx.fillText(text, pillX + 5, pillY + pillH / 2);
+    }
+
+    ctx.restore();
+  }
+
   /**
    * Real-time PPG Oscilloscope Canvas (slim emerald trace over pure-blur glass).
    */
@@ -52,6 +155,7 @@
       this.autoScale = this.options.autoScale !== false;
       this.paused = false;
       this.data = [];
+      this.questionMarkers = [];
       this._dirty = true;
       this._rafId = null;
 
@@ -84,7 +188,8 @@
     push(sample) {
       this.data.push({
         adc: sample.adc,
-        status: sample.status
+        status: sample.status,
+        elapsedMs: typeof sample.elapsedMs === 'number' ? sample.elapsedMs : null
       });
       if (this.data.length > this.maxSamples) {
         this.data.shift();
@@ -94,8 +199,20 @@
       }
     }
 
+    addQuestionMarker(marker) {
+      if (!marker) return;
+      this.questionMarkers.push(marker);
+      if (this.questionMarkers.length > 60) {
+        this.questionMarkers.shift();
+      }
+      if (!this.paused) {
+        this.requestDraw();
+      }
+    }
+
     clear() {
       this.data = [];
+      this.questionMarkers = [];
       this.requestDraw();
     }
 
@@ -259,6 +376,19 @@
       ctx.fillStyle = dotColor;
       ctx.fill();
 
+      drawQuestionMarkers(
+        ctx,
+        this.questionMarkers,
+        this.data,
+        function (idx) {
+          return startX + idx * stepX;
+        },
+        padLeft,
+        plotW,
+        padTop,
+        plotH
+      );
+
       ctx.restore();
 
       ctx.fillStyle = '#94a3b8';
@@ -276,12 +406,20 @@
    * Static Replay Chart for SPI Flash Dump records (F,ADC,BPM,TEMP,STATO).
    */
   class FlashChart {
-    constructor(canvas) {
+    constructor(canvas, options) {
       this.canvas = canvas;
+      this.options = options || {};
+      this.sampleIntervalMs = this.options.sampleIntervalMs || 20;
       this.records = [];
       this._detachResize = attachResizeHandler(canvas, () => {
         this.draw();
       });
+      this.draw();
+    }
+
+    setSampleIntervalMs(ms) {
+      var val = Number(ms);
+      this.sampleIntervalMs = Number.isFinite(val) && val > 0 ? val : 20;
       this.draw();
     }
 
@@ -410,9 +548,9 @@
       ctx.font = '10px Inter, ui-monospace, SFMono-Regular, monospace';
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
-      ctx.fillText('Campione #1', padLeft, padTop + plotH + 5);
+      ctx.fillText('00:00.0 (#1)', padLeft, padTop + plotH + 5);
       ctx.textAlign = 'right';
-      ctx.fillText('Campione #' + n, padLeft + plotW, padTop + plotH + 5);
+      ctx.fillText(formatElapsedTenths((n - 1) * this.sampleIntervalMs) + ' (#' + n + ')', padLeft + plotW, padTop + plotH + 5);
     }
   }
 
@@ -427,9 +565,10 @@
       this.points = [];
       this.baselineBpm = null;
       this.baselineTemp = null;
-      this.lieBpmThreshold = 12;
+      this.lieBpmThreshold = 10;
       this.lieTempThreshold = 0.3;
       this.showBaseline = true;
+      this.questionMarkers = [];
       this._dirty = true;
       this._rafId = null;
 
@@ -452,7 +591,7 @@
 
     setLieThreshold(deltaBpm) {
       var val = Number(deltaBpm);
-      this.lieBpmThreshold = Number.isFinite(val) && val > 0 ? val : 12;
+      this.lieBpmThreshold = Number.isFinite(val) && val > 0 ? val : 10;
       this.requestDraw();
     }
 
@@ -462,16 +601,30 @@
       this.requestDraw();
     }
 
-    push(bpm, temp) {
-      this.points.push({ bpm: bpm, temp: temp });
+    push(bpm, temp, elapsedMs) {
+      this.points.push({
+        bpm: bpm,
+        temp: temp,
+        elapsedMs: typeof elapsedMs === 'number' ? elapsedMs : null
+      });
       if (this.points.length > this.maxPoints) {
         this.points.shift();
       }
       this.requestDraw();
     }
 
+    addQuestionMarker(marker) {
+      if (!marker) return;
+      this.questionMarkers.push(marker);
+      if (this.questionMarkers.length > 60) {
+        this.questionMarkers.shift();
+      }
+      this.requestDraw();
+    }
+
     clear() {
       this.points = [];
+      this.questionMarkers = [];
       this.requestDraw();
     }
 
@@ -689,6 +842,19 @@
         }
         ctx.setLineDash([]);
       }
+
+      drawQuestionMarkers(
+        ctx,
+        this.questionMarkers,
+        this.points,
+        function (idx) {
+          return padLeft + idx * stepX;
+        },
+        padLeft,
+        plotW,
+        padTop,
+        plotH
+      );
 
       ctx.restore();
 

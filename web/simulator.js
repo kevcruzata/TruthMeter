@@ -12,7 +12,7 @@
       this.options = options || {};
       this.active = false;
       this.streaming = false;
-      this.scenario = 'normal'; // 'normal' | 'stress' | 'full_stress' | 'motion' | 'calibration'
+      this.scenario = 'normal'; // 'normal' | 'mild_stress' | 'stress_lie' | 'cold_temp' | 'low_bpm' | 'motion' | 'calibration'
       this.status = 3; // 0=OK, 1=Motion, 2=Calibration, 3=Idle
       this.tickMs = 20; // 50 Hz sampling
       this.timerId = null;
@@ -60,7 +60,7 @@
     }
 
     setScenario(name) {
-      var allowed = ['normal', 'stress', 'full_stress', 'motion', 'calibration'];
+      var allowed = ['normal', 'mild_stress', 'stress_lie', 'cold_temp', 'low_bpm', 'motion', 'calibration'];
       if (allowed.indexOf(name) === -1) {
         return;
       }
@@ -182,20 +182,28 @@
       var nextStatus = 0;
 
       if (this.scenario === 'normal') {
-        targetBpm = 72 + Math.sin(this.tSec * 0.4) * 2;
-        targetTemp = 32.4;
+        targetBpm = 72 + Math.sin(this.tSec * 0.35) * 1.5;
+        targetTemp = 32.4 + Math.sin(this.tSec * 0.15) * 0.04;
         nextStatus = 0;
-      } else if (this.scenario === 'stress') {
-        targetBpm = 94 + Math.sin(this.tSec * 0.7) * 3;
-        targetTemp = 32.4;
+      } else if (this.scenario === 'mild_stress') {
+        targetBpm = 79 + Math.sin(this.tSec * 0.55) * 1.5; // +7 BPM (lieve attivazione)
+        targetTemp = 32.2 + Math.sin(this.tSec * 0.15) * 0.03; // -0.2 °C
         nextStatus = 0;
-      } else if (this.scenario === 'full_stress') {
-        targetBpm = 86 + Math.sin(this.tSec * 0.7) * 1.5; // +14 BPM rispetto alla baseline (72)
-        targetTemp = 32.0; // -0.4 °C calo graduale rispetto alla baseline (32.4)
+      } else if (this.scenario === 'stress_lie') {
+        targetBpm = 83 + Math.sin(this.tSec * 0.65) * 0.8; // +11 BPM entro 3–5 s rispetto alla baseline (72)
+        targetTemp = 32.05; // -0.35 °C calo graduale rispetto alla baseline (32.4)
+        nextStatus = 0;
+      } else if (this.scenario === 'cold_temp') {
+        targetBpm = 73 + Math.sin(this.tSec * 0.35) * 1.0; // +1 BPM
+        targetTemp = 31.9 + Math.sin(this.tSec * 0.15) * 0.03; // -0.5 °C calo termico isolato
+        nextStatus = 0;
+      } else if (this.scenario === 'low_bpm') {
+        targetBpm = 62 + Math.sin(this.tSec * 0.25) * 1.5; // -10 BPM rilassamento profondo
+        targetTemp = 32.7 + Math.sin(this.tSec * 0.15) * 0.04; // +0.3 °C vasodilatazione
         nextStatus = 0;
       } else if (this.scenario === 'motion') {
-        targetBpm = 88 + Math.sin(this.tSec * 1.3) * 8;
-        targetTemp = 32.2;
+        targetBpm = 84 + Math.sin(this.tSec * 1.3) * 6;
+        targetTemp = 32.3;
         nextStatus = 1;
       } else if (this.scenario === 'calibration') {
         targetBpm = 72;
@@ -203,8 +211,10 @@
         nextStatus = 2;
       }
 
-      this.currentBpm += (targetBpm - this.currentBpm) * 0.08;
-      this.currentTemp += (targetTemp - this.currentTemp) * 0.04;
+      var alphaBpm = this.scenario === 'stress_lie' ? 0.014 : 0.04;
+      var alphaTemp = this.scenario === 'stress_lie' ? 0.012 : 0.025;
+      this.currentBpm += (targetBpm - this.currentBpm) * alphaBpm;
+      this.currentTemp += (targetTemp - this.currentTemp) * alphaTemp;
       this.status = nextStatus;
 
       // Advance cardiac phase in radians [0..2PI]

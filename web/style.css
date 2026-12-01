@@ -135,6 +135,13 @@ select option {
   box-shadow: 0 8px 20px -4px rgba(220, 38, 38, 0.48);
 }
 
+.liquid-btn-amber {
+  background: linear-gradient(145deg, #f59e0b 0%, #d97706 100%);
+  border-color: rgba(253, 224, 71, 0.35);
+  color: #ffffff;
+  box-shadow: 0 8px 20px -4px rgba(245, 158, 11, 0.42);
+}
+
 .liquid-btn-sim-active {
   background: rgba(37, 99, 235, 0.28);
   border-color: rgba(96, 165, 250, 0.55);
@@ -432,6 +439,41 @@ select option {
 
 @media (prefers-reduced-motion: reduce) {
   .landing-logo-pulse {
+    animation: none;
+  }
+}
+
+/* Smooth Startup -> Main Page Transition & Card Slide-Up */
+#landing-screen {
+  transition: opacity 0.36s ease, transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#landing-screen.landing-leaving {
+  opacity: 0;
+  transform: translateY(-18px) scale(0.985);
+  pointer-events: none;
+}
+
+@keyframes card-slide-up {
+  0% {
+    opacity: 0;
+    transform: translateY(24px) scale(0.99);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+#app-dashboard.dashboard-entering .dash-anim-card {
+  animation: card-slide-up 0.54s cubic-bezier(0.22, 1, 0.36, 1) var(--stagger-delay, 0s) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #landing-screen {
+    transition: none;
+  }
+  #app-dashboard.dashboard-entering .dash-anim-card {
     animation: none;
   }
 }
