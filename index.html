@@ -293,6 +293,21 @@
               <option value="0.8">-0.8 °C</option>
             </select>
           </div>
+
+          <div class="info-trigger">
+            <button type="button" class="info-icon-btn" aria-label="Significato delle soglie di stress">
+              <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+              </svg>
+            </button>
+            <div class="info-tooltip info-tooltip-right space-y-1.5" role="tooltip">
+              <p><strong class="text-white">Soglia BPM:</strong> aumento massimo dei battiti rispetto alla baseline (peso 70% nell'Indice di Stress); se raggiunta o superata, attiva il verdetto di stress/bugia.</p>
+              <p><strong class="text-white">Soglia Temp:</strong> calo della temperatura cutanea sotto la baseline per vasocostrizione da stress (peso 30%); se raggiunto o superato, attiva il verdetto di stress/bugia.</p>
+              <p><strong class="text-white">Indice di Stress (%):</strong> combina entrambi gli scostamenti (0–100%); al 100% o al superamento di una delle due soglie segnala <em>Bugia / Stress Rilevato</em>.</p>
+            </div>
+          </div>
         </div>
       </div>
     </div>
