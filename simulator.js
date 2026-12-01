@@ -48,6 +48,17 @@
       this._clearTimers();
     }
 
+    reset() {
+      this._clearTimers();
+      this.streaming = false;
+      this.scenario = 'normal';
+      this.status = 3;
+      this.phase = 0;
+      this.tSec = 0;
+      this.currentBpm = 72;
+      this.currentTemp = 32.4;
+    }
+
     setScenario(name) {
       var allowed = ['normal', 'stress', 'motion', 'calibration'];
       if (allowed.indexOf(name) === -1) {

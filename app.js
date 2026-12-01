@@ -78,6 +78,7 @@
       cmdStart: document.getElementById('cmd-start'),
       cmdStop: document.getElementById('cmd-stop'),
       cmdBaseline: document.getElementById('cmd-baseline'),
+      cmdRestart: document.getElementById('cmd-restart'),
       cmdDump: document.getElementById('cmd-dump'),
       cmdErase: document.getElementById('cmd-erase'),
       sessionHint: document.getElementById('session-hint'),
@@ -86,10 +87,6 @@
       simScenarioBtns: Array.prototype.slice.call(document.querySelectorAll('.sim-scenario-btn')),
 
       sectionCollapseBtns: Array.prototype.slice.call(document.querySelectorAll('[data-collapse-section]')),
-      sectionBpm: document.getElementById('section-bpm'),
-      sectionTemp: document.getElementById('section-temp'),
-      sectionOscilloscopio: document.getElementById('section-oscilloscopio'),
-      sectionTrend: document.getElementById('section-trend'),
       sectionFlash: document.getElementById('section-flash'),
       sectionTerminal: document.getElementById('section-terminal'),
 
@@ -132,10 +129,6 @@
     };
 
     var sectionMap = {
-      bpm: els.sectionBpm,
-      temp: els.sectionTemp,
-      oscilloscopio: els.sectionOscilloscopio,
-      trend: els.sectionTrend,
       flash: els.sectionFlash,
       terminal: els.sectionTerminal
     };
@@ -151,10 +144,6 @@
       lastTrendPushAt: 0,
       showBaseline: true,
       collapsedSections: {
-        bpm: false,
-        temp: false,
-        oscilloscopio: false,
-        trend: false,
         flash: true,
         terminal: true
       },
@@ -239,16 +228,6 @@
 
     // --- Section Collapse Manager ---
 
-    function redrawSectionChart(name) {
-      if (name === 'oscilloscopio') {
-        ppgChart.requestDraw();
-      } else if (name === 'trend') {
-        trendChart.requestDraw();
-      } else if (name === 'flash') {
-        flashChart.draw();
-      }
-    }
-
     function setSectionCollapsed(name, collapsed) {
       var card = sectionMap[name];
       if (!card) return;
@@ -266,19 +245,19 @@
         }
       }
 
-      if (!isCollapsed && (name === 'oscilloscopio' || name === 'trend' || name === 'flash')) {
+      if (!isCollapsed && name === 'flash') {
         global.requestAnimationFrame(function () {
-          redrawSectionChart(name);
+          flashChart.draw();
         });
-        if (wrap) {
-          var onDone = function (e) {
-            if (e.target === wrap && e.propertyName === 'grid-template-rows') {
-              wrap.removeEventListener('transitionend', onDone);
-              redrawSectionChart(name);
-            }
-          };
-          wrap.addEventListener('transitionend', onDone);
-        }
+      }
+      if (!isCollapsed && name === 'flash' && wrap) {
+        var onDone = function (e) {
+          if (e.target === wrap && e.propertyName === 'grid-template-rows') {
+            wrap.removeEventListener('transitionend', onDone);
+            flashChart.draw();
+          }
+        };
+        wrap.addEventListener('transitionend', onDone);
       }
     }
 
@@ -768,6 +747,68 @@
     });
     els.cmdBaseline.addEventListener('click', function () {
       sendSingleByteCommand('R');
+    });
+
+    async function restartAll() {
+      if (state.transport === 'serial') {
+        try {
+          await serialManager.sendCommand('P');
+        } catch (_e) {
+          // Ignore stop write error during restart
+        }
+      } else if (state.transport === 'simulator') {
+        simulator.reset();
+        syncScenarioButtons('normal');
+      }
+
+      parser.reset();
+      state.lastStatus = 3;
+      state.lastTrendPushAt = 0;
+      state.baseline = {
+        bpm: null,
+        temp: null,
+        bpmSum: 0,
+        tempSum: 0,
+        count: 0,
+        calibrating: false,
+        seedBpmSum: 0,
+        seedTempSum: 0,
+        seedCount: 0
+      };
+
+      els.kpiBpm.textContent = '--';
+      els.kpiTemp.textContent = '--.-';
+      els.kpiBpmBase.textContent = 'Baseline: --';
+      els.kpiTempBase.textContent = 'Baseline: --';
+      els.heartIcon.classList.remove('heart-beating');
+
+      ppgChart.clear();
+      ppgChart.setPaused(false);
+      els.btnPauseChart.textContent = 'Pausa';
+
+      trendChart.clear();
+      trendChart.setBaseline(null, null);
+      state.showBaseline = true;
+      trendChart.setShowBaseline(true);
+      els.btnToggleBaseline.setAttribute('aria-pressed', 'true');
+
+      clearFlashUI();
+      els.flashStatusBadge.textContent = 'Pronto';
+
+      els.serialTerminal.innerHTML = '';
+      appendTerminal('SYS', 'Tutto riavviato.');
+
+      if (state.transport === 'none') {
+        setDisconnectedStatus();
+      } else {
+        updateSystemStatus(3);
+      }
+
+      showToast('Sessione riavviata.', 'success');
+    }
+
+    els.cmdRestart.addEventListener('click', function () {
+      restartAll();
     });
     els.cmdDump.addEventListener('click', function () {
       sendSingleByteCommand('D');
