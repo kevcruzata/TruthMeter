@@ -229,6 +229,7 @@
     els.btnStartTesting.addEventListener('click', function () {
       hideFlexEl(els.landingScreen);
       showFlexEl(els.appDashboard);
+      document.body.classList.add('dashboard-active');
       global.requestAnimationFrame(function () {
         ppgChart.requestDraw();
         trendChart.requestDraw();
