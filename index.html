@@ -39,11 +39,12 @@
           class="mx-auto max-h-60 w-auto select-none object-contain drop-shadow-[0_18px_36px_rgba(0,0,0,0.75)] sm:max-h-72"
         >
 
-        <div class="absolute inset-x-0 bottom-[3%] flex justify-center">
+        <div class="absolute inset-x-0 bottom-[2%] flex items-center justify-center">
+          <span class="start-btn-wash" aria-hidden="true"></span>
           <button
             id="btn-start-testing"
             type="button"
-            class="liquid-btn liquid-btn-success inline-flex min-w-[200px] items-center justify-center gap-2.5 rounded-full px-7 py-3 text-base font-bold tracking-tight text-white shadow-2xl"
+            class="liquid-btn liquid-btn-success relative z-10 inline-flex min-w-[200px] items-center justify-center gap-2.5 rounded-full px-7 py-3 text-base font-bold tracking-tight text-white shadow-2xl"
           >
             <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path d="M8 5.14v14l11-7-11-7z"></path>
@@ -78,24 +79,6 @@
         <!-- Main Connection Card -->
         <header class="liquid-glass flex flex-col items-center gap-2.5 rounded-3xl px-4 py-3">
           <div class="relative flex w-full items-start justify-center">
-            <!-- Theme Toggle Button (Dark / Light) -->
-            <button
-              id="btn-theme-toggle"
-              type="button"
-              aria-pressed="false"
-              aria-label="Passa al tema chiaro"
-              title="Cambia tema chiaro/scuro"
-              class="theme-toggle-btn absolute top-0 left-0"
-            >
-              <svg id="icon-sun" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="12" cy="12" r="4"></circle>
-                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
-              </svg>
-              <svg id="icon-moon" class="hidden h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-              </svg>
-            </button>
-
             <img
               src="basys_mx3.png"
               alt="TruthMeter — Basys MX3 Lie Detector"

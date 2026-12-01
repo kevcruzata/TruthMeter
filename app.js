@@ -331,10 +331,10 @@
         idle: 'verdict-idle'
       };
       var dotMap = {
-        truth: 'bg-green-400 shadow-[0_0_8px_rgba(74,222,128,0.85)]',
-        lie: 'bg-red-500 shadow-[0_0_10px_rgba(239,68,68,0.95)]',
-        motion: 'bg-amber-400',
-        cal: 'bg-blue-400',
+        truth: 'bg-white shadow-[0_0_10px_rgba(255,255,255,0.9)]',
+        lie: 'bg-white shadow-[0_0_10px_rgba(255,255,255,0.9)]',
+        motion: 'bg-white shadow-[0_0_10px_rgba(255,255,255,0.85)]',
+        cal: 'bg-white shadow-[0_0_10px_rgba(255,255,255,0.85)]',
         idle: 'bg-slate-400'
       };
       els.verdictPill.className = 'liquid-glass section-card flex flex-wrap items-center justify-between gap-3 rounded-3xl px-5 py-3.5 ' + (pillMap[kind] || 'verdict-idle');
