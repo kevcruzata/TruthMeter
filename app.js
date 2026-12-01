@@ -81,9 +81,7 @@
       simStrip: document.getElementById('simulator-strip'),
       simScenarioBtns: Array.prototype.slice.call(document.querySelectorAll('.sim-scenario-btn')),
 
-      sectionToggleBtns: Array.prototype.slice.call(document.querySelectorAll('[data-toggle-section]')),
-      sectionHideBtns: Array.prototype.slice.call(document.querySelectorAll('[data-hide-section]')),
-      vitalsSection: document.getElementById('vitals-section'),
+      sectionCollapseBtns: Array.prototype.slice.call(document.querySelectorAll('[data-collapse-section]')),
       sectionBpm: document.getElementById('section-bpm'),
       sectionTemp: document.getElementById('section-temp'),
       sectionOscilloscopio: document.getElementById('section-oscilloscopio'),
@@ -139,12 +137,12 @@
       transport: 'none', // 'none' | 'serial' | 'simulator'
       flashRecords: [],
       lastStatus: 3,
-      visibleSections: {
-        bpm: true,
-        temp: true,
-        oscilloscopio: true,
-        flash: true,
-        terminal: true
+      collapsedSections: {
+        bpm: false,
+        temp: false,
+        oscilloscopio: false,
+        flash: false,
+        terminal: false
       },
       baseline: {
         bpm: null,
@@ -209,60 +207,39 @@
       }
     });
 
-    // --- Section Visibility Manager ---
+    // --- Section Collapse Manager ---
 
-    function updateVitalsGridLayout() {
-      var showBpm = state.visibleSections.bpm;
-      var showTemp = state.visibleSections.temp;
+    function setSectionCollapsed(name, collapsed) {
+      var card = sectionMap[name];
+      if (!card) return;
 
-      if (!showBpm && !showTemp) {
-        els.vitalsSection.classList.add('hidden');
-        return;
-      }
+      var body = card.querySelector('.section-body');
+      if (!body) return;
 
-      els.vitalsSection.classList.remove('hidden');
-      if (showBpm && showTemp) {
-        els.vitalsSection.classList.remove('sm:grid-cols-1');
-        els.vitalsSection.classList.add('sm:grid-cols-2');
+      var isCollapsed = Boolean(collapsed);
+      state.collapsedSections[name] = isCollapsed;
+
+      if (isCollapsed) {
+        body.classList.add('hidden');
+        card.classList.add('is-collapsed');
       } else {
-        els.vitalsSection.classList.remove('sm:grid-cols-2');
-        els.vitalsSection.classList.add('sm:grid-cols-1');
-      }
-    }
-
-    function setSectionVisible(name, visible) {
-      var el = sectionMap[name];
-      if (!el) return;
-
-      state.visibleSections[name] = Boolean(visible);
-      if (visible) {
-        el.classList.remove('hidden');
-      } else {
-        el.classList.add('hidden');
+        body.classList.remove('hidden');
+        card.classList.remove('is-collapsed');
       }
 
-      for (var i = 0; i < els.sectionToggleBtns.length; i++) {
-        var btn = els.sectionToggleBtns[i];
-        if (btn.getAttribute('data-toggle-section') === name) {
-          btn.setAttribute('aria-pressed', visible ? 'true' : 'false');
-          if (visible) {
-            btn.classList.add('active');
-          } else {
-            btn.classList.remove('active');
-          }
+      for (var i = 0; i < els.sectionCollapseBtns.length; i++) {
+        var btn = els.sectionCollapseBtns[i];
+        if (btn.getAttribute('data-collapse-section') === name) {
+          btn.setAttribute('aria-expanded', isCollapsed ? 'false' : 'true');
         }
       }
 
-      if (name === 'bpm' || name === 'temp') {
-        updateVitalsGridLayout();
-      }
-
-      if (visible && name === 'oscilloscopio') {
+      if (!isCollapsed && name === 'oscilloscopio') {
         global.requestAnimationFrame(function () {
           ppgChart.requestDraw();
         });
       }
-      if (visible && name === 'flash') {
+      if (!isCollapsed && name === 'flash') {
         global.requestAnimationFrame(function () {
           flashChart.draw();
         });
@@ -766,17 +743,10 @@
       });
     }
 
-    for (var tIdx = 0; tIdx < els.sectionToggleBtns.length; tIdx++) {
-      els.sectionToggleBtns[tIdx].addEventListener('click', function () {
-        var name = this.getAttribute('data-toggle-section');
-        setSectionVisible(name, !state.visibleSections[name]);
-      });
-    }
-
-    for (var hIdx = 0; hIdx < els.sectionHideBtns.length; hIdx++) {
-      els.sectionHideBtns[hIdx].addEventListener('click', function () {
-        var name = this.getAttribute('data-hide-section');
-        setSectionVisible(name, false);
+    for (var cIdx = 0; cIdx < els.sectionCollapseBtns.length; cIdx++) {
+      els.sectionCollapseBtns[cIdx].addEventListener('click', function () {
+        var name = this.getAttribute('data-collapse-section');
+        setSectionCollapsed(name, !state.collapsedSections[name]);
       });
     }
 
