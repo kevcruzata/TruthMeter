@@ -420,7 +420,7 @@
       }
       if (sample.status === 1) {
         state.bpmOverThresholdSince = null;
-        setVerdict('motion', '⚠ Misura disturbata (Artefatto motorio)', null);
+        setVerdict('motion', 'Misura disturbata - ricalibra', null);
         return;
       }
       if (sample.status === 2) {
@@ -452,9 +452,9 @@
       var isLie = bpmSustained || tempExceeded;
 
       if (isLie) {
-        setVerdict('lie', 'Bugia / Stress Rilevato', stressScore);
+        setVerdict('lie', 'Stress Rilevato - Bugia', stressScore);
       } else {
-        setVerdict('truth', 'Verità / Calma', stressScore);
+        setVerdict('truth', 'Calma - Verità', stressScore);
       }
     }
 
@@ -579,6 +579,17 @@
       updateTimerDisplay();
     }
 
+    function syncExportButtonState() {
+      var hasLive = state.session.liveRecords.length > 0;
+      var hasFlash = state.flashRecords.length > 0;
+      if (els.btnExportSession) {
+        els.btnExportSession.disabled = !hasLive;
+      }
+      if (els.btnExportFlash) {
+        els.btnExportFlash.disabled = !hasFlash && !hasLive;
+      }
+    }
+
     function resetSessionTimer() {
       if (state.session.timerId !== null) {
         global.clearInterval(state.session.timerId);
@@ -594,7 +605,7 @@
       els.sessionTimerDot.className = 'h-2 w-2 rounded-full bg-slate-400';
       els.sessionTimer.textContent = '00:00.0';
       els.cmdMarkQuestion.disabled = true;
-      els.btnExportSession.disabled = true;
+      syncExportButtonState();
     }
 
     function markQuestion() {
@@ -711,7 +722,7 @@
       if (state.session.liveRecords.length > 30000) {
         state.session.liveRecords.shift();
       }
-      els.btnExportSession.disabled = false;
+      syncExportButtonState();
 
       if (sample.status === 2) {
         if (!state.baseline.calibrating) {
@@ -788,7 +799,7 @@
 
       els.flashStatusBadge.textContent = count + ' campioni';
       els.flashStatusBadge.className = 'liquid-pill rounded-full px-3 py-1 text-xs font-semibold text-green-300 border-green-400/35';
-      els.btnExportFlash.disabled = count === 0;
+      syncExportButtonState();
       appendTerminal('RX', 'FLASH_END (' + count + ' campioni)');
 
       renderFlashSummary(state.flashRecords);
@@ -910,7 +921,7 @@
       state.flashBaseEpochMs = null;
       els.flashStatusBadge.textContent = 'Cancellato';
       els.flashStatusBadge.className = 'liquid-pill rounded-full px-3 py-1 text-xs font-semibold text-slate-300';
-      els.btnExportFlash.disabled = true;
+      syncExportButtonState();
       renderFlashSummary([]);
       flashChart.clear();
       renderFlashTable([]);
@@ -1211,17 +1222,19 @@
       trendChart.clear();
     });
 
-    els.btnExportSession.addEventListener('click', function () {
-      if (state.session.liveRecords.length === 0) return;
-      var rows = state.session.liveRecords.map(function (r) {
-        return r.timestampIso + ',' + r.elapsedMs + ',' + r.adc + ',' + r.bpm + ',' + r.temp.toFixed(1) + ',' + r.status + ',' + (r.questionEvent || '');
+    if (els.btnExportSession) {
+      els.btnExportSession.addEventListener('click', function () {
+        if (state.session.liveRecords.length === 0) return;
+        var rows = state.session.liveRecords.map(function (r) {
+          return r.timestampIso + ',' + r.elapsedMs + ',' + r.adc + ',' + r.bpm + ',' + r.temp.toFixed(1) + ',' + r.status + ',' + (r.questionEvent || '');
+        });
+        downloadCsv(
+          'truthmeter_sessione_' + buildTimestampSuffix() + '.csv',
+          'Timestamp_ISO,Tempo_Relativo_ms,ADC,BPM,Temp_C,Stato,Evento_Domanda',
+          rows
+        );
       });
-      downloadCsv(
-        'truthmeter_sessione_' + buildTimestampSuffix() + '.csv',
-        'Timestamp_ISO,Tempo_Relativo_ms,ADC,BPM,Temp_C,Stato,Evento_Domanda',
-        rows
-      );
-    });
+    }
 
     els.flashIntervalSelect.addEventListener('change', function () {
       var val = Number(this.value) || 20;
@@ -1235,13 +1248,21 @@
     });
 
     els.btnExportFlash.addEventListener('click', function () {
-      if (state.flashRecords.length === 0) return;
-      recomputeFlashTimestamps();
-      var rows = state.flashRecords.map(function (r) {
+      var records = null;
+      var filenamePrefix = 'truthmeter_salvataggio_';
+      if (state.flashRecords.length > 0) {
+        recomputeFlashTimestamps();
+        records = state.flashRecords;
+      } else if (state.session.liveRecords.length > 0) {
+        records = state.session.liveRecords;
+        filenamePrefix = 'truthmeter_sessione_';
+      }
+      if (!records) return;
+      var rows = records.map(function (r) {
         return r.timestampIso + ',' + r.elapsedMs + ',' + r.adc + ',' + r.bpm + ',' + r.temp.toFixed(1) + ',' + r.status + ',' + (r.questionEvent || '');
       });
       downloadCsv(
-        'truthmeter_salvataggio_' + buildTimestampSuffix() + '.csv',
+        filenamePrefix + buildTimestampSuffix() + '.csv',
         'Timestamp_ISO,Tempo_Relativo_ms,ADC,BPM,Temp_C,Stato,Evento_Domanda',
         rows
       );
