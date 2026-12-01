@@ -337,7 +337,8 @@
         cal: 'bg-white shadow-[0_0_10px_rgba(255,255,255,0.85)]',
         idle: 'bg-slate-400'
       };
-      els.verdictPill.className = 'liquid-glass section-card flex flex-wrap items-center justify-between gap-3 rounded-3xl px-5 py-3.5 ' + (pillMap[kind] || 'verdict-idle');
+      els.verdictPill.classList.remove('verdict-truth', 'verdict-lie', 'verdict-motion', 'verdict-cal', 'verdict-idle');
+      els.verdictPill.classList.add(pillMap[kind] || 'verdict-idle');
       els.verdictDot.className = 'h-3.5 w-3.5 shrink-0 rounded-full ' + (dotMap[kind] || 'bg-slate-400');
       els.verdictLabel.textContent = text;
     }
@@ -375,7 +376,7 @@
     }
 
     function setDisconnectedStatus() {
-      els.statusPill.className = 'liquid-pill status-pill-idle inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-semibold';
+      els.statusPill.className = 'liquid-pill status-pill-idle inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold';
       els.statusDot.className = 'h-2.5 w-2.5 rounded-full bg-slate-400';
       els.statusLabel.textContent = 'Disconnesso';
       els.sessionHint.innerHTML = 'Collega il dispositivo via USB o attiva il Simulatore, poi premi <strong>Avvia</strong>.';
@@ -388,7 +389,7 @@
         return;
       }
       var info = STATUS_INFO[statusCode] || STATUS_INFO[3];
-      els.statusPill.className = 'liquid-pill inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-semibold ' + info.pillClass;
+      els.statusPill.className = 'liquid-pill inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold ' + info.pillClass;
       els.statusDot.className = 'h-2.5 w-2.5 rounded-full ' + info.dotClass;
       els.statusLabel.textContent = info.label;
       els.sessionHint.textContent = info.hint;
