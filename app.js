@@ -8,9 +8,9 @@
       label: 'Acquisizione OK',
       hint: 'Segnale stabile. Acquisizione biometrica in corso.',
       pillClass: 'status-pill-ok',
-      dotClass: 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]',
+      dotClass: 'bg-green-400 shadow-[0_0_8px_rgba(74,222,128,0.8)]',
       tagLabel: 'OK',
-      tagClass: 'bg-emerald-500/20 text-emerald-300'
+      tagClass: 'bg-green-500/20 text-green-300'
     },
     1: {
       label: 'Movimento rilevato',
@@ -24,9 +24,9 @@
       label: 'Calibrazione in corso',
       hint: 'Acquisizione valori di riferimento (Baseline)...',
       pillClass: 'status-pill-cal',
-      dotClass: 'bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.8)]',
+      dotClass: 'bg-blue-400 shadow-[0_0_8px_rgba(96,165,250,0.85)]',
       tagLabel: 'Calibrazione',
-      tagClass: 'bg-sky-500/20 text-sky-300'
+      tagClass: 'bg-blue-500/20 text-blue-300'
     },
     3: {
       label: 'Pronto · Idle',
@@ -60,6 +60,10 @@
     var TM = global.TruthMeter;
 
     var els = {
+      landingScreen: document.getElementById('landing-screen'),
+      appDashboard: document.getElementById('app-dashboard'),
+      btnStartTesting: document.getElementById('btn-start-testing'),
+
       baudSelect: document.getElementById('baud-select'),
       btnConnect: document.getElementById('btn-connect'),
       btnConnectLabel: document.getElementById('btn-connect-label'),
@@ -85,6 +89,7 @@
       sectionBpm: document.getElementById('section-bpm'),
       sectionTemp: document.getElementById('section-temp'),
       sectionOscilloscopio: document.getElementById('section-oscilloscopio'),
+      sectionTrend: document.getElementById('section-trend'),
       sectionFlash: document.getElementById('section-flash'),
       sectionTerminal: document.getElementById('section-terminal'),
 
@@ -99,6 +104,10 @@
       btnPauseChart: document.getElementById('btn-pause-chart'),
       btnClearChart: document.getElementById('btn-clear-chart'),
       ppgCanvas: document.getElementById('ppg-canvas'),
+
+      btnToggleBaseline: document.getElementById('btn-toggle-baseline'),
+      btnClearTrend: document.getElementById('btn-clear-trend'),
+      trendCanvas: document.getElementById('trend-canvas'),
 
       flashStatusBadge: document.getElementById('flash-status-badge'),
       btnExportFlash: document.getElementById('btn-export-flash'),
@@ -126,23 +135,28 @@
       bpm: els.sectionBpm,
       temp: els.sectionTemp,
       oscilloscopio: els.sectionOscilloscopio,
+      trend: els.sectionTrend,
       flash: els.sectionFlash,
       terminal: els.sectionTerminal
     };
 
     var ppgChart = new TM.PPGChart(els.ppgCanvas, { maxSamples: 400, autoScale: true });
+    var trendChart = new TM.TrendChart(els.trendCanvas, { maxPoints: 240 });
     var flashChart = new TM.FlashChart(els.flashCanvas);
 
     var state = {
       transport: 'none', // 'none' | 'serial' | 'simulator'
       flashRecords: [],
       lastStatus: 3,
+      lastTrendPushAt: 0,
+      showBaseline: true,
       collapsedSections: {
         bpm: false,
         temp: false,
         oscilloscopio: false,
-        flash: false,
-        terminal: false
+        trend: false,
+        flash: true,
+        terminal: true
       },
       baseline: {
         bpm: null,
@@ -150,7 +164,10 @@
         bpmSum: 0,
         tempSum: 0,
         count: 0,
-        calibrating: false
+        calibrating: false,
+        seedBpmSum: 0,
+        seedTempSum: 0,
+        seedCount: 0
       }
     };
 
@@ -207,25 +224,39 @@
       }
     });
 
+    // --- Landing Screen Transition ---
+
+    els.btnStartTesting.addEventListener('click', function () {
+      hideFlexEl(els.landingScreen);
+      showFlexEl(els.appDashboard);
+      global.requestAnimationFrame(function () {
+        ppgChart.requestDraw();
+        trendChart.requestDraw();
+        flashChart.draw();
+      });
+    });
+
     // --- Section Collapse Manager ---
+
+    function redrawSectionChart(name) {
+      if (name === 'oscilloscopio') {
+        ppgChart.requestDraw();
+      } else if (name === 'trend') {
+        trendChart.requestDraw();
+      } else if (name === 'flash') {
+        flashChart.draw();
+      }
+    }
 
     function setSectionCollapsed(name, collapsed) {
       var card = sectionMap[name];
       if (!card) return;
 
-      var body = card.querySelector('.section-body');
-      if (!body) return;
-
+      var wrap = card.querySelector('.section-body-wrap');
       var isCollapsed = Boolean(collapsed);
       state.collapsedSections[name] = isCollapsed;
 
-      if (isCollapsed) {
-        body.classList.add('hidden');
-        card.classList.add('is-collapsed');
-      } else {
-        body.classList.remove('hidden');
-        card.classList.remove('is-collapsed');
-      }
+      card.classList.toggle('is-collapsed', isCollapsed);
 
       for (var i = 0; i < els.sectionCollapseBtns.length; i++) {
         var btn = els.sectionCollapseBtns[i];
@@ -234,15 +265,19 @@
         }
       }
 
-      if (!isCollapsed && name === 'oscilloscopio') {
+      if (!isCollapsed && (name === 'oscilloscopio' || name === 'trend' || name === 'flash')) {
         global.requestAnimationFrame(function () {
-          ppgChart.requestDraw();
+          redrawSectionChart(name);
         });
-      }
-      if (!isCollapsed && name === 'flash') {
-        global.requestAnimationFrame(function () {
-          flashChart.draw();
-        });
+        if (wrap) {
+          var onDone = function (e) {
+            if (e.target === wrap && e.propertyName === 'grid-template-rows') {
+              wrap.removeEventListener('transitionend', onDone);
+              redrawSectionChart(name);
+            }
+          };
+          wrap.addEventListener('transitionend', onDone);
+        }
       }
     }
 
@@ -283,13 +318,13 @@
     // --- UI Helpers ---
 
     function showToast(message, variant) {
-      var borderTone = 'border-l-4 border-l-emerald-400';
-      if (variant === 'success') borderTone = 'border-l-4 border-l-emerald-400';
+      var borderTone = 'border-l-4 border-l-blue-500';
+      if (variant === 'success') borderTone = 'border-l-4 border-l-green-500';
       else if (variant === 'warning') borderTone = 'border-l-4 border-l-amber-400';
-      else if (variant === 'error') borderTone = 'border-l-4 border-l-rose-400';
+      else if (variant === 'error') borderTone = 'border-l-4 border-l-red-500';
 
       var toast = document.createElement('div');
-      toast.className = 'liquid-toast rounded-2xl px-4 py-3 text-sm font-medium text-emerald-50 ' + borderTone;
+      toast.className = 'liquid-toast rounded-2xl px-4 py-3 text-sm font-medium text-slate-100 ' + borderTone;
       toast.textContent = message;
       els.toastContainer.appendChild(toast);
 
@@ -335,7 +370,7 @@
 
         els.btnSimulator.disabled = true;
         els.btnSimulator.setAttribute('aria-pressed', 'false');
-        els.btnSimulator.className = 'liquid-btn inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-emerald-100';
+        els.btnSimulator.className = 'liquid-btn inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-slate-100';
         els.btnSimulatorLabel.textContent = 'Simulatore';
         hideFlexEl(els.simStrip);
       } else if (isSim) {
@@ -355,7 +390,7 @@
 
         els.btnSimulator.disabled = false;
         els.btnSimulator.setAttribute('aria-pressed', 'false');
-        els.btnSimulator.className = 'liquid-btn inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-emerald-100';
+        els.btnSimulator.className = 'liquid-btn inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-slate-100';
         els.btnSimulatorLabel.textContent = 'Simulatore';
         hideFlexEl(els.simStrip);
       }
@@ -378,6 +413,14 @@
 
     // --- Baseline Calibration ---
 
+    function applyBaseline(bpm, temp) {
+      state.baseline.bpm = bpm;
+      state.baseline.temp = temp;
+      trendChart.setBaseline(bpm, temp);
+      els.kpiBpmBase.textContent = 'Baseline: ' + bpm + ' BPM';
+      els.kpiTempBase.textContent = 'Baseline: ' + temp.toFixed(1) + ' °C';
+    }
+
     function resetBaselineAccumulator() {
       state.baseline.bpmSum = 0;
       state.baseline.tempSum = 0;
@@ -387,18 +430,11 @@
 
     function lockBaselineFromAccumulator() {
       if (state.baseline.count > 0) {
-        state.baseline.bpm = Math.round(state.baseline.bpmSum / state.baseline.count);
-        state.baseline.temp = Number((state.baseline.tempSum / state.baseline.count).toFixed(1));
-        els.kpiBpmBase.textContent = 'Baseline: ' + state.baseline.bpm + ' BPM';
-        els.kpiTempBase.textContent = 'Baseline: ' + state.baseline.temp.toFixed(1) + ' °C';
-        appendTerminal(
-          'SYS',
-          'Baseline salvata: ' + state.baseline.bpm + ' BPM · ' + state.baseline.temp.toFixed(1) + ' °C'
-        );
-        showToast(
-          'Baseline salvata: ' + state.baseline.bpm + ' BPM · ' + state.baseline.temp.toFixed(1) + ' °C',
-          'success'
-        );
+        var bpm = Math.round(state.baseline.bpmSum / state.baseline.count);
+        var temp = Number((state.baseline.tempSum / state.baseline.count).toFixed(1));
+        applyBaseline(bpm, temp);
+        appendTerminal('SYS', 'Baseline salvata: ' + bpm + ' BPM · ' + temp.toFixed(1) + ' °C');
+        showToast('Baseline salvata: ' + bpm + ' BPM · ' + temp.toFixed(1) + ' °C', 'success');
       }
       state.baseline.calibrating = false;
     }
@@ -418,9 +454,27 @@
           state.baseline.bpmSum += sample.bpm;
           state.baseline.tempSum += sample.temp;
           state.baseline.count += 1;
+
+          // Update running baseline live during calibration
+          var liveBpm = Math.round(state.baseline.bpmSum / state.baseline.count);
+          var liveTemp = Number((state.baseline.tempSum / state.baseline.count).toFixed(1));
+          applyBaseline(liveBpm, liveTemp);
         }
-      } else if (state.lastStatus === 2 && sample.status === 0) {
-        lockBaselineFromAccumulator();
+      } else {
+        if (state.lastStatus === 2) {
+          lockBaselineFromAccumulator();
+        }
+        // Auto-seed initial baseline from first 5 valid OK samples if none calibrated yet
+        if (state.baseline.bpm === null && sample.status === 0 && sample.bpm > 0) {
+          state.baseline.seedBpmSum += sample.bpm;
+          state.baseline.seedTempSum += sample.temp;
+          state.baseline.seedCount += 1;
+          if (state.baseline.seedCount >= 5) {
+            var seedBpm = Math.round(state.baseline.seedBpmSum / state.baseline.seedCount);
+            var seedTemp = Number((state.baseline.seedTempSum / state.baseline.seedCount).toFixed(1));
+            applyBaseline(seedBpm, seedTemp);
+          }
+        }
       }
 
       state.lastStatus = sample.status;
@@ -436,12 +490,18 @@
       }
 
       ppgChart.push(sample);
+
+      var now = Date.now();
+      if (now - state.lastTrendPushAt >= 200) {
+        state.lastTrendPushAt = now;
+        trendChart.push(sample.bpm, sample.temp);
+      }
     }
 
     function handleFlashStart() {
       state.flashRecords = [];
       els.flashStatusBadge.textContent = 'Download in corso...';
-      els.flashStatusBadge.className = 'liquid-pill rounded-full px-3 py-1 text-xs font-semibold text-sky-300 border-sky-400/35';
+      els.flashStatusBadge.className = 'liquid-pill rounded-full px-3 py-1 text-xs font-semibold text-blue-300 border-blue-400/35';
       els.btnExportFlash.disabled = true;
       appendTerminal('RX', 'FLASH_START');
     }
@@ -455,7 +515,7 @@
       var count = state.flashRecords.length;
 
       els.flashStatusBadge.textContent = count + ' campioni';
-      els.flashStatusBadge.className = 'liquid-pill rounded-full px-3 py-1 text-xs font-semibold text-emerald-300 border-emerald-400/35';
+      els.flashStatusBadge.className = 'liquid-pill rounded-full px-3 py-1 text-xs font-semibold text-green-300 border-green-400/35';
       els.btnExportFlash.disabled = count === 0;
       appendTerminal('RX', 'FLASH_END (' + count + ' campioni)');
 
@@ -464,9 +524,9 @@
       renderFlashTable(state.flashRecords);
 
       if (count > 0) {
-        showToast('Memoria Flash scaricata (' + count + ' campioni).', 'success');
+        showToast('Salvataggio scaricato (' + count + ' campioni).', 'success');
       } else {
-        showToast('Memoria Flash vuota (0 campioni).', 'warning');
+        showToast('Nessun dato salvato disponibile (0 campioni).', 'warning');
       }
     }
 
@@ -474,7 +534,7 @@
       appendTerminal('RX', line);
       if (line === 'FLASH_ERASED') {
         clearFlashUI();
-        showToast('Memoria Flash cancellata.', 'success');
+        showToast('Dati salvati cancellati.', 'success');
       }
     }
 
@@ -507,8 +567,8 @@
         var emptyTr = document.createElement('tr');
         var emptyTd = document.createElement('td');
         emptyTd.colSpan = 5;
-        emptyTd.className = 'px-4 py-6 text-center text-emerald-200/50';
-        emptyTd.textContent = 'Memoria Flash vuota.';
+        emptyTd.className = 'px-4 py-6 text-center text-slate-400';
+        emptyTd.textContent = 'Nessun dato salvato.';
         emptyTr.appendChild(emptyTd);
         tbody.appendChild(emptyTr);
         els.flashTableNote.classList.add('hidden');
@@ -522,10 +582,10 @@
       for (var i = 0; i < limit; i++) {
         var rec = records[i];
         var tr = document.createElement('tr');
-        tr.className = 'hover:bg-emerald-400/5 transition-colors';
+        tr.className = 'hover:bg-white/5 transition-colors';
 
         var tdIdx = document.createElement('td');
-        tdIdx.className = 'tabular px-4 py-2 font-medium text-emerald-200/55';
+        tdIdx.className = 'tabular px-4 py-2 font-medium text-slate-400';
         tdIdx.textContent = String(rec.index);
 
         var tdAdc = document.createElement('td');
@@ -533,11 +593,11 @@
         tdAdc.textContent = String(rec.adc);
 
         var tdBpm = document.createElement('td');
-        tdBpm.className = 'tabular px-4 py-2 text-emerald-100';
+        tdBpm.className = 'tabular px-4 py-2 text-slate-200';
         tdBpm.textContent = String(rec.bpm);
 
         var tdTemp = document.createElement('td');
-        tdTemp.className = 'tabular px-4 py-2 text-emerald-100';
+        tdTemp.className = 'tabular px-4 py-2 text-slate-200';
         tdTemp.textContent = rec.temp.toFixed(1) + ' °C';
 
         var tdSt = document.createElement('td');
@@ -569,8 +629,8 @@
 
     function clearFlashUI() {
       state.flashRecords = [];
-      els.flashStatusBadge.textContent = 'Cancellata';
-      els.flashStatusBadge.className = 'liquid-pill rounded-full px-3 py-1 text-xs font-semibold text-emerald-200/80';
+      els.flashStatusBadge.textContent = 'Cancellato';
+      els.flashStatusBadge.className = 'liquid-pill rounded-full px-3 py-1 text-xs font-semibold text-slate-300';
       els.btnExportFlash.disabled = true;
       renderFlashSummary([]);
       flashChart.clear();
@@ -768,13 +828,23 @@
       ppgChart.clear();
     });
 
+    els.btnToggleBaseline.addEventListener('click', function () {
+      state.showBaseline = !state.showBaseline;
+      this.setAttribute('aria-pressed', state.showBaseline ? 'true' : 'false');
+      trendChart.setShowBaseline(state.showBaseline);
+    });
+
+    els.btnClearTrend.addEventListener('click', function () {
+      trendChart.clear();
+    });
+
     els.btnExportFlash.addEventListener('click', function () {
       if (state.flashRecords.length === 0) return;
       var rows = state.flashRecords.map(function (r) {
         return r.index + ',' + r.adc + ',' + r.bpm + ',' + r.temp.toFixed(1) + ',' + r.status;
       });
       downloadCsv(
-        'truthmeter_flash_' + buildTimestampSuffix() + '.csv',
+        'truthmeter_salvataggio_' + buildTimestampSuffix() + '.csv',
         'Index,ADC,BPM,Temp_C,Stato',
         rows
       );

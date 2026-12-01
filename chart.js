@@ -42,7 +42,7 @@
   }
 
   /**
-   * Real-time PPG Oscilloscope Canvas styled for Dark Greenish Liquid Glass.
+   * Real-time PPG Oscilloscope Canvas (slim emerald trace over pure-blur glass).
    */
   class PPGChart {
     constructor(canvas, options) {
@@ -146,10 +146,10 @@
         }
       }
 
-      // Hairline Grid
-      ctx.strokeStyle = 'rgba(167, 243, 208, 0.10)';
-      ctx.lineWidth = 1;
-      ctx.font = '11px ui-monospace, SFMono-Regular, Menlo, monospace';
+      // Slim hairline grid
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.07)';
+      ctx.lineWidth = 0.75;
+      ctx.font = '11px Inter, ui-monospace, SFMono-Regular, monospace';
       ctx.fillStyle = '#94a3b8';
       ctx.textAlign = 'right';
       ctx.textBaseline = 'middle';
@@ -176,8 +176,8 @@
       }
 
       if (this.data.length === 0) {
-        ctx.fillStyle = 'rgba(110, 231, 183, 0.55)';
-        ctx.font = '13px -apple-system, BlinkMacSystemFont, sans-serif';
+        ctx.fillStyle = 'rgba(203, 213, 225, 0.55)';
+        ctx.font = '13px Inter, -apple-system, BlinkMacSystemFont, sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText('In attesa del segnale PPG...', padLeft + plotW / 2, padTop + plotH / 2);
@@ -188,13 +188,13 @@
       var stepX = n > 1 ? plotW / (this.maxSamples - 1) : plotW;
       var startX = padLeft + plotW - (n - 1) * stepX;
 
-      // Status bands (STATO 1 = Motion amber, STATO 2 = Calibration sky)
+      // Status bands (STATO 1 = Motion amber, STATO 2 = Calibration blue)
       for (var s = 0; s < n; s++) {
         var st = this.data[s].status;
         if (st === 1 || st === 2) {
           var bx = startX + s * stepX - stepX * 0.5;
           var bw = Math.max(2, stepX + 0.5);
-          ctx.fillStyle = st === 1 ? 'rgba(245, 158, 11, 0.20)' : 'rgba(56, 189, 248, 0.16)';
+          ctx.fillStyle = st === 1 ? 'rgba(245, 158, 11, 0.20)' : 'rgba(59, 130, 246, 0.18)';
           ctx.fillRect(Math.max(padLeft, bx), padTop, bw, plotH);
         }
       }
@@ -212,11 +212,11 @@
         coords.push({ x: px, y: py });
       }
 
-      // Soft vertical emerald gradient fill
+      // Soft vertical gradient fill under PPG trace
       if (coords.length > 1) {
         var fillGrad = ctx.createLinearGradient(0, padTop, 0, padTop + plotH);
-        fillGrad.addColorStop(0, 'rgba(16, 185, 129, 0.28)');
-        fillGrad.addColorStop(1, 'rgba(16, 185, 129, 0.0)');
+        fillGrad.addColorStop(0, 'rgba(34, 197, 94, 0.20)');
+        fillGrad.addColorStop(1, 'rgba(34, 197, 94, 0.0)');
 
         ctx.beginPath();
         ctx.moveTo(coords[0].x, padTop + plotH);
@@ -229,40 +229,40 @@
         ctx.fill();
       }
 
-      // Luminous Emerald PPG Curve
+      // Slimmer PPG Curve
       ctx.beginPath();
       for (var p = 0; p < coords.length; p++) {
         if (p === 0) ctx.moveTo(coords[p].x, coords[p].y);
         else ctx.lineTo(coords[p].x, coords[p].y);
       }
       ctx.strokeStyle = '#34d399';
-      ctx.lineWidth = 2.3;
+      ctx.lineWidth = 1.35;
       ctx.lineJoin = 'round';
       ctx.lineCap = 'round';
-      ctx.shadowColor = 'rgba(52, 211, 153, 0.45)';
-      ctx.shadowBlur = 7;
+      ctx.shadowColor = 'rgba(52, 211, 153, 0.35)';
+      ctx.shadowBlur = 4;
       ctx.stroke();
       ctx.shadowBlur = 0;
 
-      // Halo current-point dot
+      // Refined current-point halo dot
       var lastPt = coords[coords.length - 1];
       var lastSample = this.data[n - 1];
       var dotColor = lastSample.status === 1 ? '#fbbf24' : '#6ee7b7';
 
       ctx.beginPath();
-      ctx.arc(lastPt.x, lastPt.y, 7.5, 0, Math.PI * 2);
-      ctx.fillStyle = lastSample.status === 1 ? 'rgba(251, 191, 36, 0.28)' : 'rgba(52, 211, 153, 0.28)';
+      ctx.arc(lastPt.x, lastPt.y, 5.5, 0, Math.PI * 2);
+      ctx.fillStyle = lastSample.status === 1 ? 'rgba(251, 191, 36, 0.26)' : 'rgba(52, 211, 153, 0.24)';
       ctx.fill();
 
       ctx.beginPath();
-      ctx.arc(lastPt.x, lastPt.y, 3.8, 0, Math.PI * 2);
+      ctx.arc(lastPt.x, lastPt.y, 2.8, 0, Math.PI * 2);
       ctx.fillStyle = dotColor;
       ctx.fill();
 
       ctx.restore();
 
       ctx.fillStyle = '#94a3b8';
-      ctx.font = '11px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.font = '11px Inter, ui-monospace, SFMono-Regular, monospace';
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
       ctx.fillText(n + ' / ' + this.maxSamples + ' campioni', padLeft, padTop + plotH + 6);
@@ -310,9 +310,9 @@
 
       ctx.clearRect(0, 0, w, h);
 
-      ctx.strokeStyle = 'rgba(167, 243, 208, 0.10)';
-      ctx.lineWidth = 1;
-      ctx.font = '10px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.07)';
+      ctx.lineWidth = 0.75;
+      ctx.font = '10px Inter, ui-monospace, SFMono-Regular, monospace';
       ctx.fillStyle = '#94a3b8';
       ctx.textAlign = 'right';
       ctx.textBaseline = 'middle';
@@ -329,11 +329,11 @@
       }
 
       if (this.records.length === 0) {
-        ctx.fillStyle = 'rgba(110, 231, 183, 0.55)';
-        ctx.font = '12px -apple-system, BlinkMacSystemFont, sans-serif';
+        ctx.fillStyle = 'rgba(203, 213, 225, 0.55)';
+        ctx.font = '12px Inter, -apple-system, BlinkMacSystemFont, sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText('Nessun tracciato Flash caricato', padLeft + plotW / 2, padTop + plotH / 2);
+        ctx.fillText('Nessun tracciato salvato caricato', padLeft + plotW / 2, padTop + plotH / 2);
         return;
       }
 
@@ -343,7 +343,7 @@
         var st = this.records[i].status;
         if (st === 1 || st === 2) {
           var sx = padLeft + (i / n) * plotW;
-          ctx.fillStyle = st === 1 ? 'rgba(245, 158, 11, 0.20)' : 'rgba(56, 189, 248, 0.16)';
+          ctx.fillStyle = st === 1 ? 'rgba(245, 158, 11, 0.20)' : 'rgba(59, 130, 246, 0.18)';
           ctx.fillRect(sx, padTop, Math.max(1.5, colW), plotH);
         }
       }
@@ -355,8 +355,8 @@
 
       if (n <= plotW) {
         var fillGrad = ctx.createLinearGradient(0, padTop, 0, padTop + plotH);
-        fillGrad.addColorStop(0, 'rgba(45, 212, 191, 0.24)');
-        fillGrad.addColorStop(1, 'rgba(45, 212, 191, 0.0)');
+        fillGrad.addColorStop(0, 'rgba(59, 130, 246, 0.24)');
+        fillGrad.addColorStop(1, 'rgba(59, 130, 246, 0.0)');
 
         ctx.beginPath();
         ctx.moveTo(padLeft, padTop + plotH);
@@ -377,8 +377,8 @@
           if (k === 0) ctx.moveTo(x2, y2);
           else ctx.lineTo(x2, y2);
         }
-        ctx.strokeStyle = '#2dd4bf';
-        ctx.lineWidth = 1.8;
+        ctx.strokeStyle = '#3b82f6';
+        ctx.lineWidth = 1.25;
         ctx.stroke();
       } else {
         ctx.beginPath();
@@ -399,15 +399,15 @@
           ctx.moveTo(bx, yTop);
           ctx.lineTo(bx, Math.max(yTop + 1, yBot));
         }
-        ctx.strokeStyle = '#2dd4bf';
-        ctx.lineWidth = 1.6;
+        ctx.strokeStyle = '#3b82f6';
+        ctx.lineWidth = 1.25;
         ctx.stroke();
       }
 
       ctx.restore();
 
       ctx.fillStyle = '#94a3b8';
-      ctx.font = '10px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.font = '10px Inter, ui-monospace, SFMono-Regular, monospace';
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
       ctx.fillText('Campione #1', padLeft, padTop + plotH + 5);
@@ -416,6 +416,238 @@
     }
   }
 
+  /**
+   * Dual-Axis Trend Chart for BPM & Temperature + High-Contrast Baseline reference lines.
+   */
+  class TrendChart {
+    constructor(canvas, options) {
+      this.canvas = canvas;
+      this.options = options || {};
+      this.maxPoints = this.options.maxPoints || 240;
+      this.points = [];
+      this.baselineBpm = null;
+      this.baselineTemp = null;
+      this.showBaseline = true;
+      this._dirty = true;
+      this._rafId = null;
+
+      this._detachResize = attachResizeHandler(canvas, () => {
+        this.requestDraw();
+      });
+      this.requestDraw();
+    }
+
+    setBaseline(bpm, temp) {
+      this.baselineBpm = Number.isFinite(bpm) ? bpm : null;
+      this.baselineTemp = Number.isFinite(temp) ? temp : null;
+      this.requestDraw();
+    }
+
+    setShowBaseline(visible) {
+      this.showBaseline = Boolean(visible);
+      this.requestDraw();
+    }
+
+    push(bpm, temp) {
+      this.points.push({ bpm: bpm, temp: temp });
+      if (this.points.length > this.maxPoints) {
+        this.points.shift();
+      }
+      this.requestDraw();
+    }
+
+    clear() {
+      this.points = [];
+      this.requestDraw();
+    }
+
+    requestDraw() {
+      this._dirty = true;
+      if (this._rafId === null) {
+        this._rafId = global.requestAnimationFrame(() => {
+          this._rafId = null;
+          if (this._dirty) {
+            this._dirty = false;
+            this.draw();
+          }
+        });
+      }
+    }
+
+    draw() {
+      var view = syncCanvasDpr(this.canvas);
+      var ctx = view.ctx;
+      var w = view.width;
+      var h = view.height;
+
+      var padLeft = 40;
+      var padRight = 46;
+      var padTop = 16;
+      var padBottom = 24;
+      var plotW = Math.max(20, w - padLeft - padRight);
+      var plotH = Math.max(20, h - padTop - padBottom);
+
+      ctx.clearRect(0, 0, w, h);
+
+      var bpmMin = 40;
+      var bpmMax = 140;
+      var tempMin = 24;
+      var tempMax = 38;
+
+      if (this.points.length > 0) {
+        var bMin = Infinity;
+        var bMax = -Infinity;
+        var tMin = Infinity;
+        var tMax = -Infinity;
+        for (var i = 0; i < this.points.length; i++) {
+          var pt = this.points[i];
+          if (pt.bpm < bMin) bMin = pt.bpm;
+          if (pt.bpm > bMax) bMax = pt.bpm;
+          if (pt.temp < tMin) tMin = pt.temp;
+          if (pt.temp > tMax) tMax = pt.temp;
+        }
+        if (this.baselineBpm !== null) {
+          bMin = Math.min(bMin, this.baselineBpm);
+          bMax = Math.max(bMax, this.baselineBpm);
+        }
+        if (this.baselineTemp !== null) {
+          tMin = Math.min(tMin, this.baselineTemp);
+          tMax = Math.max(tMax, this.baselineTemp);
+        }
+        bpmMin = Math.max(30, Math.floor(bMin - 10));
+        bpmMax = Math.min(220, Math.ceil(bMax + 10));
+        if (bpmMax - bpmMin < 20) bpmMax = bpmMin + 20;
+
+        tempMin = Math.floor((tMin - 1.5) * 2) / 2;
+        tempMax = Math.ceil((tMax + 1.5) * 2) / 2;
+        if (tempMax - tempMin < 3) tempMax = tempMin + 3;
+      }
+
+      // Slim grid & dual axis labels
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.07)';
+      ctx.lineWidth = 0.75;
+      ctx.font = '11px Inter, ui-monospace, SFMono-Regular, monospace';
+      ctx.textBaseline = 'middle';
+
+      for (var r = 0; r <= 4; r++) {
+        var ratio = r / 4;
+        var y = padTop + plotH * ratio;
+        ctx.beginPath();
+        ctx.moveTo(padLeft, y);
+        ctx.lineTo(padLeft + plotW, y);
+        ctx.stroke();
+
+        var bpmLbl = Math.round(bpmMax - ratio * (bpmMax - bpmMin));
+        var tempLbl = (tempMax - ratio * (tempMax - tempMin)).toFixed(1);
+
+        ctx.fillStyle = '#f87171';
+        ctx.textAlign = 'right';
+        ctx.fillText(String(bpmLbl), padLeft - 8, y);
+
+        ctx.fillStyle = '#60a5fa';
+        ctx.textAlign = 'left';
+        ctx.fillText(tempLbl + '°', padLeft + plotW + 8, y);
+      }
+
+      if (this.points.length === 0) {
+        ctx.fillStyle = 'rgba(203, 213, 225, 0.55)';
+        ctx.font = '13px Inter, -apple-system, BlinkMacSystemFont, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('In attesa di dati BPM e Temperatura...', padLeft + plotW / 2, padTop + plotH / 2);
+        return;
+      }
+
+      var n = this.points.length;
+      var stepX = n > 1 ? plotW / (n - 1) : plotW;
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(padLeft, padTop, plotW, plotH);
+      ctx.clip();
+
+      // Slim Redder BPM curve
+      ctx.beginPath();
+      for (var i = 0; i < n; i++) {
+        var x = padLeft + i * stepX;
+        var yBpm = padTop + plotH - ((this.points[i].bpm - bpmMin) / (bpmMax - bpmMin || 1)) * plotH;
+        if (i === 0) ctx.moveTo(x, yBpm);
+        else ctx.lineTo(x, yBpm);
+      }
+      ctx.strokeStyle = '#ef4444';
+      ctx.lineWidth = 1.5;
+      ctx.lineJoin = 'round';
+      ctx.stroke();
+
+      // Slim Bluer Temperature curve
+      ctx.beginPath();
+      for (var j = 0; j < n; j++) {
+        var x2 = padLeft + j * stepX;
+        var yTemp = padTop + plotH - ((this.points[j].temp - tempMin) / (tempMax - tempMin || 1)) * plotH;
+        if (j === 0) ctx.moveTo(x2, yTemp);
+        else ctx.lineTo(x2, yTemp);
+      }
+      ctx.strokeStyle = '#3b82f6';
+      ctx.lineWidth = 1.5;
+      ctx.lineJoin = 'round';
+      ctx.stroke();
+
+      // High-contrast dashed baseline reference lines drawn OVER the curves
+      if (this.showBaseline) {
+        ctx.setLineDash([6, 4]);
+        ctx.lineWidth = 1.4;
+        ctx.font = '600 10px Inter, ui-monospace, SFMono-Regular, monospace';
+
+        if (this.baselineBpm !== null) {
+          var bBaseY = padTop + plotH - ((this.baselineBpm - bpmMin) / (bpmMax - bpmMin || 1)) * plotH;
+          if (bBaseY >= padTop && bBaseY <= padTop + plotH) {
+            ctx.strokeStyle = 'rgba(239, 68, 68, 0.85)';
+            ctx.beginPath();
+            ctx.moveTo(padLeft, bBaseY);
+            ctx.lineTo(padLeft + plotW, bBaseY);
+            ctx.stroke();
+
+            ctx.fillStyle = '#fca5a5';
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'bottom';
+            ctx.fillText('Base ' + this.baselineBpm + ' BPM', padLeft + 6, Math.max(padTop + 12, bBaseY - 3));
+          }
+        }
+
+        if (this.baselineTemp !== null) {
+          var tBaseY = padTop + plotH - ((this.baselineTemp - tempMin) / (tempMax - tempMin || 1)) * plotH;
+          if (tBaseY >= padTop && tBaseY <= padTop + plotH) {
+            ctx.strokeStyle = 'rgba(59, 130, 246, 0.85)';
+            ctx.beginPath();
+            ctx.moveTo(padLeft, tBaseY);
+            ctx.lineTo(padLeft + plotW, tBaseY);
+            ctx.stroke();
+
+            ctx.fillStyle = '#93c5fd';
+            ctx.textAlign = 'right';
+            ctx.textBaseline = 'top';
+            ctx.fillText('Base ' + this.baselineTemp.toFixed(1) + '°C', padLeft + plotW - 6, Math.min(padTop + plotH - 12, tBaseY + 3));
+          }
+        }
+        ctx.setLineDash([]);
+      }
+
+      ctx.restore();
+
+      // Axis labels
+      ctx.font = '11px Inter, ui-monospace, SFMono-Regular, monospace';
+      ctx.textBaseline = 'top';
+      ctx.fillStyle = '#f87171';
+      ctx.textAlign = 'left';
+      ctx.fillText('BPM', padLeft, padTop + plotH + 6);
+
+      ctx.fillStyle = '#60a5fa';
+      ctx.textAlign = 'right';
+      ctx.fillText('Temp (°C)', padLeft + plotW, padTop + plotH + 6);
+    }
+  }
+
   TruthMeter.PPGChart = PPGChart;
+  TruthMeter.TrendChart = TrendChart;
   TruthMeter.FlashChart = FlashChart;
 })(window);
