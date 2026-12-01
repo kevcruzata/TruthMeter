@@ -8,33 +8,33 @@
       label: 'Acquisizione OK',
       hint: 'Segnale stabile. Acquisizione biometrica in corso.',
       pillClass: 'status-pill-ok',
-      dotClass: 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.75)]',
+      dotClass: 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]',
       tagLabel: 'OK',
-      tagClass: 'bg-emerald-500/15 text-emerald-700'
+      tagClass: 'bg-emerald-500/20 text-emerald-300'
     },
     1: {
       label: 'Movimento rilevato',
       hint: 'Misura disturbata (accelerometro I2C): tieni fermo il dito.',
       pillClass: 'status-pill-motion',
-      dotClass: 'bg-amber-500 shadow-[0_0_8px_rgba(245,158,11,0.85)]',
+      dotClass: 'bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.85)]',
       tagLabel: 'Movimento',
-      tagClass: 'bg-amber-500/20 text-amber-800'
+      tagClass: 'bg-amber-500/20 text-amber-300'
     },
     2: {
       label: 'Calibrazione in corso',
       hint: 'Acquisizione valori di riferimento (Baseline)...',
       pillClass: 'status-pill-cal',
-      dotClass: 'bg-sky-500 shadow-[0_0_8px_rgba(14,165,233,0.75)]',
+      dotClass: 'bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.8)]',
       tagLabel: 'Calibrazione',
-      tagClass: 'bg-sky-500/15 text-sky-800'
+      tagClass: 'bg-sky-500/20 text-sky-300'
     },
     3: {
       label: 'Pronto · Idle',
-      hint: 'Premi Avvia (\'S\') per iniziare l\'acquisizione.',
+      hint: 'Premi Avvia per iniziare l\'acquisizione.',
       pillClass: 'status-pill-idle',
       dotClass: 'bg-slate-400',
       tagLabel: 'Idle',
-      tagClass: 'bg-slate-500/15 text-slate-700'
+      tagClass: 'bg-slate-500/20 text-slate-300'
     }
   };
 
@@ -46,6 +46,14 @@
   function hideFlexEl(el) {
     el.classList.add('hidden');
     el.classList.remove('flex');
+  }
+
+  function formatClock(date) {
+    var d = date || new Date();
+    var hh = String(d.getHours()).padStart(2, '0');
+    var mm = String(d.getMinutes()).padStart(2, '0');
+    var ss = String(d.getSeconds()).padStart(2, '0');
+    return hh + ':' + mm + ':' + ss;
   }
 
   function initApp() {
@@ -73,6 +81,15 @@
       simStrip: document.getElementById('simulator-strip'),
       simScenarioBtns: Array.prototype.slice.call(document.querySelectorAll('.sim-scenario-btn')),
 
+      sectionToggleBtns: Array.prototype.slice.call(document.querySelectorAll('[data-toggle-section]')),
+      sectionHideBtns: Array.prototype.slice.call(document.querySelectorAll('[data-hide-section]')),
+      vitalsSection: document.getElementById('vitals-section'),
+      sectionBpm: document.getElementById('section-bpm'),
+      sectionTemp: document.getElementById('section-temp'),
+      sectionOscilloscopio: document.getElementById('section-oscilloscopio'),
+      sectionFlash: document.getElementById('section-flash'),
+      sectionTerminal: document.getElementById('section-terminal'),
+
       heartIcon: document.getElementById('heart-icon'),
       kpiBpm: document.getElementById('kpi-bpm'),
       kpiBpmBase: document.getElementById('kpi-bpm-base'),
@@ -94,21 +111,41 @@
       flashTableBody: document.getElementById('flash-table-body'),
       flashTableNote: document.getElementById('flash-table-note'),
 
+      chkTermLive: document.getElementById('chk-term-live'),
+      btnClearTerminal: document.getElementById('btn-clear-terminal'),
+      serialTerminal: document.getElementById('serial-terminal'),
+      terminalForm: document.getElementById('terminal-form'),
+      terminalInput: document.getElementById('terminal-input'),
+      btnTerminalSend: document.getElementById('btn-terminal-send'),
+
       toastContainer: document.getElementById('toast-container'),
       eraseModal: document.getElementById('erase-modal'),
       btnEraseCancel: document.getElementById('btn-erase-cancel'),
       btnEraseConfirm: document.getElementById('btn-erase-confirm')
     };
 
-    // Charts
+    var sectionMap = {
+      bpm: els.sectionBpm,
+      temp: els.sectionTemp,
+      oscilloscopio: els.sectionOscilloscopio,
+      flash: els.sectionFlash,
+      terminal: els.sectionTerminal
+    };
+
     var ppgChart = new TM.PPGChart(els.ppgCanvas, { maxSamples: 400, autoScale: true });
     var flashChart = new TM.FlashChart(els.flashCanvas);
 
-    // State
     var state = {
       transport: 'none', // 'none' | 'serial' | 'simulator'
       flashRecords: [],
       lastStatus: 3,
+      visibleSections: {
+        bpm: true,
+        temp: true,
+        oscilloscopio: true,
+        flash: true,
+        terminal: true
+      },
       baseline: {
         bpm: null,
         temp: null,
@@ -119,7 +156,6 @@
       }
     };
 
-    // Check Web Serial support
     var serialSupported = TM.SerialManager.isSupported();
     if (!serialSupported) {
       showFlexEl(els.browserWarning);
@@ -127,7 +163,6 @@
       els.btnConnect.title = 'Web Serial API non supportata in questo browser';
     }
 
-    // UART Parser
     var parser = new TM.UARTParser({
       onSample: handleLiveSample,
       onFlashStart: handleFlashStart,
@@ -136,19 +171,20 @@
       onRawLine: handleRawLine
     });
 
-    // Serial Manager
     var serialManager = new TM.SerialManager({
       onConnect: function (info) {
         state.transport = 'serial';
         parser.reset();
         updateConnectionUI();
         updateSystemStatus(3);
+        appendTerminal('SYS', 'Porta seriale aperta a ' + info.baudRate + ' baud (8N1).');
         showToast('Basys MX3 connessa (' + info.baudRate + ' baud).', 'success');
       },
       onChunk: function (text) {
         parser.feed(text);
       },
       onError: function (msg) {
+        appendTerminal('ERR', msg);
         showToast(msg, 'error');
       },
       onDisconnect: function (reason) {
@@ -159,11 +195,11 @@
         updateConnectionUI();
         setDisconnectedStatus();
         els.heartIcon.classList.remove('heart-beating');
+        appendTerminal('SYS', reason || 'Dispositivo USB disconnesso.');
         showToast(reason || 'Dispositivo USB disconnesso.', 'warning');
       }
     });
 
-    // Simulator
     var simulator = new TM.Simulator({
       onChunk: function (text) {
         parser.feed(text);
@@ -173,16 +209,110 @@
       }
     });
 
+    // --- Section Visibility Manager ---
+
+    function updateVitalsGridLayout() {
+      var showBpm = state.visibleSections.bpm;
+      var showTemp = state.visibleSections.temp;
+
+      if (!showBpm && !showTemp) {
+        els.vitalsSection.classList.add('hidden');
+        return;
+      }
+
+      els.vitalsSection.classList.remove('hidden');
+      if (showBpm && showTemp) {
+        els.vitalsSection.classList.remove('sm:grid-cols-1');
+        els.vitalsSection.classList.add('sm:grid-cols-2');
+      } else {
+        els.vitalsSection.classList.remove('sm:grid-cols-2');
+        els.vitalsSection.classList.add('sm:grid-cols-1');
+      }
+    }
+
+    function setSectionVisible(name, visible) {
+      var el = sectionMap[name];
+      if (!el) return;
+
+      state.visibleSections[name] = Boolean(visible);
+      if (visible) {
+        el.classList.remove('hidden');
+      } else {
+        el.classList.add('hidden');
+      }
+
+      for (var i = 0; i < els.sectionToggleBtns.length; i++) {
+        var btn = els.sectionToggleBtns[i];
+        if (btn.getAttribute('data-toggle-section') === name) {
+          btn.setAttribute('aria-pressed', visible ? 'true' : 'false');
+          if (visible) {
+            btn.classList.add('active');
+          } else {
+            btn.classList.remove('active');
+          }
+        }
+      }
+
+      if (name === 'bpm' || name === 'temp') {
+        updateVitalsGridLayout();
+      }
+
+      if (visible && name === 'oscilloscopio') {
+        global.requestAnimationFrame(function () {
+          ppgChart.requestDraw();
+        });
+      }
+      if (visible && name === 'flash') {
+        global.requestAnimationFrame(function () {
+          flashChart.draw();
+        });
+      }
+    }
+
+    // --- Serial Terminal ---
+
+    function appendTerminal(kind, message) {
+      var div = document.createElement('div');
+      var cls = 'term-sys';
+      if (kind === 'TX') cls = 'term-tx';
+      else if (kind === 'RX') cls = 'term-rx';
+      else if (kind === 'ERR') cls = 'term-err';
+
+      div.className = 'term-entry ' + cls;
+
+      var timeSpan = document.createElement('span');
+      timeSpan.className = 'term-time';
+      timeSpan.textContent = '[' + formatClock() + ']';
+
+      var tagSpan = document.createElement('span');
+      tagSpan.className = 'term-tag';
+      tagSpan.textContent = kind;
+
+      var msgSpan = document.createElement('span');
+      msgSpan.textContent = message;
+
+      div.appendChild(timeSpan);
+      div.appendChild(tagSpan);
+      div.appendChild(msgSpan);
+
+      els.serialTerminal.appendChild(div);
+
+      while (els.serialTerminal.childElementCount > 250) {
+        els.serialTerminal.removeChild(els.serialTerminal.firstElementChild);
+      }
+      els.serialTerminal.scrollTop = els.serialTerminal.scrollHeight;
+    }
+
     // --- UI Helpers ---
 
     function showToast(message, variant) {
-      var borderTone = 'border-l-4 border-l-sky-500';
-      if (variant === 'success') borderTone = 'border-l-4 border-l-emerald-500';
-      else if (variant === 'warning') borderTone = 'border-l-4 border-l-amber-500';
-      else if (variant === 'error') borderTone = 'border-l-4 border-l-rose-500';
+      var borderTone = 'border-l-4 border-l-emerald-400';
+      if (variant === 'success') borderTone = 'border-l-4 border-l-emerald-400';
+      else if (variant === 'warning') borderTone = 'border-l-4 border-l-amber-400';
+      else if (variant === 'error') borderTone = 'border-l-4 border-l-rose-400';
 
       var toast = document.createElement('div');
-      toast.className = 'liquid-toast rounded-2xl px-4 py-3 text-sm font-medium text-slate-800 ' + borderTone;
+      toast.className = 'liquid-toast rounded-2xl px-4 py-3 text-sm font-medium text-emerald-50 ' + borderTone;
       toast.textContent = message;
       els.toastContainer.appendChild(toast);
 
@@ -194,10 +324,10 @@
     }
 
     function setDisconnectedStatus() {
-      els.statusPill.className = 'liquid-pill status-pill-idle inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-semibold text-slate-700';
+      els.statusPill.className = 'liquid-pill status-pill-idle inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-semibold';
       els.statusDot.className = 'h-2.5 w-2.5 rounded-full bg-slate-400';
       els.statusLabel.textContent = 'Disconnesso';
-      els.sessionHint.innerHTML = 'Collega la scheda via USB o attiva il Simulatore, poi premi <strong>Avvia</strong>.';
+      els.sessionHint.innerHTML = 'Collega il dispositivo via USB o attiva il Simulatore, poi premi <strong>Avvia</strong>.';
     }
 
     function updateSystemStatus(statusCode) {
@@ -218,6 +348,8 @@
       var isConnected = isSerial || isSim;
 
       els.baudSelect.disabled = isSerial;
+      els.terminalInput.disabled = !isConnected;
+      els.btnTerminalSend.disabled = !isConnected;
 
       if (isSerial) {
         els.btnConnectLabel.textContent = 'Disconnetti';
@@ -226,7 +358,7 @@
 
         els.btnSimulator.disabled = true;
         els.btnSimulator.setAttribute('aria-pressed', 'false');
-        els.btnSimulator.className = 'liquid-btn inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-slate-700';
+        els.btnSimulator.className = 'liquid-btn inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-emerald-100';
         els.btnSimulatorLabel.textContent = 'Simulatore';
         hideFlexEl(els.simStrip);
       } else if (isSim) {
@@ -246,7 +378,7 @@
 
         els.btnSimulator.disabled = false;
         els.btnSimulator.setAttribute('aria-pressed', 'false');
-        els.btnSimulator.className = 'liquid-btn inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-slate-700';
+        els.btnSimulator.className = 'liquid-btn inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-emerald-100';
         els.btnSimulatorLabel.textContent = 'Simulatore';
         hideFlexEl(els.simStrip);
       }
@@ -282,6 +414,10 @@
         state.baseline.temp = Number((state.baseline.tempSum / state.baseline.count).toFixed(1));
         els.kpiBpmBase.textContent = 'Baseline: ' + state.baseline.bpm + ' BPM';
         els.kpiTempBase.textContent = 'Baseline: ' + state.baseline.temp.toFixed(1) + ' °C';
+        appendTerminal(
+          'SYS',
+          'Baseline salvata: ' + state.baseline.bpm + ' BPM · ' + state.baseline.temp.toFixed(1) + ' °C'
+        );
         showToast(
           'Baseline salvata: ' + state.baseline.bpm + ' BPM · ' + state.baseline.temp.toFixed(1) + ' °C',
           'success'
@@ -293,6 +429,10 @@
     // --- Telemetry Handlers ---
 
     function handleLiveSample(sample) {
+      if (els.chkTermLive.checked) {
+        appendTerminal('RX', sample.raw);
+      }
+
       if (sample.status === 2) {
         if (!state.baseline.calibrating) {
           resetBaselineAccumulator();
@@ -309,7 +449,6 @@
       state.lastStatus = sample.status;
       updateSystemStatus(sample.status);
 
-      // Update Frequenza Cardiaca & Temperatura
       els.kpiBpm.textContent = String(sample.bpm);
       els.kpiTemp.textContent = sample.temp.toFixed(1);
 
@@ -319,15 +458,15 @@
         els.heartIcon.classList.remove('heart-beating');
       }
 
-      // Update Oscilloscopio
       ppgChart.push(sample);
     }
 
     function handleFlashStart() {
       state.flashRecords = [];
       els.flashStatusBadge.textContent = 'Download in corso...';
-      els.flashStatusBadge.className = 'liquid-pill rounded-full px-3 py-1 text-xs font-semibold text-sky-700 bg-sky-500/15 border-sky-300';
+      els.flashStatusBadge.className = 'liquid-pill rounded-full px-3 py-1 text-xs font-semibold text-sky-300 border-sky-400/35';
       els.btnExportFlash.disabled = true;
+      appendTerminal('RX', 'FLASH_START');
     }
 
     function handleFlashProgress(count) {
@@ -339,8 +478,9 @@
       var count = state.flashRecords.length;
 
       els.flashStatusBadge.textContent = count + ' campioni';
-      els.flashStatusBadge.className = 'liquid-pill rounded-full px-3 py-1 text-xs font-semibold text-emerald-800 bg-emerald-500/15 border-emerald-300';
+      els.flashStatusBadge.className = 'liquid-pill rounded-full px-3 py-1 text-xs font-semibold text-emerald-300 border-emerald-400/35';
       els.btnExportFlash.disabled = count === 0;
+      appendTerminal('RX', 'FLASH_END (' + count + ' campioni)');
 
       renderFlashSummary(state.flashRecords);
       flashChart.setRecords(state.flashRecords);
@@ -354,6 +494,7 @@
     }
 
     function handleRawLine(line) {
+      appendTerminal('RX', line);
       if (line === 'FLASH_ERASED') {
         clearFlashUI();
         showToast('Memoria Flash cancellata.', 'success');
@@ -389,7 +530,7 @@
         var emptyTr = document.createElement('tr');
         var emptyTd = document.createElement('td');
         emptyTd.colSpan = 5;
-        emptyTd.className = 'px-4 py-6 text-center text-slate-500';
+        emptyTd.className = 'px-4 py-6 text-center text-emerald-200/50';
         emptyTd.textContent = 'Memoria Flash vuota.';
         emptyTr.appendChild(emptyTd);
         tbody.appendChild(emptyTr);
@@ -404,22 +545,22 @@
       for (var i = 0; i < limit; i++) {
         var rec = records[i];
         var tr = document.createElement('tr');
-        tr.className = 'hover:bg-white/40 transition-colors';
+        tr.className = 'hover:bg-emerald-400/5 transition-colors';
 
         var tdIdx = document.createElement('td');
-        tdIdx.className = 'tabular px-4 py-2 font-medium text-slate-500';
+        tdIdx.className = 'tabular px-4 py-2 font-medium text-emerald-200/55';
         tdIdx.textContent = String(rec.index);
 
         var tdAdc = document.createElement('td');
-        tdAdc.className = 'tabular px-4 py-2 font-semibold text-slate-800';
+        tdAdc.className = 'tabular px-4 py-2 font-semibold text-white';
         tdAdc.textContent = String(rec.adc);
 
         var tdBpm = document.createElement('td');
-        tdBpm.className = 'tabular px-4 py-2 text-slate-700';
+        tdBpm.className = 'tabular px-4 py-2 text-emerald-100';
         tdBpm.textContent = String(rec.bpm);
 
         var tdTemp = document.createElement('td');
-        tdTemp.className = 'tabular px-4 py-2 text-slate-700';
+        tdTemp.className = 'tabular px-4 py-2 text-emerald-100';
         tdTemp.textContent = rec.temp.toFixed(1) + ' °C';
 
         var tdSt = document.createElement('td');
@@ -452,7 +593,7 @@
     function clearFlashUI() {
       state.flashRecords = [];
       els.flashStatusBadge.textContent = 'Cancellata';
-      els.flashStatusBadge.className = 'liquid-pill rounded-full px-3 py-1 text-xs font-semibold text-slate-600';
+      els.flashStatusBadge.className = 'liquid-pill rounded-full px-3 py-1 text-xs font-semibold text-emerald-200/80';
       els.btnExportFlash.disabled = true;
       renderFlashSummary([]);
       flashChart.clear();
@@ -474,10 +615,13 @@
       if (state.transport === 'serial') {
         try {
           await serialManager.sendCommand(char);
+          appendTerminal('TX', char);
         } catch (err) {
-          showToast('Errore invio comando \'' + char + '\': ' + err.message, 'error');
+          appendTerminal('ERR', err.message);
+          showToast('Errore invio comando: ' + err.message, 'error');
         }
       } else if (state.transport === 'simulator') {
+        appendTerminal('TX', char + ' (Simulatore)');
         if (char === 'R') {
           syncScenarioButtons('calibration');
         } else if (char === 'P') {
@@ -548,6 +692,7 @@
           return;
         }
         var msg = err && err.message ? err.message : 'Impossibile aprire la porta seriale.';
+        appendTerminal('ERR', msg);
         showToast(msg, 'error');
       }
     });
@@ -563,6 +708,7 @@
         updateConnectionUI();
         setDisconnectedStatus();
         els.heartIcon.classList.remove('heart-beating');
+        appendTerminal('SYS', 'Simulatore disattivato.');
         return;
       }
 
@@ -572,7 +718,8 @@
       syncScenarioButtons('normal');
       updateConnectionUI();
       updateSystemStatus(3);
-      showToast('Simulatore attivo. Premi Avvia (\'S\').', 'success');
+      appendTerminal('SYS', 'Simulatore attivato. Premi Avvia per iniziare.');
+      showToast('Simulatore attivo. Premi Avvia.', 'success');
     });
 
     els.cmdStart.addEventListener('click', function () {
@@ -615,6 +762,21 @@
         var scenario = this.getAttribute('data-scenario');
         syncScenarioButtons(scenario);
         simulator.setScenario(scenario);
+        appendTerminal('SYS', 'Scenario simulatore: ' + scenario);
+      });
+    }
+
+    for (var tIdx = 0; tIdx < els.sectionToggleBtns.length; tIdx++) {
+      els.sectionToggleBtns[tIdx].addEventListener('click', function () {
+        var name = this.getAttribute('data-toggle-section');
+        setSectionVisible(name, !state.visibleSections[name]);
+      });
+    }
+
+    for (var hIdx = 0; hIdx < els.sectionHideBtns.length; hIdx++) {
+      els.sectionHideBtns[hIdx].addEventListener('click', function () {
+        var name = this.getAttribute('data-hide-section');
+        setSectionVisible(name, false);
       });
     }
 
@@ -648,9 +810,49 @@
       );
     });
 
+    els.btnClearTerminal.addEventListener('click', function () {
+      els.serialTerminal.innerHTML = '';
+    });
+
+    els.terminalForm.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      var raw = els.terminalInput.value.trim();
+      if (!raw) return;
+
+      if (state.transport === 'none') {
+        showToast('Nessuna connessione attiva.', 'warning');
+        return;
+      }
+
+      var upper = raw.toUpperCase();
+      if (upper.length === 1 && ['S', 'P', 'R', 'D', 'E'].indexOf(upper) !== -1) {
+        els.terminalInput.value = '';
+        if (upper === 'E') {
+          openEraseModal();
+        } else {
+          await sendSingleByteCommand(upper);
+        }
+        return;
+      }
+
+      els.terminalInput.value = '';
+      if (state.transport === 'serial') {
+        try {
+          await serialManager.sendRaw(raw);
+          appendTerminal('TX', raw);
+        } catch (err) {
+          appendTerminal('ERR', err.message);
+          showToast('Errore invio seriale: ' + err.message, 'error');
+        }
+      } else {
+        appendTerminal('TX', raw + ' (Simulatore)');
+      }
+    });
+
     // Initial UI state
     updateConnectionUI();
     setDisconnectedStatus();
+    appendTerminal('SYS', 'TruthMeter pronto. Seleziona Connetti USB o Simulatore.');
   }
 
   document.addEventListener('DOMContentLoaded', initApp);

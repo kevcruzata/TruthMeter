@@ -42,7 +42,7 @@
   }
 
   /**
-   * Real-time PPG Oscilloscope Canvas styled for Liquid Glass (transparent background).
+   * Real-time PPG Oscilloscope Canvas styled for Dark Greenish Liquid Glass.
    */
   class PPGChart {
     constructor(canvas, options) {
@@ -125,7 +125,6 @@
       var plotW = Math.max(20, w - padLeft - padRight);
       var plotH = Math.max(20, h - padTop - padBottom);
 
-      // Transparent background so Liquid Glass backdrop shines through
       ctx.clearRect(0, 0, w, h);
 
       var yMin = 0;
@@ -148,10 +147,10 @@
       }
 
       // Hairline Grid
-      ctx.strokeStyle = 'rgba(15, 23, 42, 0.08)';
+      ctx.strokeStyle = 'rgba(167, 243, 208, 0.10)';
       ctx.lineWidth = 1;
       ctx.font = '11px ui-monospace, SFMono-Regular, Menlo, monospace';
-      ctx.fillStyle = '#475569';
+      ctx.fillStyle = '#94a3b8';
       ctx.textAlign = 'right';
       ctx.textBaseline = 'middle';
 
@@ -177,7 +176,7 @@
       }
 
       if (this.data.length === 0) {
-        ctx.fillStyle = '#64748b';
+        ctx.fillStyle = 'rgba(110, 231, 183, 0.55)';
         ctx.font = '13px -apple-system, BlinkMacSystemFont, sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
@@ -189,13 +188,13 @@
       var stepX = n > 1 ? plotW / (this.maxSamples - 1) : plotW;
       var startX = padLeft + plotW - (n - 1) * stepX;
 
-      // Soft translucent status bands (STATO 1 = Motion amber, STATO 2 = Calibration sky)
+      // Status bands (STATO 1 = Motion amber, STATO 2 = Calibration sky)
       for (var s = 0; s < n; s++) {
         var st = this.data[s].status;
         if (st === 1 || st === 2) {
           var bx = startX + s * stepX - stepX * 0.5;
           var bw = Math.max(2, stepX + 0.5);
-          ctx.fillStyle = st === 1 ? 'rgba(245, 158, 11, 0.16)' : 'rgba(14, 165, 233, 0.14)';
+          ctx.fillStyle = st === 1 ? 'rgba(245, 158, 11, 0.20)' : 'rgba(56, 189, 248, 0.16)';
           ctx.fillRect(Math.max(padLeft, bx), padTop, bw, plotH);
         }
       }
@@ -205,7 +204,6 @@
       ctx.rect(padLeft, padTop, plotW, plotH);
       ctx.clip();
 
-      // Build coordinates
       var coords = [];
       for (var k = 0; k < n; k++) {
         var px = startX + k * stepX;
@@ -214,11 +212,11 @@
         coords.push({ x: px, y: py });
       }
 
-      // Soft vertical gradient fill under PPG trace
+      // Soft vertical emerald gradient fill
       if (coords.length > 1) {
         var fillGrad = ctx.createLinearGradient(0, padTop, 0, padTop + plotH);
-        fillGrad.addColorStop(0, 'rgba(13, 148, 136, 0.24)');
-        fillGrad.addColorStop(1, 'rgba(13, 148, 136, 0.0)');
+        fillGrad.addColorStop(0, 'rgba(16, 185, 129, 0.28)');
+        fillGrad.addColorStop(1, 'rgba(16, 185, 129, 0.0)');
 
         ctx.beginPath();
         ctx.moveTo(coords[0].x, padTop + plotH);
@@ -231,26 +229,29 @@
         ctx.fill();
       }
 
-      // Vibrant Teal PPG Curve
+      // Luminous Emerald PPG Curve
       ctx.beginPath();
       for (var p = 0; p < coords.length; p++) {
         if (p === 0) ctx.moveTo(coords[p].x, coords[p].y);
         else ctx.lineTo(coords[p].x, coords[p].y);
       }
-      ctx.strokeStyle = '#0d9488';
-      ctx.lineWidth = 2.4;
+      ctx.strokeStyle = '#34d399';
+      ctx.lineWidth = 2.3;
       ctx.lineJoin = 'round';
       ctx.lineCap = 'round';
+      ctx.shadowColor = 'rgba(52, 211, 153, 0.45)';
+      ctx.shadowBlur = 7;
       ctx.stroke();
+      ctx.shadowBlur = 0;
 
-      // Luminous current-point halo dot
+      // Halo current-point dot
       var lastPt = coords[coords.length - 1];
       var lastSample = this.data[n - 1];
-      var dotColor = lastSample.status === 1 ? '#d97706' : '#0d9488';
+      var dotColor = lastSample.status === 1 ? '#fbbf24' : '#6ee7b7';
 
       ctx.beginPath();
-      ctx.arc(lastPt.x, lastPt.y, 7, 0, Math.PI * 2);
-      ctx.fillStyle = lastSample.status === 1 ? 'rgba(245, 158, 11, 0.25)' : 'rgba(13, 148, 136, 0.24)';
+      ctx.arc(lastPt.x, lastPt.y, 7.5, 0, Math.PI * 2);
+      ctx.fillStyle = lastSample.status === 1 ? 'rgba(251, 191, 36, 0.28)' : 'rgba(52, 211, 153, 0.28)';
       ctx.fill();
 
       ctx.beginPath();
@@ -260,8 +261,7 @@
 
       ctx.restore();
 
-      // Subtle footer labels
-      ctx.fillStyle = '#64748b';
+      ctx.fillStyle = '#94a3b8';
       ctx.font = '11px ui-monospace, SFMono-Regular, Menlo, monospace';
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
@@ -310,10 +310,10 @@
 
       ctx.clearRect(0, 0, w, h);
 
-      ctx.strokeStyle = 'rgba(15, 23, 42, 0.08)';
+      ctx.strokeStyle = 'rgba(167, 243, 208, 0.10)';
       ctx.lineWidth = 1;
       ctx.font = '10px ui-monospace, SFMono-Regular, Menlo, monospace';
-      ctx.fillStyle = '#475569';
+      ctx.fillStyle = '#94a3b8';
       ctx.textAlign = 'right';
       ctx.textBaseline = 'middle';
 
@@ -329,7 +329,7 @@
       }
 
       if (this.records.length === 0) {
-        ctx.fillStyle = '#64748b';
+        ctx.fillStyle = 'rgba(110, 231, 183, 0.55)';
         ctx.font = '12px -apple-system, BlinkMacSystemFont, sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
@@ -343,7 +343,7 @@
         var st = this.records[i].status;
         if (st === 1 || st === 2) {
           var sx = padLeft + (i / n) * plotW;
-          ctx.fillStyle = st === 1 ? 'rgba(245, 158, 11, 0.18)' : 'rgba(14, 165, 233, 0.15)';
+          ctx.fillStyle = st === 1 ? 'rgba(245, 158, 11, 0.20)' : 'rgba(56, 189, 248, 0.16)';
           ctx.fillRect(sx, padTop, Math.max(1.5, colW), plotH);
         }
       }
@@ -354,10 +354,9 @@
       ctx.clip();
 
       if (n <= plotW) {
-        // Area fill
         var fillGrad = ctx.createLinearGradient(0, padTop, 0, padTop + plotH);
-        fillGrad.addColorStop(0, 'rgba(2, 132, 199, 0.22)');
-        fillGrad.addColorStop(1, 'rgba(2, 132, 199, 0.0)');
+        fillGrad.addColorStop(0, 'rgba(45, 212, 191, 0.24)');
+        fillGrad.addColorStop(1, 'rgba(45, 212, 191, 0.0)');
 
         ctx.beginPath();
         ctx.moveTo(padLeft, padTop + plotH);
@@ -371,7 +370,6 @@
         ctx.fillStyle = fillGrad;
         ctx.fill();
 
-        // Sky-blue curve
         ctx.beginPath();
         for (var k = 0; k < n; k++) {
           var x2 = padLeft + (n > 1 ? (k / (n - 1)) * plotW : 0);
@@ -379,11 +377,10 @@
           if (k === 0) ctx.moveTo(x2, y2);
           else ctx.lineTo(x2, y2);
         }
-        ctx.strokeStyle = '#0284c7';
+        ctx.strokeStyle = '#2dd4bf';
         ctx.lineWidth = 1.8;
         ctx.stroke();
       } else {
-        // Min/max envelope downsampling so peaks are preserved
         ctx.beginPath();
         var buckets = Math.floor(plotW);
         for (var b = 0; b < buckets; b++) {
@@ -402,14 +399,14 @@
           ctx.moveTo(bx, yTop);
           ctx.lineTo(bx, Math.max(yTop + 1, yBot));
         }
-        ctx.strokeStyle = '#0284c7';
+        ctx.strokeStyle = '#2dd4bf';
         ctx.lineWidth = 1.6;
         ctx.stroke();
       }
 
       ctx.restore();
 
-      ctx.fillStyle = '#64748b';
+      ctx.fillStyle = '#94a3b8';
       ctx.font = '10px ui-monospace, SFMono-Regular, Menlo, monospace';
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';

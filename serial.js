@@ -254,6 +254,33 @@
       }
     }
 
+    async sendRaw(text) {
+      if (!this.connected || !this.port || !this.port.writable) {
+        throw new Error('Porta seriale non connessa.');
+      }
+      if (typeof text !== 'string' || text.length === 0) {
+        return;
+      }
+
+      var writer = null;
+      try {
+        writer = this.port.writable.getWriter();
+        var encoder = new TextEncoder();
+        await writer.write(encoder.encode(text));
+      } catch (err) {
+        await this.disconnect('Errore di scrittura seriale: ' + err.message);
+        throw err;
+      } finally {
+        if (writer) {
+          try {
+            writer.releaseLock();
+          } catch (_e) {
+            // Ignore release errors during teardown
+          }
+        }
+      }
+    }
+
     async disconnect(reason) {
       if (this.disconnecting) {
         return;

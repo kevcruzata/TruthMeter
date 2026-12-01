@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TruthMeter — Poligrafo Digitale Basys MX3</title>
+  <title>TruthMeter — Lie Detector</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     if (window.tailwind) {
@@ -25,8 +25,8 @@
   <script src="simulator.js" defer></script>
   <script src="app.js" defer></script>
 </head>
-<body class="min-h-screen text-slate-800 antialiased selection:bg-sky-200 selection:text-slate-900">
-  <!-- Ambient Liquid Glass Backdrop -->
+<body class="min-h-screen text-emerald-50 antialiased selection:bg-emerald-500/30 selection:text-emerald-100">
+  <!-- Ambient Dark-Green Liquid Glass Backdrop -->
   <div class="ambient-bg" aria-hidden="true">
     <div class="ambient-orb ambient-orb-1"></div>
     <div class="ambient-orb ambient-orb-2"></div>
@@ -34,24 +34,20 @@
   </div>
 
   <div class="relative z-10 mx-auto flex max-w-6xl flex-col gap-5 px-4 py-5 sm:px-6 lg:py-7">
-    <!-- Top Liquid Glass Bar -->
-    <header class="liquid-glass flex flex-wrap items-center justify-between gap-4 rounded-3xl px-5 py-4">
-      <div class="flex items-center gap-3.5">
-        <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-400/30 to-sky-400/30 text-teal-700 shadow-inner ring-1 ring-white/80">
-          <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M2 12h3l2.5-6 3.5 12 3-8 2.5 4H22"></path>
-          </svg>
-        </div>
-        <div>
-          <h1 class="text-xl font-bold tracking-tight text-slate-900">TruthMeter</h1>
-          <p class="text-xs font-medium text-slate-600">Basys MX3 · Poligrafo Didattico</p>
-        </div>
+    <!-- Top Liquid Glass Title Bar with Centered basys_mx3.png -->
+    <header class="liquid-glass flex flex-col items-center gap-4 rounded-3xl px-5 py-5">
+      <div class="flex w-full justify-center">
+        <img
+          src="basys_mx3.png"
+          alt="TruthMeter — Basys MX3 Lie Detector"
+          class="mx-auto max-h-36 w-auto select-none object-contain drop-shadow-[0_14px_30px_rgba(0,0,0,0.75)] sm:max-h-44"
+        >
       </div>
 
-      <div class="flex flex-wrap items-center gap-2.5">
-        <div class="liquid-pill flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-medium text-slate-700">
-          <label for="baud-select" class="text-slate-500">Baud</label>
-          <select id="baud-select" aria-label="Seleziona Baud Rate" class="cursor-pointer bg-transparent font-semibold text-slate-800 outline-none disabled:cursor-not-allowed disabled:opacity-50">
+      <div class="flex w-full flex-wrap items-center justify-center gap-2.5 border-t border-emerald-200/10 pt-3.5">
+        <div class="liquid-pill flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-medium text-emerald-100/80">
+          <label for="baud-select" class="text-emerald-300/70">Baud</label>
+          <select id="baud-select" aria-label="Seleziona Baud Rate" class="cursor-pointer bg-transparent font-semibold text-emerald-50 outline-none disabled:cursor-not-allowed disabled:opacity-50">
             <option value="9600">9600</option>
             <option value="115200" selected>115200</option>
           </select>
@@ -64,7 +60,7 @@
           <span id="btn-connect-label">Connetti USB</span>
         </button>
 
-        <button id="btn-simulator" type="button" aria-pressed="false" class="liquid-btn inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-slate-700">
+        <button id="btn-simulator" type="button" aria-pressed="false" class="liquid-btn inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-emerald-100">
           <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <rect x="2" y="3" width="20" height="14" rx="2"></rect>
             <path d="M8 21h8m-4-4v4"></path>
@@ -72,7 +68,7 @@
           <span id="btn-simulator-label">Simulatore</span>
         </button>
 
-        <div id="status-pill" role="status" aria-live="polite" class="liquid-pill status-pill-idle inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-semibold text-slate-700">
+        <div id="status-pill" role="status" aria-live="polite" class="liquid-pill status-pill-idle inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-semibold">
           <span id="status-dot" class="h-2.5 w-2.5 rounded-full bg-slate-400"></span>
           <span id="status-label">Disconnesso</span>
         </div>
@@ -80,126 +76,184 @@
     </header>
 
     <!-- Unsupported Browser Warning Banner -->
-    <div id="browser-warning" role="alert" class="liquid-glass hidden items-start gap-3 rounded-2xl border-amber-300/80 bg-amber-100/55 px-4 py-3 text-sm text-amber-950">
-      <svg class="mt-0.5 h-5 w-5 shrink-0 text-amber-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+    <div id="browser-warning" role="alert" class="liquid-glass hidden items-start gap-3 rounded-2xl border-amber-400/35 bg-amber-950/45 px-4 py-3 text-sm text-amber-100">
+      <svg class="mt-0.5 h-5 w-5 shrink-0 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
         <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
         <line x1="12" y1="9" x2="12" y2="13"></line>
         <line x1="12" y1="17" x2="12.01" y2="17"></line>
       </svg>
       <div>
-        <strong>Web Serial API non supportata in questo browser.</strong>
-        Per collegare la Basys MX3 via USB usa <strong>Google Chrome</strong> o <strong>Microsoft Edge</strong> su macOS o Windows. Puoi comunque provare tutte le funzioni con il <strong>Simulatore</strong>.
+        <strong class="text-amber-200">Web Serial API non supportata in questo browser.</strong>
+        Per collegare la Basys MX3 via USB usa <strong>Google Chrome</strong> o <strong>Microsoft Edge</strong> su macOS o Windows. Puoi comunque provare l'interfaccia con il <strong>Simulatore</strong>.
       </div>
     </div>
 
-    <!-- Friendly Session Control Strip -->
-    <section aria-label="Controlli sessione" class="liquid-glass flex flex-col gap-3 rounded-3xl px-5 py-3.5">
+    <!-- Session Controls & Section Visibility Bar -->
+    <section aria-label="Controlli sessione e sezioni" class="liquid-glass flex flex-col gap-3 rounded-3xl px-5 py-3.5">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2.5">
-          <button id="cmd-start" type="button" class="liquid-btn liquid-btn-success cmd-btn inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold" data-cmd="S" disabled title="Invia comando 'S' al PIC32">
+          <button id="cmd-start" type="button" class="liquid-btn liquid-btn-success cmd-btn inline-flex items-center gap-2 rounded-full px-5 py-2 text-sm font-semibold" data-cmd="S" disabled>
             <span>Avvia</span>
-            <kbd class="rounded-md bg-white/30 px-1.5 py-0.5 font-mono text-[11px] font-bold">S</kbd>
           </button>
-          <button id="cmd-stop" type="button" class="liquid-btn cmd-btn inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-slate-700" data-cmd="P" disabled title="Invia comando 'P' al PIC32">
+          <button id="cmd-stop" type="button" class="liquid-btn cmd-btn inline-flex items-center gap-2 rounded-full px-5 py-2 text-sm font-semibold text-emerald-100" data-cmd="P" disabled>
             <span>Stop</span>
-            <kbd class="rounded-md bg-slate-900/10 px-1.5 py-0.5 font-mono text-[11px] font-bold">P</kbd>
           </button>
-          <button id="cmd-baseline" type="button" class="liquid-btn liquid-btn-info cmd-btn inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold" data-cmd="R" disabled title="Invia comando 'R' per calibrazione baseline">
+          <button id="cmd-baseline" type="button" class="liquid-btn liquid-btn-info cmd-btn inline-flex items-center gap-2 rounded-full px-5 py-2 text-sm font-semibold" data-cmd="R" disabled>
             <span>Calibra</span>
-            <kbd class="rounded-md bg-white/30 px-1.5 py-0.5 font-mono text-[11px] font-bold">R</kbd>
           </button>
         </div>
 
-        <p id="session-hint" class="text-xs font-medium text-slate-600">
-          Collega la scheda via USB o attiva il Simulatore, poi premi <strong>Avvia</strong>.
+        <p id="session-hint" class="text-xs font-medium text-emerald-100/70">
+          Collega il dispositivo via USB o attiva il Simulatore, poi premi <strong>Avvia</strong>.
         </p>
       </div>
 
       <!-- Simulator Scenarios (visible only in Simulator mode) -->
-      <div id="simulator-strip" aria-label="Scenari simulatore" class="hidden flex-wrap items-center gap-2 border-t border-white/60 pt-2.5">
-        <span class="mr-1 text-xs font-semibold text-sky-800">Scenario Simulatore:</span>
+      <div id="simulator-strip" aria-label="Scenari simulatore" class="hidden flex-wrap items-center gap-2 border-t border-emerald-200/10 pt-2.5">
+        <span class="mr-1 text-xs font-semibold text-emerald-300">Scenario Simulatore:</span>
         <button type="button" class="sim-scenario-btn active rounded-full px-3 py-1 text-xs font-semibold transition" data-scenario="normal">Calma</button>
         <button type="button" class="sim-scenario-btn rounded-full px-3 py-1 text-xs font-semibold transition" data-scenario="stress">Battito Alto</button>
         <button type="button" class="sim-scenario-btn rounded-full px-3 py-1 text-xs font-semibold transition" data-scenario="motion">Movimento</button>
         <button type="button" class="sim-scenario-btn rounded-full px-3 py-1 text-xs font-semibold transition" data-scenario="calibration">Calibrazione</button>
       </div>
+
+      <!-- Section Visibility Toggle Bar -->
+      <div aria-label="Mostra o nascondi sezioni" class="flex flex-wrap items-center gap-2 border-t border-emerald-200/10 pt-2.5">
+        <span class="mr-1 text-xs font-semibold text-emerald-200/60">Sezioni:</span>
+        <button type="button" class="section-toggle-btn active inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition" data-toggle-section="bpm" aria-pressed="true">
+          <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+          <span>Frequenza Cardiaca</span>
+        </button>
+        <button type="button" class="section-toggle-btn active inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition" data-toggle-section="temp" aria-pressed="true">
+          <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+          <span>Temperatura</span>
+        </button>
+        <button type="button" class="section-toggle-btn active inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition" data-toggle-section="oscilloscopio" aria-pressed="true">
+          <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+          <span>Oscilloscopio</span>
+        </button>
+        <button type="button" class="section-toggle-btn active inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition" data-toggle-section="flash" aria-pressed="true">
+          <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+          <span>Memoria Flash</span>
+        </button>
+        <button type="button" class="section-toggle-btn active inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition" data-toggle-section="terminal" aria-pressed="true">
+          <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+          <span>Terminale Seriale</span>
+        </button>
+      </div>
     </section>
 
-    <!-- 4 Requested Sections Only -->
     <main class="flex flex-col gap-5">
       <!-- 1 & 2: Frequenza Cardiaca + Temperatura -->
-      <section aria-label="Parametri vitali" class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+      <section id="vitals-section" aria-label="Parametri vitali" class="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <!-- 1. Frequenza Cardiaca -->
-        <article class="liquid-glass flex flex-col justify-between gap-4 rounded-3xl p-6">
-          <div class="flex items-center justify-between">
+        <article id="section-bpm" data-section="bpm" class="liquid-glass flex flex-col justify-between gap-4 rounded-3xl p-6">
+          <div class="flex items-center justify-between gap-2">
             <div>
-              <h2 class="text-base font-bold text-slate-800">Frequenza Cardiaca</h2>
-              <p class="text-xs text-slate-500">Sensore ottico B29</p>
+              <h2 class="text-base font-bold text-emerald-50">Frequenza Cardiaca</h2>
+              <p class="text-xs text-emerald-200/60">Sensore ottico B29</p>
             </div>
-            <div id="heart-icon" class="flex h-11 w-11 items-center justify-center rounded-2xl bg-rose-500/15 text-rose-500 ring-1 ring-rose-300/50" aria-hidden="true">
-              <svg class="h-6 w-6" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"></path>
-              </svg>
+            <div class="flex items-center gap-2">
+              <div id="heart-icon" class="flex h-10 w-10 items-center justify-center rounded-2xl bg-rose-500/20 text-rose-400 ring-1 ring-rose-400/35" aria-hidden="true">
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"></path>
+                </svg>
+              </div>
+              <button type="button" class="section-hide-btn" data-hide-section="bpm" title="Nascondi sezione" aria-label="Nascondi Frequenza Cardiaca">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                  <line x1="1" y1="1" x2="23" y2="23"></line>
+                </svg>
+              </button>
             </div>
           </div>
 
           <div class="flex items-baseline gap-2.5">
-            <span id="kpi-bpm" class="tabular text-5xl font-extrabold tracking-tight text-slate-900">--</span>
-            <span class="text-lg font-semibold text-rose-500">BPM</span>
+            <span id="kpi-bpm" class="tabular text-5xl font-extrabold tracking-tight text-white">--</span>
+            <span class="text-lg font-semibold text-rose-400">BPM</span>
           </div>
 
           <div class="flex items-center justify-between">
-            <span id="kpi-bpm-base" class="liquid-pill rounded-full px-3 py-1 text-xs font-medium text-slate-600">Baseline: --</span>
+            <span id="kpi-bpm-base" class="liquid-pill rounded-full px-3 py-1 text-xs font-medium text-emerald-100/75">Baseline: --</span>
           </div>
         </article>
 
         <!-- 2. Temperatura -->
-        <article class="liquid-glass flex flex-col justify-between gap-4 rounded-3xl p-6">
-          <div class="flex items-center justify-between">
+        <article id="section-temp" data-section="temp" class="liquid-glass flex flex-col justify-between gap-4 rounded-3xl p-6">
+          <div class="flex items-center justify-between gap-2">
             <div>
-              <h2 class="text-base font-bold text-slate-800">Temperatura</h2>
-              <p class="text-xs text-slate-500">Termistore dito B31</p>
+              <h2 class="text-base font-bold text-emerald-50">Temperatura</h2>
+              <p class="text-xs text-emerald-200/60">Termistore dito B31</p>
             </div>
-            <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-sky-500/15 text-sky-600 ring-1 ring-sky-300/50" aria-hidden="true">
-              <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"></path>
-              </svg>
+            <div class="flex items-center gap-2">
+              <div class="flex h-10 w-10 items-center justify-center rounded-2xl bg-teal-400/20 text-teal-300 ring-1 ring-teal-400/35" aria-hidden="true">
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"></path>
+                </svg>
+              </div>
+              <button type="button" class="section-hide-btn" data-hide-section="temp" title="Nascondi sezione" aria-label="Nascondi Temperatura">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                  <line x1="1" y1="1" x2="23" y2="23"></line>
+                </svg>
+              </button>
             </div>
           </div>
 
           <div class="flex items-baseline gap-2">
-            <span id="kpi-temp" class="tabular text-5xl font-extrabold tracking-tight text-slate-900">--.-</span>
-            <span class="text-lg font-semibold text-sky-600">°C</span>
+            <span id="kpi-temp" class="tabular text-5xl font-extrabold tracking-tight text-white">--.-</span>
+            <span class="text-lg font-semibold text-teal-300">°C</span>
           </div>
 
           <div class="flex items-center justify-between">
-            <span id="kpi-temp-base" class="liquid-pill rounded-full px-3 py-1 text-xs font-medium text-slate-600">Baseline: --</span>
+            <span id="kpi-temp-base" class="liquid-pill rounded-full px-3 py-1 text-xs font-medium text-emerald-100/75">Baseline: --</span>
           </div>
         </article>
       </section>
 
       <!-- 3. Oscilloscopio -->
-      <article class="liquid-glass flex flex-col gap-4 rounded-3xl p-6">
+      <article id="section-oscilloscopio" data-section="oscilloscopio" class="liquid-glass flex flex-col gap-4 rounded-3xl p-6">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 class="text-lg font-bold text-slate-900">Oscilloscopio</h2>
-            <p class="text-xs font-medium text-slate-600">Segnale PPG in tempo reale · Sensore B29 (0–1023)</p>
+            <h2 class="text-lg font-bold text-emerald-50">Oscilloscopio</h2>
+            <p class="text-xs font-medium text-emerald-200/60">Segnale PPG in tempo reale · Sensore B29 (0–1023)</p>
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
-            <label class="liquid-pill inline-flex cursor-pointer items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold text-slate-700 select-none">
-              <input id="chk-autoscale" type="checkbox" checked class="h-3.5 w-3.5 accent-teal-600 cursor-pointer">
+            <label class="liquid-pill inline-flex cursor-pointer select-none items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold text-emerald-100">
+              <input id="chk-autoscale" type="checkbox" checked class="h-3.5 w-3.5 cursor-pointer accent-emerald-400">
               <span>Auto-scala</span>
             </label>
 
-            <select id="ppg-window" aria-label="Finestra campioni oscilloscopio" class="liquid-pill cursor-pointer rounded-full px-3 py-1.5 text-xs font-semibold text-slate-700 outline-none">
+            <select id="ppg-window" aria-label="Finestra campioni oscilloscopio" class="liquid-pill cursor-pointer rounded-full px-3 py-1.5 text-xs font-semibold text-emerald-100 outline-none">
               <option value="200">200 camp.</option>
               <option value="400" selected>400 camp.</option>
               <option value="800">800 camp.</option>
             </select>
 
-            <button id="btn-pause-chart" type="button" class="liquid-btn rounded-full px-3.5 py-1.5 text-xs font-semibold text-slate-700">Pausa</button>
-            <button id="btn-clear-chart" type="button" class="liquid-btn rounded-full px-3.5 py-1.5 text-xs font-semibold text-slate-700">Pulisci</button>
+            <button id="btn-pause-chart" type="button" class="liquid-btn rounded-full px-3.5 py-1.5 text-xs font-semibold text-emerald-100">Pausa</button>
+            <button id="btn-clear-chart" type="button" class="liquid-btn rounded-full px-3.5 py-1.5 text-xs font-semibold text-emerald-100">Pulisci</button>
+            <button type="button" class="section-hide-btn" data-hide-section="oscilloscopio" title="Nascondi sezione" aria-label="Nascondi Oscilloscopio">
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                <line x1="1" y1="1" x2="23" y2="23"></line>
+              </svg>
+            </button>
           </div>
         </div>
 
@@ -209,42 +263,46 @@
       </article>
 
       <!-- 4. Memoria Flash -->
-      <article class="liquid-glass flex flex-col gap-4 rounded-3xl p-6">
+      <article id="section-flash" data-section="flash" class="liquid-glass flex flex-col gap-4 rounded-3xl p-6">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div class="flex flex-wrap items-center gap-3">
             <div>
-              <h2 class="text-lg font-bold text-slate-900">Memoria Flash</h2>
-              <p class="text-xs font-medium text-slate-600">Dati salvati su memoria SPI della Basys MX3</p>
+              <h2 class="text-lg font-bold text-emerald-50">Memoria Flash</h2>
+              <p class="text-xs font-medium text-emerald-200/60">Dati salvati su memoria SPI della Basys MX3</p>
             </div>
-            <span id="flash-status-badge" class="liquid-pill rounded-full px-3 py-1 text-xs font-semibold text-slate-600">Pronto</span>
+            <span id="flash-status-badge" class="liquid-pill rounded-full px-3 py-1 text-xs font-semibold text-emerald-200/80">Pronto</span>
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
-            <button id="cmd-dump" type="button" class="liquid-btn liquid-btn-info cmd-btn inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold" data-cmd="D" disabled title="Scarica dati dalla memoria Flash ('D')">
+            <button id="cmd-dump" type="button" class="liquid-btn liquid-btn-info cmd-btn inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold" data-cmd="D" disabled>
               <span>Scarica</span>
-              <kbd class="rounded bg-white/30 px-1 py-0.5 font-mono text-[10px] font-bold">D</kbd>
             </button>
-            <button id="cmd-erase" type="button" class="liquid-btn liquid-btn-danger cmd-btn inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold" data-cmd="E" disabled title="Cancella memoria Flash ('E')">
+            <button id="cmd-erase" type="button" class="liquid-btn liquid-btn-danger cmd-btn inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold" data-cmd="E" disabled>
               <span>Cancella</span>
-              <kbd class="rounded bg-white/30 px-1 py-0.5 font-mono text-[10px] font-bold">E</kbd>
             </button>
-            <button id="btn-export-flash" type="button" class="liquid-btn rounded-full px-3.5 py-1.5 text-xs font-semibold text-slate-700" disabled>Esporta CSV</button>
+            <button id="btn-export-flash" type="button" class="liquid-btn rounded-full px-4 py-1.5 text-xs font-semibold text-emerald-100" disabled>Esporta CSV</button>
+            <button type="button" class="section-hide-btn" data-hide-section="flash" title="Nascondi sezione" aria-label="Nascondi Memoria Flash">
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                <line x1="1" y1="1" x2="23" y2="23"></line>
+              </svg>
+            </button>
           </div>
         </div>
 
         <!-- Compact Summary Pills -->
         <div class="grid grid-cols-3 gap-3">
           <div class="liquid-inset rounded-2xl px-4 py-2.5">
-            <span class="block text-[11px] font-medium text-slate-500">Campioni</span>
-            <strong id="flash-count" class="tabular text-base font-bold text-slate-800">0</strong>
+            <span class="block text-[11px] font-medium text-emerald-200/60">Campioni</span>
+            <strong id="flash-count" class="tabular text-base font-bold text-white">0</strong>
           </div>
           <div class="liquid-inset rounded-2xl px-4 py-2.5">
-            <span class="block text-[11px] font-medium text-slate-500">BPM Medio</span>
-            <strong id="flash-bpm-avg" class="tabular text-base font-bold text-slate-800">--</strong>
+            <span class="block text-[11px] font-medium text-emerald-200/60">BPM Medio</span>
+            <strong id="flash-bpm-avg" class="tabular text-base font-bold text-white">--</strong>
           </div>
           <div class="liquid-inset rounded-2xl px-4 py-2.5">
-            <span class="block text-[11px] font-medium text-slate-500">Temp. Media</span>
-            <strong id="flash-temp-avg" class="tabular text-base font-bold text-slate-800">-- °C</strong>
+            <span class="block text-[11px] font-medium text-emerald-200/60">Temp. Media</span>
+            <strong id="flash-temp-avg" class="tabular text-base font-bold text-white">-- °C</strong>
           </div>
         </div>
 
@@ -256,8 +314,8 @@
         <!-- Flash Records Table -->
         <div class="liquid-inset max-h-56 overflow-auto rounded-2xl">
           <table class="w-full border-collapse text-left text-xs">
-            <thead class="sticky top-0 z-10 bg-white/75 backdrop-blur-md">
-              <tr class="border-b border-slate-900/10 text-slate-600">
+            <thead class="sticky top-0 z-10 bg-emerald-950/85 backdrop-blur-md">
+              <tr class="border-b border-emerald-200/10 text-emerald-200/75">
                 <th class="px-4 py-2.5 font-semibold">#</th>
                 <th class="px-4 py-2.5 font-semibold">ADC</th>
                 <th class="px-4 py-2.5 font-semibold">BPM</th>
@@ -265,16 +323,54 @@
                 <th class="px-4 py-2.5 font-semibold">Stato</th>
               </tr>
             </thead>
-            <tbody id="flash-table-body" class="divide-y divide-slate-900/5 text-slate-700">
+            <tbody id="flash-table-body" class="divide-y divide-emerald-200/5 text-emerald-50/90">
               <tr>
-                <td colspan="5" class="px-4 py-6 text-center text-slate-500">
+                <td colspan="5" class="px-4 py-6 text-center text-emerald-200/50">
                   Nessun dato scaricato. Premi <strong>Scarica</strong> per leggere la memoria Flash.
                 </td>
               </tr>
             </tbody>
           </table>
         </div>
-        <p id="flash-table-note" class="hidden text-xs text-slate-500"></p>
+        <p id="flash-table-note" class="hidden text-xs text-emerald-200/60"></p>
+      </article>
+
+      <!-- 5. Serial Terminal (at the very bottom) -->
+      <article id="section-terminal" data-section="terminal" class="liquid-glass flex flex-col gap-3.5 rounded-3xl p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-bold text-emerald-50">Terminale Seriale</h2>
+            <p class="text-xs font-medium text-emerald-200/60">Flusso UART4 · 8N1</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="liquid-pill inline-flex cursor-pointer select-none items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold text-emerald-100">
+              <input id="chk-term-live" type="checkbox" class="h-3.5 w-3.5 cursor-pointer accent-emerald-400">
+              <span>Mostra dati live</span>
+            </label>
+            <button id="btn-clear-terminal" type="button" class="liquid-btn rounded-full px-3.5 py-1.5 text-xs font-semibold text-emerald-100">Pulisci</button>
+            <button type="button" class="section-hide-btn" data-hide-section="terminal" title="Nascondi sezione" aria-label="Nascondi Terminale Seriale">
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                <line x1="1" y1="1" x2="23" y2="23"></line>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div id="serial-terminal" role="log" aria-live="off" class="liquid-inset flex h-56 flex-col gap-1 overflow-y-auto rounded-2xl p-3.5 font-mono text-xs text-emerald-100/90"></div>
+
+        <form id="terminal-form" class="flex flex-wrap items-center gap-2.5">
+          <input
+            id="terminal-input"
+            type="text"
+            autocomplete="off"
+            placeholder="Invia comando UART (es. S, P, R, D, E)..."
+            class="liquid-inset flex-1 rounded-full px-4 py-2 font-mono text-xs text-emerald-50 placeholder-emerald-200/40 outline-none focus:ring-1 focus:ring-emerald-400/50 disabled:cursor-not-allowed disabled:opacity-50"
+            disabled
+          >
+          <button id="btn-terminal-send" type="submit" class="liquid-btn liquid-btn-primary rounded-full px-5 py-2 text-xs font-semibold" disabled>Invia</button>
+        </form>
       </article>
     </main>
   </div>
@@ -283,26 +379,26 @@
   <div id="toast-container" aria-live="polite" aria-atomic="true" class="fixed right-5 bottom-5 z-50 flex max-w-sm flex-col gap-2"></div>
 
   <!-- Erase Confirmation Modal -->
-  <div id="erase-modal" role="dialog" aria-modal="true" aria-labelledby="erase-modal-title" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/35 p-4 backdrop-blur-md">
+  <div id="erase-modal" role="dialog" aria-modal="true" aria-labelledby="erase-modal-title" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 p-4 backdrop-blur-md">
     <div class="liquid-glass w-full max-w-md rounded-3xl p-6 shadow-2xl">
       <div class="mb-3 flex items-center gap-3">
-        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-rose-500/15 text-rose-600 ring-1 ring-rose-300/60" aria-hidden="true">
+        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-rose-500/20 text-rose-400 ring-1 ring-rose-400/40" aria-hidden="true">
           <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
             <line x1="12" y1="9" x2="12" y2="13"></line>
             <line x1="12" y1="17" x2="12.01" y2="17"></line>
           </svg>
         </div>
-        <h3 id="erase-modal-title" class="text-base font-bold text-slate-900">Cancellare la Memoria Flash?</h3>
+        <h3 id="erase-modal-title" class="text-base font-bold text-white">Cancellare la Memoria Flash?</h3>
       </div>
 
-      <p class="mb-5 text-sm leading-relaxed text-slate-600">
-        Verrà inviato il comando <code class="rounded bg-slate-900/10 px-1.5 py-0.5 font-mono text-xs font-semibold text-slate-800">'E'</code> alla scheda Basys MX3. Tutte le registrazioni salvate nella Flash SPI saranno eliminate definitivamente.
+      <p class="mb-5 text-sm leading-relaxed text-emerald-100/75">
+        Tutte le registrazioni salvate nella memoria Flash SPI della scheda Basys MX3 verranno eliminate definitivamente.
       </p>
 
       <div class="flex justify-end gap-2.5">
-        <button id="btn-erase-cancel" type="button" class="liquid-btn rounded-full px-4 py-2 text-sm font-semibold text-slate-700">Annulla</button>
-        <button id="btn-erase-confirm" type="button" class="liquid-btn liquid-btn-danger rounded-full px-4 py-2 text-sm font-semibold">Conferma Cancella ('E')</button>
+        <button id="btn-erase-cancel" type="button" class="liquid-btn rounded-full px-4 py-2 text-sm font-semibold text-emerald-100">Annulla</button>
+        <button id="btn-erase-confirm" type="button" class="liquid-btn liquid-btn-danger rounded-full px-4 py-2 text-sm font-semibold">Conferma Cancellazione</button>
       </div>
     </div>
   </div>
