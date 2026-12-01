@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TruthMeter — Lie Detector</title>
+  <title>TruthMeter — Macchina della verita</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     if (window.tailwind) {
@@ -15,6 +15,7 @@
           extend: {
             fontFamily: {
               sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'Helvetica', 'Arial', 'sans-serif'],
+              poppins: ['Poppins', 'Inter', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'Helvetica', 'Arial', 'sans-serif'],
               mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
             }
           }
@@ -37,8 +38,9 @@
         alt="TruthMeter"
         class="mx-auto max-h-52 w-auto select-none object-contain drop-shadow-[0_18px_36px_rgba(0,0,0,0.75)] sm:max-h-64"
       >
+      <p class="font-poppins mt-2 text-sm font-medium tracking-[0.18em] text-slate-200/90 uppercase sm:text-base">Macchina della verita</p>
 
-      <div class="relative mt-5 flex items-center justify-center">
+      <div class="relative mt-6 flex items-center justify-center">
         <span class="start-btn-wash" aria-hidden="true"></span>
         <button
           id="btn-start-testing"
@@ -48,7 +50,7 @@
           <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M8 5.14v14l11-7-11-7z"></path>
           </svg>
-          <span>Start Testing</span>
+          <span>Inizia il test</span>
         </button>
       </div>
     </div>
@@ -76,12 +78,15 @@
       <div class="flex flex-col gap-3 lg:col-span-7">
         <!-- Main Connection Card -->
         <header class="liquid-glass relative flex flex-col items-center justify-between gap-3 rounded-3xl px-4 py-3 sm:flex-row sm:items-center sm:gap-4">
-          <!-- Left: Title SVG -->
-          <img
-            src="tm_title.svg"
-            alt="TruthMeter — Lie Detector"
-            class="max-h-16 w-auto shrink-0 select-none object-contain drop-shadow-[0_10px_22px_rgba(0,0,0,0.7)] sm:max-h-20"
-          >
+          <!-- Left: Title SVG + Subtitle -->
+          <div class="flex shrink-0 flex-col items-center sm:items-start">
+            <img
+              src="tm_title.svg"
+              alt="TruthMeter — Macchina della verita"
+              class="max-h-14 w-auto select-none object-contain drop-shadow-[0_10px_22px_rgba(0,0,0,0.7)] sm:max-h-16"
+            >
+            <p class="font-poppins mt-0.5 text-[11px] font-medium tracking-[0.16em] text-slate-200/85 uppercase sm:text-xs">Macchina della verita</p>
+          </div>
 
           <!-- Right: Connetti USB + Simulatore above Baud + Status -->
           <div class="flex flex-col items-center justify-center sm:items-end sm:pr-8">
