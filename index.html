@@ -4,360 +4,305 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>TruthMeter — Poligrafo Digitale Basys MX3</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    if (window.tailwind) {
+      window.tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Display"', '"Segoe UI"', 'Roboto', 'Inter', 'Helvetica', 'Arial', 'sans-serif'],
+              mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
+            }
+          }
+        }
+      };
+    }
+  </script>
   <link rel="stylesheet" href="style.css">
   <script src="serial.js" defer></script>
   <script src="chart.js" defer></script>
   <script src="simulator.js" defer></script>
   <script src="app.js" defer></script>
 </head>
-<body>
-  <div class="app-shell">
-    <!-- Top Navigation / Hardware Connection Bar -->
-    <header class="topbar">
-      <div class="brand">
-        <div class="brand-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<body class="min-h-screen text-slate-800 antialiased selection:bg-sky-200 selection:text-slate-900">
+  <!-- Ambient Liquid Glass Backdrop -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-orb ambient-orb-1"></div>
+    <div class="ambient-orb ambient-orb-2"></div>
+    <div class="ambient-orb ambient-orb-3"></div>
+  </div>
+
+  <div class="relative z-10 mx-auto flex max-w-6xl flex-col gap-5 px-4 py-5 sm:px-6 lg:py-7">
+    <!-- Top Liquid Glass Bar -->
+    <header class="liquid-glass flex flex-wrap items-center justify-between gap-4 rounded-3xl px-5 py-4">
+      <div class="flex items-center gap-3.5">
+        <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-400/30 to-sky-400/30 text-teal-700 shadow-inner ring-1 ring-white/80">
+          <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M2 12h3l2.5-6 3.5 12 3-8 2.5 4H22"></path>
           </svg>
         </div>
-        <div class="brand-text">
-          <h1>TruthMeter</h1>
-          <p class="subtitle">Poligrafo Digitale Didattico · Basys MX3 (PIC32MX370F512L · UART4)</p>
+        <div>
+          <h1 class="text-xl font-bold tracking-tight text-slate-900">TruthMeter</h1>
+          <p class="text-xs font-medium text-slate-600">Basys MX3 · Poligrafo Didattico</p>
         </div>
       </div>
 
-      <div class="connection-controls">
-        <div class="field-group">
-          <label for="baud-select">Baud Rate</label>
-          <select id="baud-select" aria-label="Seleziona Baud Rate">
-            <option value="9600">9600 baud (8N1)</option>
-            <option value="115200" selected>115200 baud (8N1)</option>
+      <div class="flex flex-wrap items-center gap-2.5">
+        <div class="liquid-pill flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-medium text-slate-700">
+          <label for="baud-select" class="text-slate-500">Baud</label>
+          <select id="baud-select" aria-label="Seleziona Baud Rate" class="cursor-pointer bg-transparent font-semibold text-slate-800 outline-none disabled:cursor-not-allowed disabled:opacity-50">
+            <option value="9600">9600</option>
+            <option value="115200" selected>115200</option>
           </select>
         </div>
 
-        <button id="btn-connect" type="button" class="btn btn-primary">
-          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <button id="btn-connect" type="button" class="liquid-btn liquid-btn-primary inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold">
+          <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <path d="M12 2v6m0 0l3-3m-3 3L9 5M5 10h14a2 2 0 0 1 2 2v3a7 7 0 0 1-7 7h-4a7 7 0 0 1-7-7v-3a2 2 0 0 1 2-2z"></path>
           </svg>
           <span id="btn-connect-label">Connetti USB</span>
         </button>
 
-        <button id="btn-simulator" type="button" class="btn btn-secondary" aria-pressed="false">
-          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <button id="btn-simulator" type="button" aria-pressed="false" class="liquid-btn inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-slate-700">
+          <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <rect x="2" y="3" width="20" height="14" rx="2"></rect>
             <path d="M8 21h8m-4-4v4"></path>
           </svg>
           <span id="btn-simulator-label">Simulatore</span>
         </button>
 
-        <div id="connection-badge" class="conn-badge conn-disconnected" role="status" aria-live="polite">
-          <span class="conn-dot"></span>
-          <span id="connection-text">Disconnesso</span>
+        <div id="status-pill" role="status" aria-live="polite" class="liquid-pill status-pill-idle inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-semibold text-slate-700">
+          <span id="status-dot" class="h-2.5 w-2.5 rounded-full bg-slate-400"></span>
+          <span id="status-label">Disconnesso</span>
         </div>
       </div>
     </header>
 
     <!-- Unsupported Browser Warning Banner -->
-    <div id="browser-warning" class="alert-banner alert-warning hidden" role="alert">
-      <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+    <div id="browser-warning" role="alert" class="liquid-glass hidden items-start gap-3 rounded-2xl border-amber-300/80 bg-amber-100/55 px-4 py-3 text-sm text-amber-950">
+      <svg class="mt-0.5 h-5 w-5 shrink-0 text-amber-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
         <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
         <line x1="12" y1="9" x2="12" y2="13"></line>
         <line x1="12" y1="17" x2="12.01" y2="17"></line>
       </svg>
       <div>
         <strong>Web Serial API non supportata in questo browser.</strong>
-        Per comunicare con la porta USB-UART della Basys MX3 utilizza <strong>Google Chrome</strong> o <strong>Microsoft Edge</strong> su desktop (macOS / Windows). Puoi comunque testare l'interfaccia usando il <strong>Simulatore</strong> integrato.
+        Per collegare la Basys MX3 via USB usa <strong>Google Chrome</strong> o <strong>Microsoft Edge</strong> su macOS o Windows. Puoi comunque provare tutte le funzioni con il <strong>Simulatore</strong>.
       </div>
     </div>
 
-    <!-- Main Dashboard -->
-    <main class="dashboard">
-      <!-- Control Bar (PIC32 Single-Byte Commands + Simulator Scenarios) -->
-      <section class="panel control-panel" aria-label="Controlli acquisizione e memoria Flash">
-        <div class="control-row">
-          <div class="command-group">
-            <button id="cmd-start" type="button" class="btn btn-success cmd-btn" data-cmd="S" disabled title="Invia byte 'S' al PIC32">
-              <span class="cmd-label">Avvia</span>
-              <kbd class="cmd-byte">'S'</kbd>
-            </button>
-            <button id="cmd-stop" type="button" class="btn btn-secondary cmd-btn" data-cmd="P" disabled title="Invia byte 'P' al PIC32">
-              <span class="cmd-label">Stop</span>
-              <kbd class="cmd-byte">'P'</kbd>
-            </button>
-            <button id="cmd-baseline" type="button" class="btn btn-info cmd-btn" data-cmd="R" disabled title="Invia byte 'R' per calibrazione baseline">
-              <span class="cmd-label">Calibra Baseline</span>
-              <kbd class="cmd-byte">'R'</kbd>
-            </button>
-            <button id="cmd-dump" type="button" class="btn btn-secondary cmd-btn" data-cmd="D" disabled title="Invia byte 'D' per scaricare la Flash SPI">
-              <span class="cmd-label">Scarica Flash</span>
-              <kbd class="cmd-byte">'D'</kbd>
-            </button>
-            <button id="cmd-erase" type="button" class="btn btn-danger cmd-btn" data-cmd="E" disabled title="Invia byte 'E' per cancellare la Flash SPI (richiede conferma)">
-              <span class="cmd-label">Cancella Flash</span>
-              <kbd class="cmd-byte">'E'</kbd>
-            </button>
-          </div>
-
-          <div class="session-meta">
-            <span class="meta-item">Campioni Live: <strong id="sample-count" class="tabular">0</strong></span>
-            <span class="meta-item">Frequenza: <strong id="sample-rate" class="tabular">0.0 Hz</strong></span>
-          </div>
+    <!-- Friendly Session Control Strip -->
+    <section aria-label="Controlli sessione" class="liquid-glass flex flex-col gap-3 rounded-3xl px-5 py-3.5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button id="cmd-start" type="button" class="liquid-btn liquid-btn-success cmd-btn inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold" data-cmd="S" disabled title="Invia comando 'S' al PIC32">
+            <span>Avvia</span>
+            <kbd class="rounded-md bg-white/30 px-1.5 py-0.5 font-mono text-[11px] font-bold">S</kbd>
+          </button>
+          <button id="cmd-stop" type="button" class="liquid-btn cmd-btn inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-slate-700" data-cmd="P" disabled title="Invia comando 'P' al PIC32">
+            <span>Stop</span>
+            <kbd class="rounded-md bg-slate-900/10 px-1.5 py-0.5 font-mono text-[11px] font-bold">P</kbd>
+          </button>
+          <button id="cmd-baseline" type="button" class="liquid-btn liquid-btn-info cmd-btn inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold" data-cmd="R" disabled title="Invia comando 'R' per calibrazione baseline">
+            <span>Calibra</span>
+            <kbd class="rounded-md bg-white/30 px-1.5 py-0.5 font-mono text-[11px] font-bold">R</kbd>
+          </button>
         </div>
 
-        <!-- Simulator Scenario Strip (visible only in simulator mode) -->
-        <div id="simulator-strip" class="simulator-strip hidden" aria-label="Scenari del simulatore">
-          <span class="sim-label">Scenario Simulatore:</span>
-          <div class="sim-buttons">
-            <button type="button" class="btn btn-sm sim-scenario-btn active" data-scenario="normal">Riposo / Calma</button>
-            <button type="button" class="btn btn-sm sim-scenario-btn" data-scenario="stress">Stress / Alterazione</button>
-            <button type="button" class="btn btn-sm sim-scenario-btn" data-scenario="motion">Movimento (Stato 1)</button>
-            <button type="button" class="btn btn-sm sim-scenario-btn" data-scenario="calibration">Calibrazione (Stato 2)</button>
-          </div>
-        </div>
-      </section>
-
-      <!-- System Status Strip (STATO 0..3) -->
-      <section id="status-strip" class="status-strip status-idle" aria-live="polite">
-        <div class="status-pill-wrap">
-          <span class="status-led" aria-hidden="true"></span>
-          <span id="status-code-badge" class="status-code">STATO 3</span>
-          <strong id="status-title">Preparazione / Idle</strong>
-        </div>
-        <p id="status-description" class="status-desc">
-          Connetti la Basys MX3 o attiva il Simulatore e premi <strong>Avvia ('S')</strong> per iniziare il monitoraggio.
+        <p id="session-hint" class="text-xs font-medium text-slate-600">
+          Collega la scheda via USB o attiva il Simulatore, poi premi <strong>Avvia</strong>.
         </p>
-      </section>
+      </div>
 
-      <!-- KPI Grid -->
-      <section class="kpi-grid" aria-label="Parametri biometrici in tempo reale">
-        <!-- BPM Card -->
-        <article class="panel kpi-card kpi-bpm">
-          <div class="kpi-header">
-            <span class="kpi-title">Frequenza Cardiaca</span>
-            <span id="heart-icon" class="kpi-icon heart-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="currentColor">
+      <!-- Simulator Scenarios (visible only in Simulator mode) -->
+      <div id="simulator-strip" aria-label="Scenari simulatore" class="hidden flex-wrap items-center gap-2 border-t border-white/60 pt-2.5">
+        <span class="mr-1 text-xs font-semibold text-sky-800">Scenario Simulatore:</span>
+        <button type="button" class="sim-scenario-btn active rounded-full px-3 py-1 text-xs font-semibold transition" data-scenario="normal">Calma</button>
+        <button type="button" class="sim-scenario-btn rounded-full px-3 py-1 text-xs font-semibold transition" data-scenario="stress">Battito Alto</button>
+        <button type="button" class="sim-scenario-btn rounded-full px-3 py-1 text-xs font-semibold transition" data-scenario="motion">Movimento</button>
+        <button type="button" class="sim-scenario-btn rounded-full px-3 py-1 text-xs font-semibold transition" data-scenario="calibration">Calibrazione</button>
+      </div>
+    </section>
+
+    <!-- 4 Requested Sections Only -->
+    <main class="flex flex-col gap-5">
+      <!-- 1 & 2: Frequenza Cardiaca + Temperatura -->
+      <section aria-label="Parametri vitali" class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+        <!-- 1. Frequenza Cardiaca -->
+        <article class="liquid-glass flex flex-col justify-between gap-4 rounded-3xl p-6">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-base font-bold text-slate-800">Frequenza Cardiaca</h2>
+              <p class="text-xs text-slate-500">Sensore ottico B29</p>
+            </div>
+            <div id="heart-icon" class="flex h-11 w-11 items-center justify-center rounded-2xl bg-rose-500/15 text-rose-500 ring-1 ring-rose-300/50" aria-hidden="true">
+              <svg class="h-6 w-6" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"></path>
               </svg>
-            </span>
-          </div>
-          <div class="kpi-value-row">
-            <span id="kpi-bpm" class="kpi-value tabular">--</span>
-            <span class="kpi-unit">BPM</span>
-          </div>
-          <div class="kpi-footer">
-            <span id="kpi-bpm-delta" class="delta-badge tabular">Δ --</span>
-            <span id="kpi-bpm-base" class="kpi-sub">Baseline: --</span>
-          </div>
-        </article>
-
-        <!-- Finger Temperature Card -->
-        <article class="panel kpi-card kpi-temp">
-          <div class="kpi-header">
-            <span class="kpi-title">Temperatura Dito</span>
-            <span class="kpi-tag">Termistore B31</span>
-          </div>
-          <div class="kpi-value-row">
-            <span id="kpi-temp" class="kpi-value tabular">--.-</span>
-            <span class="kpi-unit">°C</span>
-          </div>
-          <div class="kpi-footer">
-            <span id="kpi-temp-delta" class="delta-badge tabular">Δ --</span>
-            <span id="kpi-temp-base" class="kpi-sub">Baseline: --</span>
-          </div>
-        </article>
-
-        <!-- PPG ADC Card -->
-        <article class="panel kpi-card kpi-adc">
-          <div class="kpi-header">
-            <span class="kpi-title">Segnale Ottico PPG</span>
-            <span class="kpi-tag">Sensore B29</span>
-          </div>
-          <div class="kpi-value-row">
-            <span id="kpi-adc" class="kpi-value tabular">----</span>
-            <span class="kpi-unit">/ 1023</span>
-          </div>
-          <div class="kpi-meter">
-            <div class="meter-track">
-              <div id="adc-bar" class="meter-fill meter-adc" style="width: 0%"></div>
             </div>
           </div>
-          <div class="kpi-footer">
-            <span class="kpi-sub">ADC 10-bit grezzo</span>
-            <span id="kpi-adc-range" class="kpi-sub tabular">Min/Max: --</span>
+
+          <div class="flex items-baseline gap-2.5">
+            <span id="kpi-bpm" class="tabular text-5xl font-extrabold tracking-tight text-slate-900">--</span>
+            <span class="text-lg font-semibold text-rose-500">BPM</span>
+          </div>
+
+          <div class="flex items-center justify-between">
+            <span id="kpi-bpm-base" class="liquid-pill rounded-full px-3 py-1 text-xs font-medium text-slate-600">Baseline: --</span>
           </div>
         </article>
 
-        <!-- Didactic Alteration Index Card -->
-        <article class="panel kpi-card kpi-stress">
-          <div class="kpi-header">
-            <span class="kpi-title">Indice di Alterazione</span>
-            <button id="btn-manual-baseline" type="button" class="btn-link" title="Fissa la baseline dai campioni recenti in stato OK">Fissa Baseline</button>
-          </div>
-          <div class="kpi-value-row">
-            <span id="kpi-stress" class="kpi-value tabular">--</span>
-            <span class="kpi-unit">/ 100</span>
-          </div>
-          <div class="kpi-meter">
-            <div class="meter-track">
-              <div id="stress-bar" class="meter-fill meter-stress" style="width: 0%"></div>
+        <!-- 2. Temperatura -->
+        <article class="liquid-glass flex flex-col justify-between gap-4 rounded-3xl p-6">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-base font-bold text-slate-800">Temperatura</h2>
+              <p class="text-xs text-slate-500">Termistore dito B31</p>
+            </div>
+            <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-sky-500/15 text-sky-600 ring-1 ring-sky-300/50" aria-hidden="true">
+              <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"></path>
+              </svg>
             </div>
           </div>
-          <div class="kpi-footer">
-            <span id="stress-badge" class="stress-badge stress-waiting">In attesa di baseline</span>
+
+          <div class="flex items-baseline gap-2">
+            <span id="kpi-temp" class="tabular text-5xl font-extrabold tracking-tight text-slate-900">--.-</span>
+            <span class="text-lg font-semibold text-sky-600">°C</span>
+          </div>
+
+          <div class="flex items-center justify-between">
+            <span id="kpi-temp-base" class="liquid-pill rounded-full px-3 py-1 text-xs font-medium text-slate-600">Baseline: --</span>
           </div>
         </article>
       </section>
 
-      <!-- Live Charts Grid -->
-      <section class="charts-grid" aria-label="Grafici telemetria in tempo reale">
-        <!-- Main PPG Oscilloscope -->
-        <article class="panel chart-panel chart-panel-main">
-          <div class="panel-header">
+      <!-- 3. Oscilloscopio -->
+      <article class="liquid-glass flex flex-col gap-4 rounded-3xl p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Oscilloscopio</h2>
+            <p class="text-xs font-medium text-slate-600">Segnale PPG in tempo reale · Sensore B29 (0–1023)</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="liquid-pill inline-flex cursor-pointer items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold text-slate-700 select-none">
+              <input id="chk-autoscale" type="checkbox" checked class="h-3.5 w-3.5 accent-teal-600 cursor-pointer">
+              <span>Auto-scala</span>
+            </label>
+
+            <select id="ppg-window" aria-label="Finestra campioni oscilloscopio" class="liquid-pill cursor-pointer rounded-full px-3 py-1.5 text-xs font-semibold text-slate-700 outline-none">
+              <option value="200">200 camp.</option>
+              <option value="400" selected>400 camp.</option>
+              <option value="800">800 camp.</option>
+            </select>
+
+            <button id="btn-pause-chart" type="button" class="liquid-btn rounded-full px-3.5 py-1.5 text-xs font-semibold text-slate-700">Pausa</button>
+            <button id="btn-clear-chart" type="button" class="liquid-btn rounded-full px-3.5 py-1.5 text-xs font-semibold text-slate-700">Pulisci</button>
+          </div>
+        </div>
+
+        <div class="liquid-inset h-72 w-full overflow-hidden rounded-2xl sm:h-80">
+          <canvas id="ppg-canvas" class="block h-full w-full"></canvas>
+        </div>
+      </article>
+
+      <!-- 4. Memoria Flash -->
+      <article class="liquid-glass flex flex-col gap-4 rounded-3xl p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-3">
             <div>
-              <h2>Oscilloscopio PPG (Sensore Ottico B29)</h2>
-              <p class="panel-sub">Bande ambra = Movimento (STATO 1) · Bande ciano = Calibrazione (STATO 2)</p>
+              <h2 class="text-lg font-bold text-slate-900">Memoria Flash</h2>
+              <p class="text-xs font-medium text-slate-600">Dati salvati su memoria SPI della Basys MX3</p>
             </div>
-            <div class="panel-actions">
-              <label class="toggle-chip">
-                <input id="chk-autoscale" type="checkbox" checked>
-                <span>Auto-scala</span>
-              </label>
-              <select id="ppg-window" class="select-sm" aria-label="Finestra campioni PPG">
-                <option value="200">200 camp.</option>
-                <option value="400" selected>400 camp.</option>
-                <option value="800">800 camp.</option>
-              </select>
-              <button id="btn-pause-chart" type="button" class="btn btn-sm btn-secondary">Pausa Grafico</button>
-              <button id="btn-clear-chart" type="button" class="btn btn-sm btn-secondary">Pulisci</button>
-              <button id="btn-export-live" type="button" class="btn btn-sm btn-secondary" disabled>Esporta CSV</button>
-            </div>
-          </div>
-          <div class="canvas-wrap canvas-wrap-lg">
-            <canvas id="ppg-canvas"></canvas>
-          </div>
-        </article>
-
-        <!-- Secondary BPM & Temp Trend -->
-        <article class="panel chart-panel">
-          <div class="panel-header">
-            <div>
-              <h2>Andamento BPM &amp; Temperatura</h2>
-              <p class="panel-sub">
-                <span class="legend-dot legend-bpm"></span> BPM
-                <span class="legend-dot legend-temp"></span> Temperatura (°C)
-                <span class="legend-dash"></span> Baseline
-              </p>
-            </div>
-          </div>
-          <div class="canvas-wrap canvas-wrap-md">
-            <canvas id="trend-canvas"></canvas>
-          </div>
-        </article>
-      </section>
-
-      <!-- Bottom Split: SPI Flash Dump & UART Log -->
-      <section class="bottom-grid">
-        <!-- SPI Flash Dump Panel -->
-        <article class="panel flash-panel" aria-label="Dati scaricati dalla memoria Flash SPI">
-          <div class="panel-header">
-            <div>
-              <h2>Memoria Flash SPI — Replay &amp; Esportazione</h2>
-              <p class="panel-sub">Acquisizione delimitata da <code>FLASH_START</code> / <code>FLASH_END</code> (formato <code>F,ADC,BPM,TEMP,STATO</code>)</p>
-            </div>
-            <div class="panel-actions">
-              <span id="flash-status-badge" class="flash-badge">Pronto</span>
-              <button id="btn-export-flash" type="button" class="btn btn-sm btn-primary" disabled>Esporta Flash CSV</button>
-            </div>
+            <span id="flash-status-badge" class="liquid-pill rounded-full px-3 py-1 text-xs font-semibold text-slate-600">Pronto</span>
           </div>
 
-          <div class="flash-stats">
-            <div class="flash-stat">
-              <span>Campioni</span>
-              <strong id="flash-count" class="tabular">0</strong>
-            </div>
-            <div class="flash-stat">
-              <span>BPM Medio / Max</span>
-              <strong id="flash-bpm-summary" class="tabular">-- / --</strong>
-            </div>
-            <div class="flash-stat">
-              <span>Temp. Media</span>
-              <strong id="flash-temp-summary" class="tabular">-- °C</strong>
-            </div>
-            <div class="flash-stat">
-              <span>Disturbati (Stato 1)</span>
-              <strong id="flash-motion-count" class="tabular">0</strong>
-            </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="cmd-dump" type="button" class="liquid-btn liquid-btn-info cmd-btn inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold" data-cmd="D" disabled title="Scarica dati dalla memoria Flash ('D')">
+              <span>Scarica</span>
+              <kbd class="rounded bg-white/30 px-1 py-0.5 font-mono text-[10px] font-bold">D</kbd>
+            </button>
+            <button id="cmd-erase" type="button" class="liquid-btn liquid-btn-danger cmd-btn inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold" data-cmd="E" disabled title="Cancella memoria Flash ('E')">
+              <span>Cancella</span>
+              <kbd class="rounded bg-white/30 px-1 py-0.5 font-mono text-[10px] font-bold">E</kbd>
+            </button>
+            <button id="btn-export-flash" type="button" class="liquid-btn rounded-full px-3.5 py-1.5 text-xs font-semibold text-slate-700" disabled>Esporta CSV</button>
           </div>
+        </div>
 
-          <div class="canvas-wrap canvas-wrap-sm">
-            <canvas id="flash-canvas"></canvas>
+        <!-- Compact Summary Pills -->
+        <div class="grid grid-cols-3 gap-3">
+          <div class="liquid-inset rounded-2xl px-4 py-2.5">
+            <span class="block text-[11px] font-medium text-slate-500">Campioni</span>
+            <strong id="flash-count" class="tabular text-base font-bold text-slate-800">0</strong>
           </div>
+          <div class="liquid-inset rounded-2xl px-4 py-2.5">
+            <span class="block text-[11px] font-medium text-slate-500">BPM Medio</span>
+            <strong id="flash-bpm-avg" class="tabular text-base font-bold text-slate-800">--</strong>
+          </div>
+          <div class="liquid-inset rounded-2xl px-4 py-2.5">
+            <span class="block text-[11px] font-medium text-slate-500">Temp. Media</span>
+            <strong id="flash-temp-avg" class="tabular text-base font-bold text-slate-800">-- °C</strong>
+          </div>
+        </div>
 
-          <div class="table-wrap">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>#</th>
-                  <th>ADC</th>
-                  <th>BPM</th>
-                  <th>Temp (°C)</th>
-                  <th>Stato</th>
-                </tr>
-              </thead>
-              <tbody id="flash-table-body">
-                <tr class="empty-row">
-                  <td colspan="5">Nessun dato Flash scaricato. Premi <strong>Scarica Flash ('D')</strong> quando connesso.</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-          <p id="flash-table-note" class="table-note hidden"></p>
-        </article>
+        <!-- Flash Replay Canvas -->
+        <div class="liquid-inset h-44 w-full overflow-hidden rounded-2xl">
+          <canvas id="flash-canvas" class="block h-full w-full"></canvas>
+        </div>
 
-        <!-- UART Event Monitor Panel -->
-        <article class="panel log-panel" aria-label="Monitor seriale UART">
-          <div class="panel-header">
-            <div>
-              <h2>Monitor UART &amp; Eventi</h2>
-              <p class="panel-sub">Log comandi TX (1 byte) e diagnostica RX</p>
-            </div>
-            <div class="panel-actions">
-              <label class="toggle-chip">
-                <input id="chk-log-raw" type="checkbox">
-                <span>Mostra righe CSV live</span>
-              </label>
-              <button id="btn-clear-log" type="button" class="btn btn-sm btn-secondary">Pulisci Log</button>
-            </div>
-          </div>
-          <div id="uart-log" class="uart-log" role="log" aria-live="off"></div>
-        </article>
-      </section>
+        <!-- Flash Records Table -->
+        <div class="liquid-inset max-h-56 overflow-auto rounded-2xl">
+          <table class="w-full border-collapse text-left text-xs">
+            <thead class="sticky top-0 z-10 bg-white/75 backdrop-blur-md">
+              <tr class="border-b border-slate-900/10 text-slate-600">
+                <th class="px-4 py-2.5 font-semibold">#</th>
+                <th class="px-4 py-2.5 font-semibold">ADC</th>
+                <th class="px-4 py-2.5 font-semibold">BPM</th>
+                <th class="px-4 py-2.5 font-semibold">Temperatura</th>
+                <th class="px-4 py-2.5 font-semibold">Stato</th>
+              </tr>
+            </thead>
+            <tbody id="flash-table-body" class="divide-y divide-slate-900/5 text-slate-700">
+              <tr>
+                <td colspan="5" class="px-4 py-6 text-center text-slate-500">
+                  Nessun dato scaricato. Premi <strong>Scarica</strong> per leggere la memoria Flash.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p id="flash-table-note" class="hidden text-xs text-slate-500"></p>
+      </article>
     </main>
   </div>
 
-  <!-- Toast Notification Container -->
-  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+  <!-- Floating Toast Container -->
+  <div id="toast-container" aria-live="polite" aria-atomic="true" class="fixed right-5 bottom-5 z-50 flex max-w-sm flex-col gap-2"></div>
 
-  <!-- Erase SPI Flash Confirmation Modal -->
-  <div id="erase-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="erase-modal-title">
-    <div class="modal-card">
-      <div class="modal-header">
-        <span class="modal-icon-danger" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+  <!-- Erase Confirmation Modal -->
+  <div id="erase-modal" role="dialog" aria-modal="true" aria-labelledby="erase-modal-title" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/35 p-4 backdrop-blur-md">
+    <div class="liquid-glass w-full max-w-md rounded-3xl p-6 shadow-2xl">
+      <div class="mb-3 flex items-center gap-3">
+        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-rose-500/15 text-rose-600 ring-1 ring-rose-300/60" aria-hidden="true">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
             <line x1="12" y1="9" x2="12" y2="13"></line>
             <line x1="12" y1="17" x2="12.01" y2="17"></line>
           </svg>
-        </span>
-        <h3 id="erase-modal-title">Conferma Cancellazione Memoria Flash SPI</h3>
+        </div>
+        <h3 id="erase-modal-title" class="text-base font-bold text-slate-900">Cancellare la Memoria Flash?</h3>
       </div>
-      <p class="modal-body">
-        Stai per inviare il comando <code>'E'</code> al microcontrollore PIC32 della scheda Basys MX3.
-        Questa operazione cancellerà in modo permanente tutte le registrazioni salvate nella memoria Flash SPI.
+
+      <p class="mb-5 text-sm leading-relaxed text-slate-600">
+        Verrà inviato il comando <code class="rounded bg-slate-900/10 px-1.5 py-0.5 font-mono text-xs font-semibold text-slate-800">'E'</code> alla scheda Basys MX3. Tutte le registrazioni salvate nella Flash SPI saranno eliminate definitivamente.
       </p>
-      <div class="modal-actions">
-        <button id="btn-erase-cancel" type="button" class="btn btn-secondary">Annulla</button>
-        <button id="btn-erase-confirm" type="button" class="btn btn-danger">Conferma Cancellazione ('E')</button>
+
+      <div class="flex justify-end gap-2.5">
+        <button id="btn-erase-cancel" type="button" class="liquid-btn rounded-full px-4 py-2 text-sm font-semibold text-slate-700">Annulla</button>
+        <button id="btn-erase-confirm" type="button" class="liquid-btn liquid-btn-danger rounded-full px-4 py-2 text-sm font-semibold">Conferma Cancella ('E')</button>
       </div>
     </div>
   </div>
