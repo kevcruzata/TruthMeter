@@ -136,7 +136,6 @@
       btnClearTrend: document.getElementById('btn-clear-trend'),
       trendCanvas: document.getElementById('trend-canvas'),
 
-      flashIntervalSelect: document.getElementById('flash-interval-select'),
       flashStatusBadge: document.getElementById('flash-status-badge'),
       btnExportFlash: document.getElementById('btn-export-flash'),
       flashCount: document.getElementById('flash-count'),
@@ -1235,17 +1234,6 @@
         );
       });
     }
-
-    els.flashIntervalSelect.addEventListener('change', function () {
-      var val = Number(this.value) || 20;
-      state.flashSampleIntervalMs = val;
-      flashChart.setSampleIntervalMs(val);
-      if (state.flashRecords.length > 0) {
-        recomputeFlashTimestamps();
-        flashChart.setRecords(state.flashRecords);
-        renderFlashTable(state.flashRecords);
-      }
-    });
 
     els.btnExportFlash.addEventListener('click', function () {
       var records = null;
