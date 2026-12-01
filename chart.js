@@ -428,6 +428,7 @@
       this.baselineBpm = null;
       this.baselineTemp = null;
       this.lieBpmThreshold = 12;
+      this.lieTempThreshold = 0.3;
       this.showBaseline = true;
       this._dirty = true;
       this._rafId = null;
@@ -452,6 +453,12 @@
     setLieThreshold(deltaBpm) {
       var val = Number(deltaBpm);
       this.lieBpmThreshold = Number.isFinite(val) && val > 0 ? val : 12;
+      this.requestDraw();
+    }
+
+    setLieTempThreshold(deltaTemp) {
+      var val = Number(deltaTemp);
+      this.lieTempThreshold = Number.isFinite(val) && val > 0 ? val : 0.3;
       this.requestDraw();
     }
 
@@ -523,6 +530,9 @@
         if (this.baselineTemp !== null) {
           tMin = Math.min(tMin, this.baselineTemp);
           tMax = Math.max(tMax, this.baselineTemp);
+          if (this.showBaseline) {
+            tMin = Math.min(tMin, this.baselineTemp - this.lieTempThreshold - 0.3);
+          }
         }
         bpmMin = Math.max(30, Math.floor(bMin - 10));
         bpmMax = Math.min(220, Math.ceil(bMax + 10));
@@ -656,6 +666,25 @@
             ctx.textAlign = 'right';
             ctx.textBaseline = 'top';
             ctx.fillText('Base ' + this.baselineTemp.toFixed(1) + '°C', padLeft + plotW - 6, Math.min(padTop + plotH - 12, tBaseY + 3));
+          }
+
+          var lieThreshTemp = this.baselineTemp - this.lieTempThreshold;
+          var lieTempY = padTop + plotH - ((lieThreshTemp - tempMin) / (tempMax - tempMin || 1)) * plotH;
+          if (lieTempY >= padTop && lieTempY <= padTop + plotH) {
+            ctx.setLineDash([2, 4]);
+            ctx.lineWidth = 1.3;
+            ctx.strokeStyle = 'rgba(59, 130, 246, 0.72)';
+            ctx.beginPath();
+            ctx.moveTo(padLeft, lieTempY);
+            ctx.lineTo(padLeft + plotW, lieTempY);
+            ctx.stroke();
+
+            ctx.fillStyle = '#60a5fa';
+            ctx.textAlign = 'right';
+            ctx.textBaseline = 'top';
+            ctx.fillText('Soglia Temp ' + lieThreshTemp.toFixed(1) + '°C', padLeft + plotW - 6, Math.min(padTop + plotH - 12, lieTempY + 3));
+            ctx.setLineDash([6, 4]);
+            ctx.lineWidth = 1.4;
           }
         }
         ctx.setLineDash([]);

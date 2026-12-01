@@ -12,7 +12,7 @@
       this.options = options || {};
       this.active = false;
       this.streaming = false;
-      this.scenario = 'normal'; // 'normal' | 'stress' | 'motion' | 'calibration'
+      this.scenario = 'normal'; // 'normal' | 'stress' | 'full_stress' | 'motion' | 'calibration'
       this.status = 3; // 0=OK, 1=Motion, 2=Calibration, 3=Idle
       this.tickMs = 20; // 50 Hz sampling
       this.timerId = null;
@@ -60,7 +60,7 @@
     }
 
     setScenario(name) {
-      var allowed = ['normal', 'stress', 'motion', 'calibration'];
+      var allowed = ['normal', 'stress', 'full_stress', 'motion', 'calibration'];
       if (allowed.indexOf(name) === -1) {
         return;
       }
@@ -186,8 +186,12 @@
         targetTemp = 32.4;
         nextStatus = 0;
       } else if (this.scenario === 'stress') {
-        targetBpm = 104 + Math.sin(this.tSec * 0.7) * 4;
-        targetTemp = 31.1; // Slight peripheral vasoconstriction
+        targetBpm = 94 + Math.sin(this.tSec * 0.7) * 3;
+        targetTemp = 32.4;
+        nextStatus = 0;
+      } else if (this.scenario === 'full_stress') {
+        targetBpm = 86 + Math.sin(this.tSec * 0.7) * 1.5; // +14 BPM rispetto alla baseline (72)
+        targetTemp = 32.0; // -0.4 °C calo graduale rispetto alla baseline (32.4)
         nextStatus = 0;
       } else if (this.scenario === 'motion') {
         targetBpm = 88 + Math.sin(this.tSec * 1.3) * 8;

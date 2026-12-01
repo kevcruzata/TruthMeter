@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TruthMeter — Macchina della verita</title>
+  <title>TruthMeter — Macchina della verità</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -38,7 +38,7 @@
         alt="TruthMeter"
         class="landing-logo-pulse mx-auto max-h-52 w-auto select-none object-contain drop-shadow-[0_18px_36px_rgba(0,0,0,0.75)] sm:max-h-64"
       >
-      <p class="font-poppins mt-2 text-sm font-medium tracking-[0.18em] text-slate-200/90 uppercase sm:text-base">Macchina della verita</p>
+      <p class="font-poppins mt-2 text-sm font-medium tracking-[0.18em] text-slate-200/90 uppercase sm:text-base">Macchina della verità</p>
 
       <div class="relative mt-6 flex items-center justify-center">
         <span class="start-btn-wash" aria-hidden="true"></span>
@@ -77,10 +77,10 @@
         <div class="flex flex-col items-center justify-center px-2 text-center sm:flex-1 sm:px-4">
           <img
             src="tm_title.svg"
-            alt="TruthMeter — Macchina della verita"
+            alt="TruthMeter — Macchina della verità"
             class="max-h-16 w-auto select-none object-contain drop-shadow-[0_10px_22px_rgba(0,0,0,0.7)] sm:max-h-20"
           >
-          <p class="font-poppins mt-1 text-[11px] font-medium tracking-[0.16em] text-slate-200/85 uppercase sm:text-xs">Macchina della verita</p>
+          <p class="font-poppins mt-1 text-[11px] font-medium tracking-[0.16em] text-slate-200/85 uppercase sm:text-xs">Macchina della verità</p>
         </div>
 
         <!-- Right: Connetti USB + Simulatore above Baud + Status -->
@@ -176,6 +176,7 @@
           <span class="mr-1 text-xs font-semibold text-blue-300">Scenario:</span>
           <button type="button" class="sim-scenario-btn active rounded-full px-3 py-1 text-xs font-semibold transition" data-scenario="normal">Calma</button>
           <button type="button" class="sim-scenario-btn rounded-full px-3 py-1 text-xs font-semibold transition" data-scenario="stress">Battito Alto</button>
+          <button type="button" class="sim-scenario-btn rounded-full px-3 py-1 text-xs font-semibold transition" data-scenario="full_stress">Stress Completo</button>
           <button type="button" class="sim-scenario-btn rounded-full px-3 py-1 text-xs font-semibold transition" data-scenario="motion">Movimento</button>
           <button type="button" class="sim-scenario-btn rounded-full px-3 py-1 text-xs font-semibold transition" data-scenario="calibration">Calibrazione</button>
         </div>
@@ -257,20 +258,41 @@
       </section>
 
       <!-- Row 2, Right: Verdict Card Underneath BPM & Temperatura -->
-      <div id="verdict-pill" role="status" aria-live="polite" class="liquid-glass section-card verdict-idle flex min-h-[72px] flex-wrap items-center justify-between gap-3 rounded-3xl px-5 py-3.5 lg:col-span-5 lg:col-start-8 lg:row-start-2">
-        <div class="flex items-center gap-3">
-          <span id="verdict-dot" class="h-3.5 w-3.5 shrink-0 rounded-full bg-slate-400"></span>
-          <span id="verdict-label" class="text-xl font-extrabold tracking-tight sm:text-2xl">In attesa</span>
+      <div id="verdict-pill" role="status" aria-live="polite" class="liquid-glass section-card verdict-idle flex min-h-[72px] flex-col justify-center gap-2 rounded-3xl px-5 py-3 lg:col-span-5 lg:col-start-8 lg:row-start-2">
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex min-w-0 items-center gap-2.5">
+            <span id="verdict-dot" class="h-3.5 w-3.5 shrink-0 rounded-full bg-slate-400"></span>
+            <span id="verdict-label" class="truncate text-lg font-extrabold tracking-tight sm:text-xl">In attesa</span>
+          </div>
+
+          <div id="stress-meter" class="flex shrink-0 items-center gap-2">
+            <span id="stress-score-label" class="tabular text-xs font-bold opacity-90">Stress: --%</span>
+            <div class="h-2 w-16 overflow-hidden rounded-full bg-black/30" aria-hidden="true">
+              <div id="stress-bar-fill" class="h-full w-0 rounded-full bg-white/90 transition-all duration-200"></div>
+            </div>
+          </div>
         </div>
 
-        <div class="liquid-pill flex items-center gap-1.5 rounded-full px-3 py-0.5 text-xs font-medium text-slate-200">
-          <label for="threshold-select" class="text-slate-400">Soglia</label>
-          <select id="threshold-select" aria-label="Seleziona soglia BPM per possibile bugia" class="liquid-select cursor-pointer bg-transparent font-semibold text-white outline-none">
-            <option value="8">+8 BPM</option>
-            <option value="12" selected>+12 BPM</option>
-            <option value="16">+16 BPM</option>
-            <option value="20">+20 BPM</option>
-          </select>
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="liquid-pill flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-medium text-slate-200">
+            <label for="threshold-select" class="text-slate-400">Soglia</label>
+            <select id="threshold-select" aria-label="Seleziona soglia BPM per stress" class="liquid-select liquid-select-compact cursor-pointer bg-transparent font-semibold text-white outline-none">
+              <option value="8">+8 BPM</option>
+              <option value="12" selected>+12 BPM</option>
+              <option value="16">+16 BPM</option>
+              <option value="20">+20 BPM</option>
+            </select>
+          </div>
+
+          <div class="liquid-pill flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-medium text-slate-200">
+            <label for="temp-threshold-select" class="text-slate-400">Soglia Temp</label>
+            <select id="temp-threshold-select" aria-label="Seleziona soglia calo temperatura per stress" class="liquid-select liquid-select-compact cursor-pointer bg-transparent font-semibold text-white outline-none">
+              <option value="0.2">-0.2 °C</option>
+              <option value="0.3" selected>-0.3 °C</option>
+              <option value="0.5">-0.5 °C</option>
+              <option value="0.8">-0.8 °C</option>
+            </select>
+          </div>
         </div>
       </div>
     </div>
@@ -508,7 +530,7 @@
 
       <!-- Single-line Centered Footer Credits -->
       <footer class="mt-4 pb-1 text-center text-xs font-medium text-slate-300/75">
-        Progetto in ProMC 2026-2027 · Voltjan Dollamaja, Kevin Cruzata, Natalia Cvetkov · Studenti - I2A
+        Progetto in ProMC 2026-2027 <br> Voltjan Dollamaja · Kevin Cruzata · Natalia Cvetkov <br> Studenti I2A · SUPSI-DTI
       </footer>
     </div>
   </div>

@@ -84,7 +84,10 @@
       verdictPill: document.getElementById('verdict-pill'),
       verdictDot: document.getElementById('verdict-dot'),
       verdictLabel: document.getElementById('verdict-label'),
+      stressScoreLabel: document.getElementById('stress-score-label'),
+      stressBarFill: document.getElementById('stress-bar-fill'),
       thresholdSelect: document.getElementById('threshold-select'),
+      tempThresholdSelect: document.getElementById('temp-threshold-select'),
       sessionHint: document.getElementById('session-hint'),
 
       simStrip: document.getElementById('simulator-strip'),
@@ -148,6 +151,7 @@
       lastSample: null,
       lastTrendPushAt: 0,
       lieBpmThreshold: 12,
+      lieTempThreshold: 0.3,
       showBaseline: true,
       collapsedSections: {
         flash: true,
@@ -322,7 +326,7 @@
       }, 4200);
     }
 
-    function setVerdict(kind, text) {
+    function setVerdict(kind, text, stressScore) {
       var pillMap = {
         truth: 'verdict-truth',
         lie: 'verdict-lie',
@@ -341,37 +345,48 @@
       els.verdictPill.classList.add(pillMap[kind] || 'verdict-idle');
       els.verdictDot.className = 'h-3.5 w-3.5 shrink-0 rounded-full ' + (dotMap[kind] || 'bg-slate-400');
       els.verdictLabel.textContent = text;
+
+      if (typeof stressScore === 'number' && Number.isFinite(stressScore)) {
+        var pct = Math.max(0, Math.min(100, Math.round(stressScore)));
+        els.stressScoreLabel.textContent = 'Stress: ' + pct + '%';
+        els.stressBarFill.style.width = pct + '%';
+      } else {
+        els.stressScoreLabel.textContent = 'Stress: --%';
+        els.stressBarFill.style.width = '0%';
+      }
     }
 
     function updateVerdict(sample) {
       if (!sample || state.transport === 'none' || sample.status === 3) {
-        setVerdict('idle', 'In attesa');
+        setVerdict('idle', 'In attesa', null);
         return;
       }
       if (sample.status === 1) {
-        setVerdict('motion', 'Movimento');
+        setVerdict('motion', 'Misura disturbata', null);
         return;
       }
       if (sample.status === 2) {
-        setVerdict('cal', 'Calibrazione');
+        setVerdict('cal', 'Calibrazione', null);
         return;
       }
       if (state.baseline.bpm === null || state.baseline.temp === null) {
-        setVerdict('idle', 'In attesa');
+        setVerdict('idle', 'In attesa', null);
         return;
       }
 
-      var deltaBpm = sample.bpm - state.baseline.bpm;
-      var deltaTempDrop = state.baseline.temp - sample.temp;
+      var deltaBpm = Math.max(0, sample.bpm - state.baseline.bpm);
+      var deltaTempCalo = Math.round(Math.max(0, state.baseline.temp - sample.temp) * 1000) / 1000;
+      var rawStress = (deltaBpm / state.lieBpmThreshold) * 70 + (deltaTempCalo / state.lieTempThreshold) * 30;
+      var stressScore = Math.max(0, Math.min(100, Math.round(rawStress)));
       var isLie =
+        rawStress >= 100 ||
         deltaBpm >= state.lieBpmThreshold ||
-        (deltaBpm >= Math.round(state.lieBpmThreshold * 0.65) && deltaTempDrop >= 0.5) ||
-        deltaTempDrop >= 1.0;
+        deltaTempCalo >= state.lieTempThreshold;
 
       if (isLie) {
-        setVerdict('lie', 'Possibile Bugia');
+        setVerdict('lie', 'Stress Rilevato - Bugia', stressScore);
       } else {
-        setVerdict('truth', 'Verità');
+        setVerdict('truth', 'Calma - Verità', stressScore);
       }
     }
 
@@ -380,7 +395,7 @@
       els.statusDot.className = 'h-2.5 w-2.5 rounded-full bg-slate-400';
       els.statusLabel.textContent = 'Disconnesso';
       els.sessionHint.innerHTML = 'Collega il dispositivo via USB o attiva il Simulatore, poi premi <strong>Avvia</strong>.';
-      setVerdict('idle', 'In attesa');
+      setVerdict('idle', 'In attesa', null);
     }
 
     function updateSystemStatus(statusCode) {
@@ -867,7 +882,7 @@
         setDisconnectedStatus();
       } else {
         updateSystemStatus(3);
-        setVerdict('idle', 'In attesa');
+        setVerdict('idle', 'In attesa', null);
       }
 
       showToast('Sessione riavviata.', 'success');
@@ -946,6 +961,15 @@
       var val = Number(this.value) || 12;
       state.lieBpmThreshold = val;
       trendChart.setLieThreshold(val);
+      if (state.lastSample) {
+        updateVerdict(state.lastSample);
+      }
+    });
+
+    els.tempThresholdSelect.addEventListener('change', function () {
+      var val = Number(this.value) || 0.3;
+      state.lieTempThreshold = val;
+      trendChart.setLieTempThreshold(val);
       if (state.lastSample) {
         updateVerdict(state.lastSample);
       }

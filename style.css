@@ -75,6 +75,12 @@ select option {
   background-size: 12px 12px;
 }
 
+.liquid-select-compact {
+  min-width: 74px;
+  padding: 2px 20px 2px 6px;
+  background-position: right 5px center;
+}
+
 /* Glossy Liquid Buttons */
 .liquid-btn {
   background: rgba(18, 30, 26, 0.62);
@@ -366,8 +372,8 @@ select option {
 }
 
 .verdict-idle {
-  background: var(--glass-bg);
-  color: #cbd5e1;
+  background: linear-gradient(135deg, rgba(50, 54, 61, 0.90) 0%, rgba(34, 37, 43, 0.92) 100%);
+  color: #e2e8f0;
 }
 
 #verdict-pill:not(.verdict-idle) .liquid-pill {
