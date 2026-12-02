@@ -71,10 +71,10 @@
       </div>
     </div>
 
-    <!-- Top Bento Row: Row 1 (Connetti + BPM/Temp matched height) | Row 2 (Avvia + Verdict matched height) -->
+    <!-- Top Bento Row: Row 1 (Connetti + Larger Stato/Verdetto) | Row 2 (Controlli + Cuore/Temp above BPM & Temp) -->
     <div class="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-12">
       <!-- Row 1, Left: Main Connection Card -->
-      <header class="liquid-glass dash-anim-card relative flex flex-col items-center justify-between gap-4 rounded-3xl px-5 py-4 sm:flex-row sm:items-center sm:gap-6 sm:px-6 sm:py-5 lg:col-span-7 lg:col-start-1 lg:row-start-1" style="--stagger-delay: 0.04s">
+      <header class="liquid-glass dash-anim-card relative flex flex-col items-center justify-between gap-4 rounded-3xl px-5 py-4 sm:flex-row sm:items-center sm:gap-6 sm:px-6 sm:py-5 lg:col-span-7 lg:col-start-1 lg:row-start-1 xl:col-span-6 xl:col-start-1" style="--stagger-delay: 0.04s">
         <!-- Left: Title SVG + Subtitle -->
         <div class="flex flex-col items-center justify-center px-2 text-center sm:flex-1 sm:px-4">
           <img
@@ -138,7 +138,7 @@
       </header>
 
       <!-- Row 2, Left: Control Card (Play/Pause, Stop, compact Calibra & Segna Domanda, Timer + Riavvia icon) -->
-      <section aria-label="Controlli sessione" class="liquid-glass dash-anim-card flex min-h-[72px] flex-col justify-center gap-2 rounded-3xl px-5 py-3 lg:col-span-7 lg:col-start-1 lg:row-start-2" style="--stagger-delay: 0.16s">
+      <section aria-label="Controlli sessione" class="liquid-glass dash-anim-card flex min-h-[72px] flex-col justify-center gap-2 rounded-3xl px-5 py-3 lg:col-span-7 lg:col-start-1 lg:row-start-2 xl:col-span-6 xl:col-start-1" style="--stagger-delay: 0.16s">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div class="flex flex-wrap items-center gap-2.5">
             <button id="cmd-start" type="button" class="liquid-btn liquid-btn-success cmd-btn icon-tip inline-flex h-12 w-12 items-center justify-center rounded-full" data-cmd="S" data-tooltip="Avvia" aria-label="Avvia" disabled>
@@ -211,116 +211,15 @@
         </div>
       </section>
 
-      <!-- Row 1, Right: Frequenza Cardiaca & Temperatura -->
-      <section id="vitals-section" aria-label="Parametri vitali" class="dash-anim-card grid grid-cols-2 gap-4 lg:col-span-5 lg:col-start-8 lg:row-start-1" style="--stagger-delay: 0.10s">
-        <!-- 1. Frequenza Cardiaca -->
-        <article id="section-bpm" data-section="bpm" class="liquid-glass section-card flex flex-col justify-between gap-3 rounded-3xl p-4">
-          <div class="flex items-center justify-between gap-2">
-            <div id="heart-icon" class="icon-badge-heart flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl" aria-hidden="true">
-              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"></path>
-              </svg>
-            </div>
-
-            <div class="info-trigger">
-              <button type="button" class="info-icon-btn" aria-label="Dettagli sensore battito cardiaco">
-                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <circle cx="12" cy="12" r="10"></circle>
-                  <line x1="12" y1="8" x2="12" y2="12"></line>
-                  <line x1="12" y1="16" x2="12.01" y2="16"></line>
-                </svg>
-              </button>
-              <div class="info-tooltip info-tooltip-right space-y-1.5" role="tooltip">
-                <p><strong class="text-white">B29</strong> – Heartbeat Sensor (sensore ottico analogico).</p>
-                <p>Misura i battiti al minuto (BPM) dal flusso sanguigno sul dito; un aumento rispetto alla baseline può indicare stress.</p>
-              </div>
-            </div>
-          </div>
-
-          <div class="flex items-baseline gap-2">
-            <span id="kpi-bpm" class="tabular text-4xl font-extrabold tracking-tight text-white xl:text-5xl">--</span>
-            <span class="text-base font-semibold text-red-500">BPM</span>
-          </div>
-
-          <div>
-            <span id="kpi-bpm-base" class="liquid-pill inline-block rounded-full px-2.5 py-1 text-xs font-medium text-slate-300">Baseline: --</span>
-          </div>
-        </article>
-
-        <!-- 2. Temperatura -->
-        <article id="section-temp" data-section="temp" class="liquid-glass section-card flex flex-col justify-between gap-3 rounded-3xl p-4">
-          <div class="flex items-center justify-between gap-2">
-            <div class="icon-badge-temp flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl" aria-hidden="true">
-              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M15 13V5a3 3 0 0 0-6 0v8a5 5 0 1 0 6 0zm-3-9a1 1 0 0 1 1 1v4h-2V5a1 1 0 0 1 1-1z"></path>
-              </svg>
-            </div>
-
-            <div class="info-trigger">
-              <button type="button" class="info-icon-btn" aria-label="Dettagli sensore di temperatura">
-                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <circle cx="12" cy="12" r="10"></circle>
-                  <line x1="12" y1="8" x2="12" y2="12"></line>
-                  <line x1="12" y1="16" x2="12.01" y2="16"></line>
-                </svg>
-              </button>
-              <div class="info-tooltip info-tooltip-right space-y-1.5" role="tooltip">
-                <p><strong class="text-white">B31</strong> – NTC 10k (termistore analogico).</p>
-                <p>Misura la temperatura cutanea del dito (°C); un lieve calo sotto la baseline riflette vasocostrizione da stress.</p>
-              </div>
-            </div>
-          </div>
-
-          <div class="flex items-baseline gap-2">
-            <span id="kpi-temp" class="tabular text-4xl font-extrabold tracking-tight text-white xl:text-5xl">--.-</span>
-            <span class="text-base font-semibold text-blue-400">°C</span>
-          </div>
-
-          <div>
-            <span id="kpi-temp-base" class="liquid-pill inline-block rounded-full px-2.5 py-1 text-xs font-medium text-slate-300">Baseline: --</span>
-          </div>
-        </article>
-      </section>
-
-      <!-- Row 2, Right: Verdict Card Underneath BPM & Temperatura -->
-      <div id="verdict-pill" role="status" aria-live="polite" class="liquid-glass section-card dash-anim-card verdict-idle flex min-h-[72px] flex-col justify-center gap-2 rounded-3xl px-5 py-3 lg:col-span-5 lg:col-start-8 lg:row-start-2" style="--stagger-delay: 0.22s">
+      <!-- Row 1, Right: Larger Stato / Verdetto Card -->
+      <div id="verdict-pill" role="status" aria-live="polite" class="liquid-glass section-card dash-anim-card verdict-idle flex flex-col justify-between gap-3.5 rounded-3xl px-5 py-4 sm:px-6 sm:py-5 lg:col-span-5 lg:col-start-8 lg:row-start-1 xl:col-span-6 xl:col-start-7" style="--stagger-delay: 0.10s">
         <div class="flex items-center justify-between gap-3">
-          <div class="flex min-w-0 items-center gap-2.5">
-            <span id="verdict-dot" class="h-3.5 w-3.5 shrink-0 rounded-full bg-slate-400"></span>
-            <span id="verdict-label" class="text-base font-extrabold leading-tight tracking-tight sm:text-lg">In attesa</span>
+          <div class="flex min-w-0 items-center gap-3">
+            <span id="verdict-dot" class="h-4 w-4 shrink-0 rounded-full bg-slate-400"></span>
+            <span id="verdict-label" class="text-xl font-extrabold leading-tight tracking-tight sm:text-2xl xl:text-[1.65rem]">In attesa</span>
           </div>
 
-          <div id="stress-meter" class="flex shrink-0 items-center gap-2">
-            <span id="stress-score-label" class="tabular text-xs font-bold opacity-90">Stress: --%</span>
-            <div class="h-2 w-16 overflow-hidden rounded-full bg-black/30" aria-hidden="true">
-              <div id="stress-bar-fill" class="h-full w-0 rounded-full bg-white/90 transition-all duration-200"></div>
-            </div>
-          </div>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2">
-          <div class="liquid-pill flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-medium text-slate-200">
-            <label for="threshold-select" class="text-slate-400">Soglia</label>
-            <select id="threshold-select" aria-label="Seleziona soglia BPM per stress" class="liquid-select liquid-select-compact cursor-pointer bg-transparent font-semibold text-white outline-none">
-              <option value="6">+6 BPM</option>
-              <option value="8">+8 BPM</option>
-              <option value="10" selected>+10 BPM</option>
-              <option value="12">+12 BPM</option>
-              <option value="15">+15 BPM</option>
-            </select>
-          </div>
-
-          <div class="liquid-pill flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-medium text-slate-200">
-            <label for="temp-threshold-select" class="text-slate-400">Soglia Temp</label>
-            <select id="temp-threshold-select" aria-label="Seleziona soglia calo temperatura per stress" class="liquid-select liquid-select-compact cursor-pointer bg-transparent font-semibold text-white outline-none">
-              <option value="0.1">-0.1 °C</option>
-              <option value="0.2">-0.2 °C</option>
-              <option value="0.3" selected>-0.3 °C</option>
-              <option value="0.5">-0.5 °C</option>
-            </select>
-          </div>
-
-          <div class="info-trigger">
+          <div class="info-trigger shrink-0">
             <button type="button" class="info-icon-btn" aria-label="Significato delle soglie di stress">
               <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <circle cx="12" cy="12" r="10"></circle>
@@ -335,7 +234,105 @@
             </div>
           </div>
         </div>
+
+        <div id="stress-meter" class="flex flex-col gap-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-semibold uppercase tracking-wider opacity-75">Indice di Stress</span>
+            <span id="stress-score-label" class="tabular text-sm font-extrabold opacity-95">Stress: --%</span>
+          </div>
+          <div class="h-2.5 w-full overflow-hidden rounded-full bg-black/30" aria-hidden="true">
+            <div id="stress-bar-fill" class="h-full w-0 rounded-full bg-white/95 transition-all duration-300"></div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="liquid-pill flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium text-slate-200">
+            <label for="threshold-select" class="text-slate-400">Soglia</label>
+            <select id="threshold-select" aria-label="Seleziona soglia BPM per stress" class="liquid-select liquid-select-compact cursor-pointer bg-transparent font-semibold text-white outline-none">
+              <option value="6">+6 BPM</option>
+              <option value="8">+8 BPM</option>
+              <option value="10" selected>+10 BPM</option>
+              <option value="12">+12 BPM</option>
+              <option value="15">+15 BPM</option>
+            </select>
+          </div>
+
+          <div class="liquid-pill flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium text-slate-200">
+            <label for="temp-threshold-select" class="text-slate-400">Soglia Temp</label>
+            <select id="temp-threshold-select" aria-label="Seleziona soglia calo temperatura per stress" class="liquid-select liquid-select-compact cursor-pointer bg-transparent font-semibold text-white outline-none">
+              <option value="0.1">-0.1 °C</option>
+              <option value="0.2">-0.2 °C</option>
+              <option value="0.3" selected>-0.3 °C</option>
+              <option value="0.5">-0.5 °C</option>
+            </select>
+          </div>
+        </div>
       </div>
+
+      <!-- Row 2, Right: Compact Cuore & Temperatura directly above BPM e Temperatura, matched height with Play/Stop Card -->
+      <section id="vitals-section" aria-label="Parametri vitali" class="dash-anim-card grid grid-cols-2 gap-4 lg:col-span-5 lg:col-start-8 lg:row-start-2 xl:col-span-6 xl:col-start-7" style="--stagger-delay: 0.22s">
+        <!-- 1. Frequenza Cardiaca -->
+        <article id="section-bpm" data-section="bpm" class="liquid-glass section-card relative flex min-h-[72px] items-center gap-3 rounded-3xl px-4 py-3">
+          <div id="heart-icon" class="icon-badge-heart flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl" aria-hidden="true">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"></path>
+            </svg>
+          </div>
+
+          <div class="min-w-0 flex-1 pr-5">
+            <div class="flex items-baseline gap-1.5">
+              <span id="kpi-bpm" class="tabular text-2xl font-extrabold leading-none tracking-tight text-white xl:text-3xl">--</span>
+              <span class="text-xs font-bold text-red-500">BPM</span>
+            </div>
+            <span id="kpi-bpm-base" class="mt-1 block truncate text-[11px] font-medium text-slate-300/85">Baseline: --</span>
+          </div>
+
+          <div class="info-trigger absolute top-2.5 right-2.5">
+            <button type="button" class="info-icon-btn" aria-label="Dettagli sensore battito cardiaco">
+              <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+              </svg>
+            </button>
+            <div class="info-tooltip info-tooltip-right space-y-1.5" role="tooltip">
+              <p><strong class="text-white">B29</strong> – Heartbeat Sensor (sensore ottico analogico).</p>
+              <p>Misura i battiti al minuto (BPM) dal flusso sanguigno sul dito; un aumento rispetto alla baseline può indicare stress.</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- 2. Temperatura -->
+        <article id="section-temp" data-section="temp" class="liquid-glass section-card relative flex min-h-[72px] items-center gap-3 rounded-3xl px-4 py-3">
+          <div class="icon-badge-temp flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl" aria-hidden="true">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M15 13V5a3 3 0 0 0-6 0v8a5 5 0 1 0 6 0zm-3-9a1 1 0 0 1 1 1v4h-2V5a1 1 0 0 1 1-1z"></path>
+            </svg>
+          </div>
+
+          <div class="min-w-0 flex-1 pr-5">
+            <div class="flex items-baseline gap-1.5">
+              <span id="kpi-temp" class="tabular text-2xl font-extrabold leading-none tracking-tight text-white xl:text-3xl">--.-</span>
+              <span class="text-xs font-bold text-blue-400">°C</span>
+            </div>
+            <span id="kpi-temp-base" class="mt-1 block truncate text-[11px] font-medium text-slate-300/85">Baseline: --</span>
+          </div>
+
+          <div class="info-trigger absolute top-2.5 right-2.5">
+            <button type="button" class="info-icon-btn" aria-label="Dettagli sensore di temperatura">
+              <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+              </svg>
+            </button>
+            <div class="info-tooltip info-tooltip-right space-y-1.5" role="tooltip">
+              <p><strong class="text-white">B31</strong> – NTC 10k (termistore analogico).</p>
+              <p>Misura la temperatura cutanea del dito (°C); un lieve calo sotto la baseline riflette vasocostrizione da stress.</p>
+            </div>
+          </div>
+        </article>
+      </section>
     </div>
 
     <main class="flex flex-col">
@@ -377,7 +374,7 @@
           </div>
 
           <div class="liquid-inset h-52 w-full overflow-hidden rounded-2xl xl:h-60">
-            <canvas id="ppg-canvas" class="block h-full w-full cursor-grab"></canvas>
+            <canvas id="ppg-canvas" class="block h-full w-full cursor-crosshair"></canvas>
           </div>
           <div class="flex h-6 items-center gap-2 px-1">
             <input id="ppg-scroll" type="range" min="0" max="0" value="0" disabled aria-label="Scorri storico oscilloscopio" class="chart-scrollbar flex-1">
@@ -408,7 +405,7 @@
           </div>
 
           <div class="liquid-inset h-52 w-full overflow-hidden rounded-2xl xl:h-60">
-            <canvas id="trend-canvas" class="block h-full w-full cursor-grab"></canvas>
+            <canvas id="trend-canvas" class="block h-full w-full cursor-crosshair"></canvas>
           </div>
           <div class="flex h-6 items-center gap-2 px-1">
             <input id="trend-scroll" type="range" min="0" max="0" value="0" disabled aria-label="Scorri storico BPM e Temperatura" class="chart-scrollbar flex-1">

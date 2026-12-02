@@ -413,7 +413,7 @@
       };
       els.verdictPill.classList.remove('verdict-truth', 'verdict-lie', 'verdict-motion', 'verdict-cal', 'verdict-idle');
       els.verdictPill.classList.add(pillMap[kind] || 'verdict-idle');
-      els.verdictDot.className = 'h-3.5 w-3.5 shrink-0 rounded-full ' + (dotMap[kind] || 'bg-slate-400');
+      els.verdictDot.className = 'h-4 w-4 shrink-0 rounded-full ' + (dotMap[kind] || 'bg-slate-400');
       els.verdictLabel.textContent = text;
 
       if (typeof stressScore === 'number' && Number.isFinite(stressScore)) {
@@ -1236,8 +1236,13 @@
       }
     });
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && !els.eraseModal.classList.contains('hidden')) {
-        closeEraseModal();
+      if (e.key === 'Escape') {
+        if (!els.eraseModal.classList.contains('hidden')) {
+          closeEraseModal();
+        } else {
+          ppgChart.clearInspection();
+          trendChart.clearInspection();
+        }
       }
     });
     els.btnEraseConfirm.addEventListener('click', function () {
