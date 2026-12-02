@@ -32,36 +32,37 @@
 <body class="min-h-screen font-sans text-slate-100 antialiased selection:bg-blue-500/30 selection:text-white">
   <!-- Static viewport-locked bg.jpg (always active on main page & offline fallback for startup) -->
   <div id="page-bg" aria-hidden="true"></div>
-  <!-- Startup-only Neon 3D Tubes layer (fades out & disposes on entering dashboard) -->
+  <!-- Neon 3D Tubes layer floating over TruthMeter title SVGs (interactive on startup, compact on main header) -->
   <div id="startup-bg" aria-hidden="true">
     <canvas id="bg-tubes-canvas"></canvas>
   </div>
   <div id="main-bg-overlay" aria-hidden="true"></div>
 
-  <!-- Initial Landing / Start Screen -->
-  <section id="landing-screen" class="relative z-10 flex min-h-screen flex-col items-center justify-between px-4 py-8">
+  <!-- Initial Landing / Start Screen (no z-index stacking context so Neon Tubes layer between logo and Start button) -->
+  <section id="landing-screen" class="relative flex min-h-screen flex-col items-center justify-between px-4 py-8">
     <div class="flex-1" aria-hidden="true"></div>
 
     <div class="flex w-full max-w-3xl flex-col items-center justify-center text-center">
       <img
+        id="landing-title-svg"
         src="tm_title.svg"
         alt="TruthMeter"
-        class="landing-logo-pulse mx-auto max-h-52 w-auto select-none object-contain drop-shadow-[0_18px_36px_rgba(0,0,0,0.75)] sm:max-h-64"
+        class="landing-logo-pulse relative z-10 mx-auto max-h-52 w-auto select-none object-contain drop-shadow-[0_18px_36px_rgba(0,0,0,0.75)] sm:max-h-64"
       >
-      <p class="font-poppins mt-2 text-sm font-medium tracking-[0.18em] text-slate-200/90 uppercase sm:text-base">Macchina della verità</p>
+      <p class="font-poppins relative z-10 mt-2 text-sm font-medium tracking-[0.18em] text-slate-200/90 uppercase sm:text-base">Macchina della verità</p>
 
-      <div class="relative mt-6 flex items-center justify-center">
+      <div class="relative z-[43] mt-6 flex items-center justify-center">
         <button
           id="btn-start-testing"
           type="button"
-          class="liquid-btn liquid-btn-success start-btn-subtle relative z-10 inline-flex min-w-[200px] items-center justify-center rounded-full px-7 py-3 text-base font-bold tracking-tight text-white"
+          class="liquid-btn liquid-btn-primary start-btn-subtle relative z-[43] inline-flex min-w-[200px] items-center justify-center rounded-full px-7 py-3 text-base font-bold tracking-tight text-white"
         >
           <span>Inizia il test</span>
         </button>
       </div>
     </div>
 
-    <div class="flex flex-1 items-end justify-center pt-8">
+    <div class="relative z-10 flex flex-1 items-end justify-center pt-8">
       <footer class="text-center text-xs leading-relaxed font-medium text-slate-300/80">
         Progetto in ProMC 2026-2027<br>
         Voltjan Dollamaja · Kevin Cruzata · Natalia Cvetkov<br>
@@ -96,6 +97,7 @@
           <div class="relative inline-flex items-start">
             <a id="btn-back-start" href="#landing-screen" aria-label="Torna alla schermata iniziale" title="Torna alla schermata iniziale" class="inline-flex cursor-pointer items-center transition-opacity hover:opacity-90 focus-visible:outline-none">
               <img
+                id="header-title-svg"
                 src="tm_title.svg"
                 alt="TruthMeter"
                 class="max-h-11 w-auto select-none object-contain drop-shadow-[0_10px_22px_rgba(0,0,0,0.75)] sm:max-h-14"
@@ -713,7 +715,7 @@
     <div id="walkthrough-spotlight" class="walkthrough-spotlight" aria-hidden="true"></div>
     <div id="walkthrough-card" class="liquid-glass walkthrough-card rounded-3xl p-5 shadow-2xl">
       <div class="mb-2 flex items-center justify-between gap-2">
-        <span id="walkthrough-step-badge" class="rounded-full bg-blue-500/20 px-2.5 py-0.5 text-[11px] font-bold tracking-wide text-blue-200">1 / 4</span>
+        <span id="walkthrough-step-badge" class="rounded-full bg-blue-500/20 px-2.5 py-0.5 text-[11px] font-bold tracking-wide text-blue-200">1 / 6</span>
         <button id="btn-tour-skip" type="button" class="text-xs font-semibold text-slate-400 transition-colors hover:text-white">Salta</button>
       </div>
       <h3 id="walkthrough-title" class="text-base font-bold text-white"></h3>
@@ -753,86 +755,136 @@
     </div>
   </div>
 
-  <!-- Startup-only Neon 3D Tubes Background (threejs-components, disposes when entering main dashboard & remounts on return to start) -->
+  <!-- Persistent Neon 3D Tubes (title-anchored on load, interactive on startup, compact over header title on main page) -->
   <script type="module">
-    (function setupStartupTubesLifecycle() {
+    (async function initTitleTubes() {
       var canvas = document.getElementById('bg-tubes-canvas');
-      var startupBg = document.getElementById('startup-bg');
-      if (!canvas || !startupBg) return;
+      var tubesLayer = document.getElementById('startup-bg');
+      var landingTitle = document.getElementById('landing-title-svg');
+      var headerTitle = document.getElementById('header-title-svg');
+      if (!canvas || !tubesLayer) return;
 
-      var tubesApp = null;
-      var disposeTimer = null;
-      var mountEpoch = 0;
+      var reducedMotion =
+        window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reducedMotion) return;
 
-      function isReducedMotion() {
-        return Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-      }
+      var pointerActive = false;
+      var pointerX = 0;
+      var pointerY = 0;
 
-      function clearDisposeTimer() {
-        if (disposeTimer !== null) {
-          clearTimeout(disposeTimer);
-          disposeTimer = null;
-        }
-      }
+      window.addEventListener('pointermove', function (ev) {
+        pointerActive = true;
+        pointerX = ev.clientX;
+        pointerY = ev.clientY;
+      }, { passive: true });
 
-      function disposeTubesInstance() {
-        try {
-          if (tubesApp && typeof tubesApp.dispose === 'function') {
-            tubesApp.dispose();
+      document.addEventListener('pointerleave', function () {
+        pointerActive = false;
+      });
+      window.addEventListener('blur', function () {
+        pointerActive = false;
+      });
+      window.addEventListener('truthmeter:enter-dashboard', function () {
+        pointerActive = false;
+      });
+      window.addEventListener('truthmeter:enter-startup', function () {
+        pointerActive = false;
+      });
+
+      try {
+        var mod = await import('https://cdn.jsdelivr.net/npm/threejs-components@0.0.19/build/cursors/tubes1.min.js');
+        var TubesCursor = mod && mod.default;
+        if (typeof TubesCursor !== 'function') return;
+
+        var tubesApp = TubesCursor(canvas, {
+          tubes: {
+            colors: ['#f967fb', '#53bc28', '#6958d5'],
+            lights: {
+              intensity: 200,
+              colors: ['#83f36e', '#fe8a2e', '#ff008a', '#60aed5']
+            }
           }
-        } catch (_disposeErr) {
-          // Ignore WebGL cleanup errors on teardown
-        }
-        tubesApp = null;
-      }
+        });
 
-      async function mountStartupTubes() {
-        clearDisposeTimer();
-        var myEpoch = ++mountEpoch;
-        if (isReducedMotion() || document.body.classList.contains('dashboard-active')) {
-          return;
-        }
-        startupBg.classList.remove('hidden');
-        if (tubesApp) {
-          startupBg.classList.add('is-ready');
-          return;
-        }
-        try {
-          var mod = await import('https://cdn.jsdelivr.net/npm/threejs-components@0.0.19/build/cursors/tubes1.min.js');
-          var TubesCursor = mod && mod.default;
-          if (typeof TubesCursor !== 'function') return;
-          if (myEpoch !== mountEpoch || document.body.classList.contains('dashboard-active') || document.body.classList.contains('is-transitioning')) {
-            return;
-          }
-          tubesApp = TubesCursor(canvas, {
-            tubes: {
-              colors: ['#f967fb', '#53bc28', '#6958d5'],
-              lights: {
-                intensity: 200,
-                colors: ['#83f36e', '#fe8a2e', '#ff008a', '#60aed5']
+        var currentScale = document.body.classList.contains('dashboard-active') ? 0.34 : 1.0;
+        var currentIntensity = document.body.classList.contains('dashboard-active') ? 115 : 200;
+
+        if (tubesApp && tubesApp.three && tubesApp.tubes) {
+          tubesApp.three.onBeforeRender = function (e) {
+            var three = tubesApp.three;
+            var tubes = tubesApp.tubes;
+            if (!three || !three.size || !three.size.width || !three.size.height) return;
+
+            var isDash =
+              document.body.classList.contains('dashboard-active') ||
+              document.body.classList.contains('is-transitioning');
+
+            var targetScale = isDash ? 0.34 : 1.0;
+            var targetIntensity = isDash ? 115 : 200;
+            currentScale += (targetScale - currentScale) * 0.1;
+            currentIntensity += (targetIntensity - currentIntensity) * 0.1;
+
+            if (tubes.scale && typeof tubes.scale.setScalar === 'function') {
+              tubes.scale.setScalar(currentScale);
+            }
+            if (typeof tubes.setLightsIntensity === 'function') {
+              tubes.setLightsIntensity(currentIntensity);
+            }
+
+            var t = (e && typeof e.elapsed === 'number') ? e.elapsed : 0;
+            var sx = three.size.width * 0.5;
+            var sy = three.size.height * 0.5;
+
+            if (isDash && headerTitle) {
+              var hRect = headerTitle.getBoundingClientRect();
+              if (hRect.width > 0 && hRect.height > 0) {
+                var cx = hRect.left + hRect.width * 0.5;
+                var cy = hRect.top + hRect.height * 0.5;
+                var overHeaderTitle =
+                  pointerActive &&
+                  pointerX >= hRect.left - 24 &&
+                  pointerX <= hRect.right + 24 &&
+                  pointerY >= hRect.top - 16 &&
+                  pointerY <= hRect.bottom + 16;
+
+                if (overHeaderTitle) {
+                  sx = pointerX;
+                  sy = pointerY;
+                } else {
+                  sx = cx + Math.sin(t * 1.35) * (hRect.width * 0.22);
+                  sy = cy + Math.cos(t * 1.9) * (hRect.height * 0.14);
+                }
+              }
+            } else if (!isDash && pointerActive) {
+              sx = pointerX;
+              sy = pointerY;
+            } else if (landingTitle) {
+              var lRect = landingTitle.getBoundingClientRect();
+              if (lRect.width > 0 && lRect.height > 0) {
+                var lcx = lRect.left + lRect.width * 0.5;
+                var lcy = lRect.top + lRect.height * 0.5;
+                sx = lcx + Math.sin(t * 1.1) * (lRect.width * 0.18);
+                sy = lcy + Math.cos(t * 1.55) * (lRect.height * 0.10);
               }
             }
-          });
-          startupBg.classList.add('is-ready');
-        } catch (_err) {
-          // Keep static CSS bg.jpg visible cleanly if offline, file:// CORS-blocked, or WebGL unavailable
+
+            var pxToWorld = three.size.wWidth / three.size.width;
+            var wx = (sx - three.size.width * 0.5) * pxToWorld;
+            var wy = (three.size.height * 0.5 - sy) * pxToWorld;
+
+            if (tubes.target && typeof tubes.target.set === 'function') {
+              tubes.target.set(wx / currentScale, wy / currentScale, 0);
+            }
+            if (typeof tubes.update === 'function') {
+              tubes.update(e);
+            }
+          };
         }
-      }
 
-      function unmountStartupTubes() {
-        ++mountEpoch;
-        clearDisposeTimer();
-        disposeTimer = setTimeout(function () {
-          disposeTimer = null;
-          disposeTubesInstance();
-          startupBg.classList.remove('is-ready');
-          startupBg.classList.add('hidden');
-        }, isReducedMotion() ? 0 : 950);
+        tubesLayer.classList.add('is-ready');
+      } catch (_err) {
+        // Keep static CSS bg.jpg visible cleanly if offline, file:// CORS-blocked, or WebGL unavailable
       }
-
-      window.addEventListener('truthmeter:enter-dashboard', unmountStartupTubes);
-      window.addEventListener('truthmeter:enter-startup', mountStartupTubes);
-      mountStartupTubes();
     })();
   </script>
 </body>

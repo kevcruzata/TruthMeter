@@ -1423,14 +1423,31 @@
         getEl: function () { return els.dashboardMainBody; },
         radius: 24,
         pad: 8,
+        scrollIntoView: true,
         title: '3. Stato, Sensori e Grafici',
         desc: 'Qui vedi Stato e Stress % in tempo reale, Timer, BPM, Temperatura e i grafici cliccabili per leggere ogni campione.'
+      },
+      {
+        getEl: function () { return els.sectionFlash; },
+        radius: 24,
+        pad: 6,
+        scrollIntoView: true,
+        title: '4. Salvataggio (Memoria Flash)',
+        desc: 'Apri questa sezione per scaricare le registrazioni dalla memoria Flash della Basys MX3, rivedere il grafico, cancellare o esportare tutto in CSV.'
+      },
+      {
+        getEl: function () { return els.sectionTerminal; },
+        radius: 24,
+        pad: 6,
+        scrollIntoView: true,
+        title: '5. Terminale Seriale',
+        desc: 'Controlla lo stream seriale in tempo reale o invia comandi diretti (S, P, R, D, E) alla scheda dal campo di testo.'
       },
       {
         getEl: function () { return els.btnHelp; },
         radius: 9999,
         pad: 8,
-        title: '4. Guida rapida (?)',
+        title: '6. Guida rapida (?)',
         desc: 'Clicca qui in qualsiasi momento per aprire la guida passo passo con tutte le icone e le informazioni sul progetto.'
       }
     ];
@@ -1542,6 +1559,21 @@
       }
 
       positionWalkthrough();
+
+      var stepTarget = step && step.getEl ? step.getEl() : null;
+      if (step && step.scrollIntoView && stepTarget && typeof stepTarget.getBoundingClientRect === 'function') {
+        var r = stepTarget.getBoundingClientRect();
+        var rBottom = typeof r.bottom === 'number' ? r.bottom : (r.top + r.height);
+        var vh = global.innerHeight || (document.documentElement && document.documentElement.clientHeight) || 768;
+        if ((r.top < 100 || rBottom > vh - 120) && typeof stepTarget.scrollIntoView === 'function') {
+          try {
+            stepTarget.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          } catch (_scrollErr) {
+            stepTarget.scrollIntoView();
+          }
+          setTimeout(positionWalkthrough, 320);
+        }
+      }
     }
 
     function startWalkthrough(force) {
