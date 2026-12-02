@@ -155,17 +155,34 @@ select option {
   color: #93c5fd;
 }
 
-/* Vibrant Negative-Space KPI Icon Badges */
-.icon-badge-heart {
-  background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%);
-  box-shadow: 0 6px 18px -2px rgba(244, 63, 94, 0.55);
-  color: #ffffff;
+/* Tinted Pure-Blur Glass Vital Cards (icon color as blurred card background) */
+.liquid-glass.vital-card-heart {
+  background: linear-gradient(135deg, rgba(244, 63, 94, 0.36) 0%, rgba(190, 18, 60, 0.44) 100%);
+  box-shadow: var(--glass-shadow), 0 0 28px -8px rgba(244, 63, 94, 0.38);
 }
 
-.icon-badge-temp {
-  background: linear-gradient(135deg, #fb923c 0%, #ea580c 100%);
-  box-shadow: 0 6px 18px -2px rgba(249, 115, 22, 0.55);
+.liquid-glass.vital-card-temp {
+  background: linear-gradient(135deg, rgba(249, 115, 22, 0.36) 0%, rgba(194, 65, 12, 0.44) 100%);
+  box-shadow: var(--glass-shadow), 0 0 28px -8px rgba(249, 115, 22, 0.38);
+}
+
+.vital-card-heart .liquid-pill,
+.vital-card-temp .liquid-pill {
+  background: rgba(0, 0, 0, 0.22);
+  border-color: rgba(255, 255, 255, 0.20);
+}
+
+.vital-card-heart .info-icon-btn,
+.vital-card-temp .info-icon-btn {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.vital-card-heart .info-trigger:hover .info-icon-btn,
+.vital-card-heart .info-trigger:focus-within .info-icon-btn,
+.vital-card-temp .info-trigger:hover .info-icon-btn,
+.vital-card-temp .info-trigger:focus-within .info-icon-btn {
   color: #ffffff;
+  background: rgba(0, 0, 0, 0.24);
 }
 
 /* Instant On-Hover Pill Tooltips for Icon Buttons */

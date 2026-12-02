@@ -1112,21 +1112,20 @@
       }
     });
 
-    els.btnSimulator.addEventListener('click', function () {
+    els.btnSimulator.addEventListener('click', async function () {
       if (state.transport === 'serial') {
         return;
       }
       if (state.transport === 'simulator') {
-        clearCalibrationAutoStopTimer();
         simulator.stop();
+        simulator.reset();
+        syncScenarioButtons('normal');
         state.transport = 'none';
-        pauseSessionTimer();
-        state.lastSample = null;
-        parser.reset();
         updateConnectionUI();
-        setDisconnectedStatus();
-        els.heartIcon.classList.remove('heart-beating');
-        appendTerminal('SYS', 'Simulatore disattivato.');
+        await restartAll({
+          terminalMessage: 'Simulatore disattivato. Tutto resettato.',
+          toastMessage: 'Simulatore disattivato.'
+        });
         return;
       }
 
@@ -1157,7 +1156,8 @@
       markQuestion();
     });
 
-    async function restartAll() {
+    async function restartAll(options) {
+      var opts = options || {};
       clearCalibrationAutoStopTimer();
       if (state.transport === 'serial') {
         try {
@@ -1207,7 +1207,7 @@
       els.flashStatusBadge.textContent = 'Pronto';
 
       els.serialTerminal.innerHTML = '';
-      appendTerminal('SYS', 'Tutto riavviato.');
+      appendTerminal('SYS', opts.terminalMessage || 'Tutto riavviato.');
 
       if (state.transport === 'none') {
         setDisconnectedStatus();
@@ -1216,7 +1216,7 @@
         setVerdict('idle', 'In attesa', null);
       }
 
-      showToast('Sessione riavviata.', 'success');
+      showToast(opts.toastMessage || 'Sessione riavviata.', 'success');
     }
 
     els.cmdRestart.addEventListener('click', function () {
