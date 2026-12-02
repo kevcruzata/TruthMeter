@@ -193,27 +193,52 @@
     <!-- Status + Vitals Row: Stato (left) | Heart & Temperature Cards (right) -->
     <div class="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-2">
       <!-- Left: Prominent Stato / Verdetto Card -->
-      <div id="verdict-pill" role="status" aria-live="polite" class="liquid-glass section-card dash-anim-card verdict-idle flex flex-col justify-between gap-3.5 rounded-3xl px-5 py-4 sm:px-6 sm:py-5" style="--stagger-delay: 0.10s">
+      <div id="verdict-pill" role="status" aria-live="polite" class="liquid-glass section-card dash-anim-card verdict-idle flex items-center justify-between gap-3 rounded-3xl px-5 py-3 sm:px-6 sm:py-3.5" style="--stagger-delay: 0.10s">
         <div class="pointer-events-none absolute inset-0 z-0 overflow-hidden rounded-3xl" aria-hidden="true">
           <div id="stress-bar-fill" class="stress-bg-fill h-full w-0"></div>
         </div>
 
-        <div class="relative z-10 flex items-start justify-between gap-3">
-          <div class="flex min-w-0 items-center gap-3">
-            <span id="verdict-dot" class="h-4 w-4 shrink-0 rounded-full bg-slate-400"></span>
-            <div class="flex min-w-0 flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-              <span id="verdict-label" class="text-xl font-extrabold leading-tight tracking-tight sm:text-2xl xl:text-[1.65rem]">Disconnesso</span>
-              <span id="verdict-sublabel" class="hidden font-sans text-xs font-medium italic tracking-normal opacity-80 sm:text-sm"></span>
+        <div class="relative z-10 flex w-full items-center justify-between gap-3">
+          <div class="flex min-w-0 flex-col gap-1.5">
+            <div class="flex min-w-0 items-center gap-2.5">
+              <span id="verdict-dot" class="h-4 w-4 shrink-0 rounded-full bg-slate-400"></span>
+              <div class="flex min-w-0 flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+                <span id="verdict-label" class="text-xl font-extrabold leading-tight tracking-tight sm:text-2xl xl:text-[1.65rem]">Disconnesso</span>
+                <span id="verdict-sublabel" class="hidden font-sans text-xs font-medium italic tracking-normal opacity-80 sm:text-sm"></span>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5">
+              <div class="liquid-pill flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-medium text-slate-200">
+                <label for="threshold-select" class="text-slate-400">Soglia</label>
+                <select id="threshold-select" aria-label="Seleziona soglia BPM per stress" class="liquid-select liquid-select-compact cursor-pointer bg-transparent font-semibold text-white outline-none">
+                  <option value="6">+6 BPM</option>
+                  <option value="8">+8 BPM</option>
+                  <option value="10" selected>+10 BPM</option>
+                  <option value="12">+12 BPM</option>
+                  <option value="15">+15 BPM</option>
+                </select>
+              </div>
+
+              <div class="liquid-pill flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-medium text-slate-200">
+                <label for="temp-threshold-select" class="text-slate-400">Soglia Temp</label>
+                <select id="temp-threshold-select" aria-label="Seleziona soglia calo temperatura per stress" class="liquid-select liquid-select-compact cursor-pointer bg-transparent font-semibold text-white outline-none">
+                  <option value="0.1">-0.1 °C</option>
+                  <option value="0.2">-0.2 °C</option>
+                  <option value="0.3" selected>-0.3 °C</option>
+                  <option value="0.5">-0.5 °C</option>
+                </select>
+              </div>
             </div>
           </div>
 
-          <div class="flex shrink-0 items-start gap-3">
-            <div id="stress-meter" class="flex flex-col items-end text-right">
+          <div class="flex shrink-0 items-center gap-2.5">
+            <div id="stress-meter" class="flex flex-col items-end justify-center text-right">
               <span id="stress-score-label" class="tabular text-3xl font-extrabold leading-none tracking-tight sm:text-4xl">--%</span>
               <span class="mt-1 text-[10px] font-semibold uppercase tracking-[0.14em] opacity-80">Stress</span>
             </div>
 
-            <div class="info-trigger mt-0.5 shrink-0">
+            <div class="info-trigger self-start shrink-0">
               <button type="button" class="info-icon-btn" aria-label="Significato delle soglie di stress">
                 <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <circle cx="12" cy="12" r="10"></circle>
@@ -229,38 +254,15 @@
             </div>
           </div>
         </div>
-
-        <div class="relative z-10 flex flex-wrap items-center gap-2">
-          <div class="liquid-pill flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium text-slate-200">
-            <label for="threshold-select" class="text-slate-400">Soglia</label>
-            <select id="threshold-select" aria-label="Seleziona soglia BPM per stress" class="liquid-select liquid-select-compact cursor-pointer bg-transparent font-semibold text-white outline-none">
-              <option value="6">+6 BPM</option>
-              <option value="8">+8 BPM</option>
-              <option value="10" selected>+10 BPM</option>
-              <option value="12">+12 BPM</option>
-              <option value="15">+15 BPM</option>
-            </select>
-          </div>
-
-          <div class="liquid-pill flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium text-slate-200">
-            <label for="temp-threshold-select" class="text-slate-400">Soglia Temp</label>
-            <select id="temp-threshold-select" aria-label="Seleziona soglia calo temperatura per stress" class="liquid-select liquid-select-compact cursor-pointer bg-transparent font-semibold text-white outline-none">
-              <option value="0.1">-0.1 °C</option>
-              <option value="0.2">-0.2 °C</option>
-              <option value="0.3" selected>-0.3 °C</option>
-              <option value="0.5">-0.5 °C</option>
-            </select>
-          </div>
-        </div>
       </div>
 
       <!-- Right: Cuore & Temperatura beside Stato and directly above BPM e Temperatura -->
       <section id="vitals-section" aria-label="Parametri vitali" class="grid grid-cols-2 gap-4">
         <!-- 1. Frequenza Cardiaca -->
-        <article id="section-bpm" data-section="bpm" class="liquid-glass section-card dash-anim-card vital-card-heart relative flex flex-col items-center justify-center rounded-3xl px-5 py-5" style="--stagger-delay: 0.16s">
+        <article id="section-bpm" data-section="bpm" class="liquid-glass section-card dash-anim-card vital-card-heart relative flex flex-col items-center justify-center rounded-3xl px-4 py-3 sm:px-5 sm:py-3.5" style="--stagger-delay: 0.16s">
           <div class="mx-auto flex items-center justify-center gap-3.5 sm:gap-4">
             <div id="heart-icon" class="flex shrink-0 items-center justify-center text-white/95 drop-shadow-[0_6px_14px_rgba(0,0,0,0.28)]" aria-hidden="true">
-              <svg class="h-12 w-12" viewBox="1 2 22 20" fill="currentColor">
+              <svg class="h-11 w-11" viewBox="1 2 22 20" fill="currentColor">
                 <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"></path>
               </svg>
             </div>
@@ -270,7 +272,7 @@
                 <span id="kpi-bpm" class="tabular text-3xl font-extrabold leading-none tracking-tight text-white sm:text-4xl xl:text-[2.65rem]">--</span>
                 <span class="text-sm font-bold text-rose-100/90">BPM</span>
               </div>
-              <span id="kpi-bpm-base" class="liquid-pill mt-2 inline-block rounded-full px-2.5 py-0.5 text-[11px] font-medium text-white/90">Baseline: --</span>
+              <span id="kpi-bpm-base" class="liquid-pill mt-1.5 inline-block rounded-full px-2.5 py-0.5 text-[11px] font-medium text-white/90">Baseline: --</span>
             </div>
           </div>
 
@@ -290,10 +292,10 @@
         </article>
 
         <!-- 2. Temperatura -->
-        <article id="section-temp" data-section="temp" class="liquid-glass section-card dash-anim-card vital-card-temp relative flex flex-col items-center justify-center rounded-3xl px-5 py-5" style="--stagger-delay: 0.22s">
+        <article id="section-temp" data-section="temp" class="liquid-glass section-card dash-anim-card vital-card-temp relative flex flex-col items-center justify-center rounded-3xl px-4 py-3 sm:px-5 sm:py-3.5" style="--stagger-delay: 0.22s">
           <div class="mx-auto flex items-center justify-center gap-3.5 sm:gap-4">
             <div id="temp-icon" class="flex shrink-0 items-center justify-center text-white/95 drop-shadow-[0_6px_14px_rgba(0,0,0,0.28)]" aria-hidden="true">
-              <svg class="h-12 w-8" viewBox="6 1 12 22" fill="none">
+              <svg class="h-11 w-7" viewBox="6 1 12 22" fill="none">
                 <path d="M14.2 13.7V4.5a2.2 2.2 0 0 0-4.4 0v9.2a4.2 4.2 0 1 0 4.4 0Z" fill="rgba(255,255,255,0.16)" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
                 <circle cx="12" cy="17.3" r="2.35" fill="currentColor"></circle>
                 <rect class="temp-mercury" x="10.95" y="4.8" width="2.1" height="12.5" rx="1.05" fill="currentColor"></rect>
@@ -305,7 +307,7 @@
                 <span id="kpi-temp" class="tabular text-3xl font-extrabold leading-none tracking-tight text-white sm:text-4xl xl:text-[2.65rem]">--.-</span>
                 <span class="text-sm font-bold text-orange-100/90">°C</span>
               </div>
-              <span id="kpi-temp-base" class="liquid-pill mt-2 inline-block rounded-full px-2.5 py-0.5 text-[11px] font-medium text-white/90">Baseline: --</span>
+              <span id="kpi-temp-base" class="liquid-pill mt-1.5 inline-block rounded-full px-2.5 py-0.5 text-[11px] font-medium text-white/90">Baseline: --</span>
             </div>
           </div>
 
