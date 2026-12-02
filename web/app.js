@@ -110,10 +110,12 @@
       statusSublabel: document.getElementById('status-sublabel'),
       browserWarning: document.getElementById('browser-warning'),
 
+      mainHeader: document.getElementById('main-header'),
       cmdButtons: Array.prototype.slice.call(document.querySelectorAll('.cmd-btn')),
       cmdStart: document.getElementById('cmd-start'),
       iconPlay: document.getElementById('icon-play'),
       iconPause: document.getElementById('icon-pause'),
+      iconStop: document.getElementById('icon-stop'),
       cmdStop: document.getElementById('cmd-stop'),
       cmdBaseline: document.getElementById('cmd-baseline'),
       cmdMarkQuestion: document.getElementById('cmd-mark-question'),
@@ -318,6 +320,10 @@
       document.body.classList.add('is-transitioning');
       els.landingScreen.classList.add('landing-leaving');
       setTimeout(function () {
+        if (typeof global.scrollTo === 'function') {
+          global.scrollTo(0, 0);
+        }
+        syncHeaderScroll();
         hideFlexEl(els.landingScreen);
         els.landingScreen.classList.remove('landing-leaving');
         showFlexEl(els.appDashboard);
@@ -334,7 +340,7 @@
           ppgChart.requestDraw();
           trendChart.requestDraw();
         }, reducedMotion ? 0 : 1350);
-      }, reducedMotion ? 0 : 480);
+      }, reducedMotion ? 0 : 400);
     });
 
     // --- Section Collapse Manager ---
@@ -611,32 +617,32 @@
 
       if (isSerial) {
         els.btnConnectLabel.textContent = 'Disconnetti';
-        els.btnConnect.className = 'liquid-btn liquid-btn-danger inline-flex items-center gap-2 rounded-full px-5 py-2 text-sm font-semibold';
+        els.btnConnect.className = 'liquid-btn liquid-btn-danger inline-flex items-center gap-2.5 rounded-full px-5 py-2.5 text-sm font-bold sm:px-8 sm:py-3.5 sm:text-base';
         els.btnConnect.disabled = false;
 
         els.btnSimulator.disabled = true;
         els.btnSimulator.setAttribute('aria-pressed', 'false');
-        els.btnSimulator.className = 'liquid-btn inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-semibold text-slate-100 sm:text-sm';
+        els.btnSimulator.className = 'liquid-btn inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-semibold text-slate-100 sm:px-3.5 sm:text-xs';
         els.btnSimulatorLabel.textContent = 'Simulatore';
         els.simStrip.classList.remove('is-open');
       } else if (isSim) {
         els.btnConnect.disabled = true;
         els.btnConnectLabel.textContent = 'Connetti USB';
-        els.btnConnect.className = 'liquid-btn liquid-btn-primary inline-flex items-center gap-2 rounded-full px-5 py-2 text-sm font-semibold';
+        els.btnConnect.className = 'liquid-btn liquid-btn-primary inline-flex items-center gap-2.5 rounded-full px-5 py-2.5 text-sm font-bold sm:px-8 sm:py-3.5 sm:text-base';
 
         els.btnSimulator.disabled = false;
         els.btnSimulator.setAttribute('aria-pressed', 'true');
-        els.btnSimulator.className = 'liquid-btn liquid-btn-sim-active inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-semibold sm:text-sm';
+        els.btnSimulator.className = 'liquid-btn liquid-btn-sim-active inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-semibold sm:px-3.5 sm:text-xs';
         els.btnSimulatorLabel.textContent = 'Esci da Simulatore';
         els.simStrip.classList.add('is-open');
       } else {
         els.btnConnect.disabled = !serialSupported;
         els.btnConnectLabel.textContent = 'Connetti USB';
-        els.btnConnect.className = 'liquid-btn liquid-btn-primary inline-flex items-center gap-2 rounded-full px-5 py-2 text-sm font-semibold';
+        els.btnConnect.className = 'liquid-btn liquid-btn-primary inline-flex items-center gap-2.5 rounded-full px-5 py-2.5 text-sm font-bold sm:px-8 sm:py-3.5 sm:text-base';
 
         els.btnSimulator.disabled = false;
         els.btnSimulator.setAttribute('aria-pressed', 'false');
-        els.btnSimulator.className = 'liquid-btn inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-semibold text-slate-100 sm:text-sm';
+        els.btnSimulator.className = 'liquid-btn inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-semibold text-slate-100 sm:px-3.5 sm:text-xs';
         els.btnSimulatorLabel.textContent = 'Simulatore';
         els.simStrip.classList.remove('is-open');
       }
@@ -664,25 +670,37 @@
     // --- Baseline Calibration & Session Timer ---
 
     function syncPlayPauseButton() {
-      var showPause = state.transport !== 'none' && state.session.running && !state.baseline.calibrating;
-      if (els.iconPlay && els.iconPause) {
-        if (showPause) {
+      var showStop = state.transport !== 'none' && state.session.running && !state.baseline.calibrating;
+      var stopIcon = els.iconStop || els.iconPause;
+      if (els.iconPlay && stopIcon) {
+        if (showStop) {
           els.iconPlay.classList.add('hidden');
-          els.iconPause.classList.remove('hidden');
+          stopIcon.classList.remove('hidden');
         } else {
           els.iconPlay.classList.remove('hidden');
-          els.iconPause.classList.add('hidden');
+          stopIcon.classList.add('hidden');
         }
       }
-      if (showPause) {
+      if (showStop) {
         els.cmdStart.classList.remove('liquid-btn-success');
-        els.cmdStart.classList.add('liquid-btn-orange');
+        els.cmdStart.classList.add('liquid-btn-danger');
       } else {
-        els.cmdStart.classList.remove('liquid-btn-orange');
+        els.cmdStart.classList.remove('liquid-btn-danger');
         els.cmdStart.classList.add('liquid-btn-success');
       }
-      els.cmdStart.setAttribute('data-tooltip', showPause ? 'Pausa' : 'Avvia');
-      els.cmdStart.setAttribute('aria-label', showPause ? 'Pausa' : 'Avvia');
+      els.cmdStart.setAttribute('data-tooltip', showStop ? 'Stop' : 'Avvia');
+      els.cmdStart.setAttribute('aria-label', showStop ? 'Stop' : 'Avvia');
+    }
+
+    function syncHeaderScroll() {
+      if (!els.mainHeader) return;
+      var scrollTop =
+        typeof global.scrollY === 'number'
+          ? global.scrollY
+          : document.documentElement && typeof document.documentElement.scrollTop === 'number'
+            ? document.documentElement.scrollTop
+            : 0;
+      els.mainHeader.classList.toggle('is-scrolled', scrollTop > 8);
     }
 
     function clearCalibrationAutoStopTimer() {
@@ -1362,9 +1380,11 @@
         sendSingleByteCommand('S');
       }
     });
-    els.cmdStop.addEventListener('click', function () {
-      sendSingleByteCommand('P');
-    });
+    if (els.cmdStop) {
+      els.cmdStop.addEventListener('click', function () {
+        sendSingleByteCommand('P');
+      });
+    }
     els.cmdBaseline.addEventListener('click', function () {
       sendSingleByteCommand('R');
     });
@@ -1609,7 +1629,11 @@
       }
     });
 
+    // Fixed header backdrop blur while scrolling page body
+    global.addEventListener('scroll', syncHeaderScroll, { passive: true });
+
     // Initial UI state
+    syncHeaderScroll();
     updateConnectionUI();
     setDisconnectedStatus();
     appendTerminal('SYS', 'TruthMeter pronto. Seleziona Connetti USB o Simulatore.');
