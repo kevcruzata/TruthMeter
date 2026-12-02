@@ -83,18 +83,18 @@
           <p class="font-poppins mt-1 text-[11px] font-medium tracking-[0.16em] text-slate-200/85 uppercase sm:text-xs">Macchina della verità</p>
         </div>
 
-        <!-- Right: Connetti USB + Simulatore above Baud + Status -->
-        <div class="flex shrink-0 flex-col items-center justify-center gap-3 px-2 sm:px-4">
-          <div class="flex flex-wrap items-center justify-center gap-2.5">
-            <button id="btn-connect" type="button" class="liquid-btn liquid-btn-primary inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-semibold sm:text-sm">
+        <!-- Right: Connetti USB + compact Simulatore underneath, then Baud + Status -->
+        <div class="flex shrink-0 flex-col items-center justify-center gap-2.5 px-2 sm:px-4">
+          <div class="flex flex-col items-center gap-1.5">
+            <button id="btn-connect" type="button" class="liquid-btn liquid-btn-primary inline-flex items-center gap-2 rounded-full px-5 py-2 text-sm font-semibold">
               <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <path d="M12 2v6m0 0l3-3m-3 3L9 5M5 10h14a2 2 0 0 1 2 2v3a7 7 0 0 1-7 7h-4a7 7 0 0 1-7-7v-3a2 2 0 0 1 2-2z"></path>
               </svg>
               <span id="btn-connect-label">Connetti USB</span>
             </button>
 
-            <button id="btn-simulator" type="button" aria-pressed="false" class="liquid-btn inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-semibold text-slate-100 sm:text-sm">
-              <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <button id="btn-simulator" type="button" aria-pressed="false" class="liquid-btn inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-semibold text-slate-100">
+              <svg class="h-3 w-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <rect x="2" y="3" width="20" height="14" rx="2"></rect>
                 <path d="M8 21h8m-4-4v4"></path>
               </svg>
@@ -135,29 +135,34 @@
         </div>
       </header>
 
-      <!-- Row 2, Left: Control Card (Avvia, Stop, Calibra, Segna Domanda, Riavvia, Esporta CSV) -->
-      <section aria-label="Controlli sessione" class="liquid-glass dash-anim-card flex min-h-[72px] flex-col justify-center gap-2 rounded-3xl px-5 py-3.5 lg:col-span-7 lg:col-start-1 lg:row-start-2" style="--stagger-delay: 0.16s">
-        <div class="flex flex-wrap items-center justify-between gap-2.5">
-          <div class="flex flex-wrap items-center gap-2">
-            <button id="cmd-start" type="button" class="liquid-btn liquid-btn-success cmd-btn inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold sm:text-sm" data-cmd="S" disabled>
-              <span>Avvia</span>
-            </button>
-            <button id="cmd-stop" type="button" class="liquid-btn cmd-btn inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold text-slate-100 sm:text-sm" data-cmd="P" disabled>
-              <span>Stop</span>
-            </button>
-            <button id="cmd-baseline" type="button" class="liquid-btn liquid-btn-info cmd-btn inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold sm:text-sm" data-cmd="R" disabled>
-              <span>Calibra</span>
-            </button>
-            <button id="cmd-mark-question" type="button" class="liquid-btn liquid-btn-amber inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold sm:text-sm" title="Inserisci un marcatore domanda (D1, D2...) sul grafico e nel CSV" disabled>
-              <span>Segna Domanda</span>
-            </button>
-            <button id="cmd-restart" type="button" class="liquid-btn inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold text-slate-100 sm:text-sm" title="Azzera grafici, baseline, salvataggio e terminale">
-              <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polyline points="23 4 23 10 17 10"></polyline>
-                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+      <!-- Row 2, Left: Control Card (Play/Pause, Stop, compact Calibra & Segna Domanda, Timer + Riavvia icon) -->
+      <section aria-label="Controlli sessione" class="liquid-glass dash-anim-card flex min-h-[72px] flex-col justify-center gap-2 rounded-3xl px-5 py-3 lg:col-span-7 lg:col-start-1 lg:row-start-2" style="--stagger-delay: 0.16s">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button id="cmd-start" type="button" class="liquid-btn liquid-btn-success cmd-btn icon-tip inline-flex h-12 w-12 items-center justify-center rounded-full" data-cmd="S" data-tooltip="Avvia" aria-label="Avvia" disabled>
+              <svg id="icon-play" class="h-5 w-5 translate-x-0.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M8 5.14v14l11-7-11-7z"></path>
               </svg>
-              <span>Riavvia</span>
+              <svg id="icon-pause" class="hidden h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <rect x="6" y="5" width="4" height="14" rx="1"></rect>
+                <rect x="14" y="5" width="4" height="14" rx="1"></rect>
+              </svg>
             </button>
+
+            <button id="cmd-stop" type="button" class="liquid-btn cmd-btn icon-tip inline-flex h-12 w-12 items-center justify-center rounded-full text-slate-100" data-cmd="P" data-tooltip="Stop" aria-label="Stop" disabled>
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <rect x="5" y="5" width="14" height="14" rx="2"></rect>
+              </svg>
+            </button>
+
+            <div class="flex flex-wrap items-center gap-1.5 pl-1">
+              <button id="cmd-baseline" type="button" class="liquid-btn liquid-btn-info cmd-btn inline-flex h-6 items-center gap-1 rounded-full px-2.5 text-[11px] font-semibold" data-cmd="R" title="Calibra baseline per 10 secondi e poi ferma il rilevamento" disabled>
+                <span>Calibra</span>
+              </button>
+              <button id="cmd-mark-question" type="button" class="liquid-btn liquid-btn-amber inline-flex h-6 items-center gap-1 rounded-full px-2.5 text-[11px] font-semibold" title="Inserisci un marcatore domanda (D1, D2...) sul grafico e nel CSV" disabled>
+                <span>Segna Domanda</span>
+              </button>
+            </div>
           </div>
 
           <div class="flex shrink-0 items-center gap-2">
@@ -165,6 +170,13 @@
               <span id="session-timer-dot" class="h-2 w-2 rounded-full bg-slate-400"></span>
               <span id="session-timer" class="tabular font-mono text-white">00:00.0</span>
             </div>
+
+            <button id="cmd-restart" type="button" class="liquid-btn icon-tip inline-flex h-8 w-8 items-center justify-center rounded-full text-slate-100" data-tooltip="Riavvia" aria-label="Riavvia tutto">
+              <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="23 4 23 10 17 10"></polyline>
+                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+              </svg>
+            </button>
 
             <div class="info-trigger shrink-0">
               <button type="button" class="info-icon-btn" aria-label="Istruzioni sessione">
@@ -176,10 +188,10 @@
               </button>
               <div class="info-tooltip info-tooltip-right space-y-1.5" role="tooltip">
                 <p id="session-hint">Collega il dispositivo via USB o attiva il Simulatore, poi premi <strong>Avvia</strong>.</p>
-                <p><strong class="text-white">Avvia / Stop:</strong> avvia o mette in pausa l'acquisizione live.</p>
-                <p><strong class="text-white">Calibra:</strong> salva i valori di riposo come baseline di riferimento.</p>
-                <p><strong class="text-white">Segna Domanda:</strong> inserisce un marcatore (<code class="font-mono text-amber-300">D1, D2...</code>) sui grafici e nel CSV per osservare la latenza fisiologica (3–10 s).</p>
-                <p><strong class="text-white">Riavvia:</strong> azzera grafici, baseline, salvataggio e terminale.</p>
+                <p><strong class="text-white">Avvia / Pausa &amp; Stop:</strong> avvia, mette in pausa o arresta l'acquisizione live.</p>
+                <p><strong class="text-white">Calibra (10 s):</strong> acquisisce i valori di riposo per 10 secondi e poi ferma il rilevamento per permettere l'avvio manuale.</p>
+                <p><strong class="text-white">Segna Domanda:</strong> inserisce un marcatore (<code class="font-mono text-amber-300">D1, D2...</code>) sui grafici e nel CSV.</p>
+                <p><strong class="text-white">Riavvia:</strong> azzera grafici, baseline, timer, salvataggio e terminale.</p>
               </div>
             </div>
           </div>
@@ -203,27 +215,24 @@
         <!-- 1. Frequenza Cardiaca -->
         <article id="section-bpm" data-section="bpm" class="liquid-glass section-card flex flex-col justify-between gap-3 rounded-3xl p-4">
           <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-1.5">
-              <h2 class="text-sm font-bold text-white sm:text-base">Frequenza Cardiaca</h2>
-              <div class="info-trigger">
-                <button type="button" class="info-icon-btn" aria-label="Dettagli sensore battito cardiaco">
-                  <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <circle cx="12" cy="12" r="10"></circle>
-                    <line x1="12" y1="8" x2="12" y2="12"></line>
-                    <line x1="12" y1="16" x2="12.01" y2="16"></line>
-                  </svg>
-                </button>
-                <div class="info-tooltip info-tooltip-right space-y-1.5" role="tooltip">
-                  <p><strong class="text-white">B29</strong> – Heartbeat Sensor (sensore ottico analogico).</p>
-                  <p>Misura i battiti al minuto (BPM) dal flusso sanguigno sul dito; un aumento rispetto alla baseline può indicare stress.</p>
-                </div>
-              </div>
-            </div>
-
-            <div id="heart-icon" class="icon-badge-heart flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl" aria-hidden="true">
-              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor">
+            <div id="heart-icon" class="icon-badge-heart flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl" aria-hidden="true">
+              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"></path>
               </svg>
+            </div>
+
+            <div class="info-trigger">
+              <button type="button" class="info-icon-btn" aria-label="Dettagli sensore battito cardiaco">
+                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <line x1="12" y1="8" x2="12" y2="12"></line>
+                  <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                </svg>
+              </button>
+              <div class="info-tooltip info-tooltip-right space-y-1.5" role="tooltip">
+                <p><strong class="text-white">B29</strong> – Heartbeat Sensor (sensore ottico analogico).</p>
+                <p>Misura i battiti al minuto (BPM) dal flusso sanguigno sul dito; un aumento rispetto alla baseline può indicare stress.</p>
+              </div>
             </div>
           </div>
 
@@ -240,27 +249,24 @@
         <!-- 2. Temperatura -->
         <article id="section-temp" data-section="temp" class="liquid-glass section-card flex flex-col justify-between gap-3 rounded-3xl p-4">
           <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-1.5">
-              <h2 class="text-sm font-bold text-white sm:text-base">Temperatura</h2>
-              <div class="info-trigger">
-                <button type="button" class="info-icon-btn" aria-label="Dettagli sensore di temperatura">
-                  <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <circle cx="12" cy="12" r="10"></circle>
-                    <line x1="12" y1="8" x2="12" y2="12"></line>
-                    <line x1="12" y1="16" x2="12.01" y2="16"></line>
-                  </svg>
-                </button>
-                <div class="info-tooltip info-tooltip-right space-y-1.5" role="tooltip">
-                  <p><strong class="text-white">B31</strong> – NTC 10k (termistore analogico).</p>
-                  <p>Misura la temperatura cutanea del dito (°C); un lieve calo sotto la baseline riflette vasocostrizione da stress.</p>
-                </div>
-              </div>
-            </div>
-
-            <div class="icon-badge-temp flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl" aria-hidden="true">
-              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor">
+            <div class="icon-badge-temp flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl" aria-hidden="true">
+              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M15 13V5a3 3 0 0 0-6 0v8a5 5 0 1 0 6 0zm-3-9a1 1 0 0 1 1 1v4h-2V5a1 1 0 0 1 1-1z"></path>
               </svg>
+            </div>
+
+            <div class="info-trigger">
+              <button type="button" class="info-icon-btn" aria-label="Dettagli sensore di temperatura">
+                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <line x1="12" y1="8" x2="12" y2="12"></line>
+                  <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                </svg>
+              </button>
+              <div class="info-tooltip info-tooltip-right space-y-1.5" role="tooltip">
+                <p><strong class="text-white">B31</strong> – NTC 10k (termistore analogico).</p>
+                <p>Misura la temperatura cutanea del dito (°C); un lieve calo sotto la baseline riflette vasocostrizione da stress.</p>
+              </div>
             </div>
           </div>
 
@@ -368,7 +374,15 @@
               </select>
 
               <button id="btn-pause-chart" type="button" class="liquid-btn rounded-full px-3 py-1 text-xs font-semibold text-slate-100">Pausa</button>
-              <button id="btn-clear-chart" type="button" class="liquid-btn rounded-full px-3 py-1 text-xs font-semibold text-slate-100">Pulisci</button>
+              <button id="btn-clear-chart" type="button" class="liquid-btn icon-tip inline-flex h-8 w-8 items-center justify-center rounded-full text-slate-100" data-tooltip="Pulisci grafico" aria-label="Pulisci oscilloscopio">
+                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="3 6 5 6 21 6"></polyline>
+                  <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                  <path d="M10 11v6"></path>
+                  <path d="M14 11v6"></path>
+                  <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+                </svg>
+              </button>
             </div>
           </div>
 
@@ -377,11 +391,11 @@
           </div>
         </article>
 
-        <!-- 4. Andamento BPM e Temperatura -->
+        <!-- 4. BPM e Temperatura -->
         <article id="section-trend" data-section="trend" class="liquid-glass section-card dash-anim-card flex flex-col gap-3 rounded-3xl p-4" style="--stagger-delay: 0.34s">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex flex-wrap items-center gap-2">
-              <h2 class="text-base font-bold text-white sm:text-lg">Andamento BPM e Temperatura</h2>
+              <h2 class="text-base font-bold text-white sm:text-lg">BPM e Temperatura</h2>
               <div class="flex flex-wrap items-center gap-1.5 text-xs font-medium text-slate-200">
                 <span class="liquid-pill inline-flex items-center gap-1.5 rounded-full px-2.5 py-1">
                   <span class="h-2 w-2 rounded-full bg-red-500"></span>
@@ -398,7 +412,15 @@
               </div>
             </div>
 
-            <button id="btn-clear-trend" type="button" class="liquid-btn rounded-full px-3 py-1 text-xs font-semibold text-slate-100">Pulisci</button>
+            <button id="btn-clear-trend" type="button" class="liquid-btn icon-tip inline-flex h-8 w-8 items-center justify-center rounded-full text-slate-100" data-tooltip="Pulisci grafico" aria-label="Pulisci grafico BPM e Temperatura">
+              <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="3 6 5 6 21 6"></polyline>
+                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                <path d="M10 11v6"></path>
+                <path d="M14 11v6"></path>
+                <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+              </svg>
+            </button>
           </div>
 
           <div class="liquid-inset h-52 w-full overflow-hidden rounded-2xl xl:h-60">
@@ -429,11 +451,21 @@
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
-            <button id="cmd-dump" type="button" class="liquid-btn liquid-btn-info cmd-btn inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold" data-cmd="D" disabled>
-              <span>Scarica</span>
+            <button id="cmd-dump" type="button" class="liquid-btn liquid-btn-info cmd-btn icon-tip inline-flex h-9 w-9 items-center justify-center rounded-full" data-cmd="D" data-tooltip="Scarica" aria-label="Scarica salvataggio" disabled>
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
             </button>
-            <button id="cmd-erase" type="button" class="liquid-btn liquid-btn-danger cmd-btn inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold" data-cmd="E" disabled>
-              <span>Cancella</span>
+            <button id="cmd-erase" type="button" class="liquid-btn liquid-btn-danger cmd-btn icon-tip inline-flex h-9 w-9 items-center justify-center rounded-full" data-cmd="E" data-tooltip="Cancella" aria-label="Cancella salvataggio" disabled>
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="3 6 5 6 21 6"></polyline>
+                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                <path d="M10 11v6"></path>
+                <path d="M14 11v6"></path>
+                <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+              </svg>
             </button>
             <button id="btn-export-flash" type="button" class="liquid-btn rounded-full px-4 py-1.5 text-xs font-semibold text-slate-100" disabled>Esporta CSV</button>
             <button type="button" class="section-collapse-btn" data-collapse-section="flash" aria-expanded="false" title="Chiudi/Apri sezione" aria-label="Chiudi o apri Salvataggio">
@@ -504,7 +536,15 @@
               <input id="chk-term-live" type="checkbox" class="h-3.5 w-3.5 cursor-pointer accent-blue-500">
               <span>Mostra dati live</span>
             </label>
-            <button id="btn-clear-terminal" type="button" class="liquid-btn rounded-full px-3.5 py-1.5 text-xs font-semibold text-slate-100">Pulisci</button>
+            <button id="btn-clear-terminal" type="button" class="liquid-btn icon-tip inline-flex h-8 w-8 items-center justify-center rounded-full text-slate-100" data-tooltip="Pulisci terminale" aria-label="Pulisci terminale">
+              <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="3 6 5 6 21 6"></polyline>
+                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                <path d="M10 11v6"></path>
+                <path d="M14 11v6"></path>
+                <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+              </svg>
+            </button>
             <button type="button" class="section-collapse-btn" data-collapse-section="terminal" aria-expanded="false" title="Chiudi/Apri sezione" aria-label="Chiudi o apri Terminale Seriale">
               <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M6 9l6 6 6-6"></path>

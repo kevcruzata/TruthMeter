@@ -95,6 +95,8 @@
 
       cmdButtons: Array.prototype.slice.call(document.querySelectorAll('.cmd-btn')),
       cmdStart: document.getElementById('cmd-start'),
+      iconPlay: document.getElementById('icon-play'),
+      iconPause: document.getElementById('icon-pause'),
       cmdStop: document.getElementById('cmd-stop'),
       cmdBaseline: document.getElementById('cmd-baseline'),
       cmdMarkQuestion: document.getElementById('cmd-mark-question'),
@@ -178,6 +180,7 @@
       lieBpmThreshold: 10,
       lieTempThreshold: 0.3,
       bpmOverThresholdSince: null,
+      calibrationStopTimerId: null,
       showBaseline: true,
       session: {
         running: false,
@@ -241,6 +244,7 @@
         if (state.transport === 'serial') {
           state.transport = 'none';
         }
+        clearCalibrationAutoStopTimer();
         pauseSessionTimer();
         state.lastSample = null;
         parser.reset();
@@ -489,32 +493,32 @@
 
       if (isSerial) {
         els.btnConnectLabel.textContent = 'Disconnetti';
-        els.btnConnect.className = 'liquid-btn liquid-btn-danger inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold';
+        els.btnConnect.className = 'liquid-btn liquid-btn-danger inline-flex items-center gap-2 rounded-full px-5 py-2 text-sm font-semibold';
         els.btnConnect.disabled = false;
 
         els.btnSimulator.disabled = true;
         els.btnSimulator.setAttribute('aria-pressed', 'false');
-        els.btnSimulator.className = 'liquid-btn inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-slate-100';
+        els.btnSimulator.className = 'liquid-btn inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-semibold text-slate-100';
         els.btnSimulatorLabel.textContent = 'Simulatore';
         hideFlexEl(els.simStrip);
       } else if (isSim) {
         els.btnConnect.disabled = true;
         els.btnConnectLabel.textContent = 'Connetti USB';
-        els.btnConnect.className = 'liquid-btn liquid-btn-primary inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold';
+        els.btnConnect.className = 'liquid-btn liquid-btn-primary inline-flex items-center gap-2 rounded-full px-5 py-2 text-sm font-semibold';
 
         els.btnSimulator.disabled = false;
         els.btnSimulator.setAttribute('aria-pressed', 'true');
-        els.btnSimulator.className = 'liquid-btn liquid-btn-sim-active inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold';
+        els.btnSimulator.className = 'liquid-btn liquid-btn-sim-active inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-semibold';
         els.btnSimulatorLabel.textContent = 'Esci da Simulatore';
         showFlexEl(els.simStrip);
       } else {
         els.btnConnect.disabled = !serialSupported;
         els.btnConnectLabel.textContent = 'Connetti USB';
-        els.btnConnect.className = 'liquid-btn liquid-btn-primary inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold';
+        els.btnConnect.className = 'liquid-btn liquid-btn-primary inline-flex items-center gap-2 rounded-full px-5 py-2 text-sm font-semibold';
 
         els.btnSimulator.disabled = false;
         els.btnSimulator.setAttribute('aria-pressed', 'false');
-        els.btnSimulator.className = 'liquid-btn inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-slate-100';
+        els.btnSimulator.className = 'liquid-btn inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-semibold text-slate-100';
         els.btnSimulatorLabel.textContent = 'Simulatore';
         hideFlexEl(els.simStrip);
       }
@@ -522,6 +526,7 @@
       for (var i = 0; i < els.cmdButtons.length; i++) {
         els.cmdButtons[i].disabled = !isConnected;
       }
+      syncPlayPauseButton();
     }
 
     function syncScenarioButtons(scenarioName) {
@@ -536,6 +541,28 @@
     }
 
     // --- Baseline Calibration & Session Timer ---
+
+    function syncPlayPauseButton() {
+      var showPause = state.transport !== 'none' && state.session.running && !state.baseline.calibrating;
+      if (els.iconPlay && els.iconPause) {
+        if (showPause) {
+          els.iconPlay.classList.add('hidden');
+          els.iconPause.classList.remove('hidden');
+        } else {
+          els.iconPlay.classList.remove('hidden');
+          els.iconPause.classList.add('hidden');
+        }
+      }
+      els.cmdStart.setAttribute('data-tooltip', showPause ? 'Pausa' : 'Avvia');
+      els.cmdStart.setAttribute('aria-label', showPause ? 'Pausa' : 'Avvia');
+    }
+
+    function clearCalibrationAutoStopTimer() {
+      if (state.calibrationStopTimerId !== null) {
+        global.clearTimeout(state.calibrationStopTimerId);
+        state.calibrationStopTimerId = null;
+      }
+    }
 
     function getCurrentElapsedMs() {
       if (state.session.running && state.session.startPerfMs !== null) {
@@ -562,6 +589,7 @@
       els.sessionTimerDot.className = 'h-2 w-2 rounded-full bg-green-400 shadow-[0_0_8px_rgba(74,222,128,0.85)]';
       els.cmdMarkQuestion.disabled = state.transport === 'none';
       updateTimerDisplay();
+      syncPlayPauseButton();
     }
 
     function pauseSessionTimer() {
@@ -576,6 +604,7 @@
       els.sessionTimerDot.className = 'h-2 w-2 rounded-full bg-slate-400';
       els.cmdMarkQuestion.disabled = true;
       updateTimerDisplay();
+      syncPlayPauseButton();
     }
 
     function syncExportButtonState() {
@@ -605,6 +634,7 @@
       els.sessionTimer.textContent = '00:00.0';
       els.cmdMarkQuestion.disabled = true;
       syncExportButtonState();
+      syncPlayPauseButton();
     }
 
     function markQuestion() {
@@ -683,6 +713,44 @@
         showToast('Baseline salvata: ' + bpm + ' BPM · ' + temp.toFixed(1) + ' °C', 'success');
       }
       state.baseline.calibrating = false;
+      syncPlayPauseButton();
+    }
+
+    function scheduleCalibrationAutoStop() {
+      clearCalibrationAutoStopTimer();
+      state.calibrationStopTimerId = global.setTimeout(async function () {
+        state.calibrationStopTimerId = null;
+        if (state.transport === 'none') {
+          return;
+        }
+        lockBaselineFromAccumulator();
+
+        if (state.transport === 'serial') {
+          try {
+            await serialManager.sendCommand('P');
+            appendTerminal('TX', 'P');
+          } catch (_err) {
+            // Ignore stop write error at end of calibration
+          }
+        } else if (state.transport === 'simulator') {
+          if (simulator.streaming) {
+            simulator.sendCommand('P');
+          }
+          syncScenarioButtons('normal');
+        }
+
+        pauseSessionTimer();
+        state.session.elapsedMs = 0;
+        state.session.startPerfMs = null;
+        state.session.startEpochMs = null;
+        els.sessionTimer.textContent = '00:00.0';
+        updateSystemStatus(3);
+        setVerdict('idle', 'In attesa', null);
+        els.heartIcon.classList.remove('heart-beating');
+        syncPlayPauseButton();
+        appendTerminal('SYS', 'Calibrazione terminata (10 s). Rilevamento fermato: premi Avvia per iniziare.');
+        showToast('Calibrazione completata (10 s). Premi Avvia per iniziare il test.', 'success');
+      }, 10000);
     }
 
     // --- Telemetry Handlers ---
@@ -937,9 +1005,15 @@
       if (char === 'R') {
         resetBaselineAccumulator();
         startSessionTimer();
+        scheduleCalibrationAutoStop();
+        syncPlayPauseButton();
       } else if (char === 'S') {
+        clearCalibrationAutoStopTimer();
+        state.baseline.calibrating = false;
         startSessionTimer();
       } else if (char === 'P') {
+        clearCalibrationAutoStopTimer();
+        state.baseline.calibrating = false;
         pauseSessionTimer();
       }
 
@@ -1033,6 +1107,7 @@
         return;
       }
       if (state.transport === 'simulator') {
+        clearCalibrationAutoStopTimer();
         simulator.stop();
         state.transport = 'none';
         pauseSessionTimer();
@@ -1056,7 +1131,11 @@
     });
 
     els.cmdStart.addEventListener('click', function () {
-      sendSingleByteCommand('S');
+      if (state.session.running && !state.baseline.calibrating) {
+        sendSingleByteCommand('P');
+      } else {
+        sendSingleByteCommand('S');
+      }
     });
     els.cmdStop.addEventListener('click', function () {
       sendSingleByteCommand('P');
@@ -1069,6 +1148,7 @@
     });
 
     async function restartAll() {
+      clearCalibrationAutoStopTimer();
       if (state.transport === 'serial') {
         try {
           await serialManager.sendCommand('P');

@@ -148,15 +148,55 @@ select option {
   color: #93c5fd;
 }
 
-/* Negative-Space KPI Icon Badges (muted dark pink & muted dark orange) */
+/* Vibrant Negative-Space KPI Icon Badges */
 .icon-badge-heart {
-  background-color: #6b2944;
+  background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%);
+  box-shadow: 0 6px 18px -2px rgba(244, 63, 94, 0.55);
   color: #ffffff;
 }
 
 .icon-badge-temp {
-  background-color: #7c3f1d;
+  background: linear-gradient(135deg, #fb923c 0%, #ea580c 100%);
+  box-shadow: 0 6px 18px -2px rgba(249, 115, 22, 0.55);
   color: #ffffff;
+}
+
+/* Instant On-Hover Pill Tooltips for Icon Buttons */
+.icon-tip {
+  position: relative;
+}
+
+.icon-tip[data-tooltip]::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
+  padding: 4px 10px;
+  border-radius: 9999px;
+  background: rgba(6, 12, 10, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  color: #f8fafc;
+  font-family: 'Poppins', 'Inter', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  z-index: 60;
+  transition: opacity 0.14s ease, transform 0.14s ease, visibility 0.14s ease;
+}
+
+.icon-tip[data-tooltip]:hover::after,
+.icon-tip[data-tooltip]:focus-visible::after {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(-50%) translateY(0);
 }
 
 /* Simulator Scenario Pills */

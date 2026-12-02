@@ -118,13 +118,18 @@
           this.calibrationTimerId = setTimeout(() => {
             this.calibrationTimerId = null;
             if (this.active && this.streaming && this.scenario === 'calibration') {
+              this.streaming = false;
+              this._stopTickLoop();
               this.scenario = 'normal';
-              this.status = 0;
+              this.status = 3;
+              this._emit(
+                this._formatLiveLine(512, Math.round(this.currentBpm), this.currentTemp, 3)
+              );
               if (typeof this.options.onScenarioAutoChange === 'function') {
                 this.options.onScenarioAutoChange('normal');
               }
             }
-          }, 3500);
+          }, 10000);
           break;
 
         case 'D':
