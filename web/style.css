@@ -226,6 +226,30 @@ select option {
   color: #bfdbfe;
 }
 
+.sim-strip-wrap {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  margin-top: 0;
+  pointer-events: none;
+  transition:
+    grid-template-rows 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    margin-top 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sim-strip-wrap.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  margin-top: 0.35rem;
+  pointer-events: auto;
+}
+
+.sim-strip-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
 /* Interactive Baseline Pill Toggle */
 .baseline-toggle-pill {
   cursor: pointer;
@@ -249,9 +273,9 @@ select option {
   opacity: 1;
   margin-top: 1rem;
   transition:
-    grid-template-rows 0.38s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.28s ease,
-    margin-top 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    grid-template-rows 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    margin-top 0.42s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .section-card.is-collapsed .section-body-wrap {
@@ -540,7 +564,9 @@ select option {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  #landing-screen {
+  #landing-screen,
+  .sim-strip-wrap,
+  .section-body-wrap {
     transition: none;
   }
   #app-dashboard.dashboard-entering .dash-anim-card {
@@ -631,12 +657,30 @@ select option {
   background: rgba(255, 255, 255, 0.10);
   outline: none;
   cursor: pointer;
-  transition: background-color 0.22s ease, opacity 0.22s ease, transform 0.2s ease;
+  transition: background-color 0.22s ease, opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .chart-scrollbar:disabled {
-  opacity: 0.35;
+  opacity: 0;
+  pointer-events: none;
   cursor: default;
+}
+
+.chart-live-btn {
+  opacity: 0;
+  transform: scale(0.88);
+  pointer-events: none;
+  transition:
+    opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.chart-live-btn.is-visible {
+  opacity: 1;
+  transform: scale(1);
+  pointer-events: auto;
 }
 
 .chart-scrollbar::-webkit-slider-thumb {

@@ -275,9 +275,18 @@
       }
       if (liveBtnEl) {
         if (chart.scrollOffset > 0 && maxScroll > 0) {
+          liveBtnEl.classList.add('is-visible');
           liveBtnEl.classList.remove('hidden');
+          if (typeof liveBtnEl.setAttribute === 'function') {
+            liveBtnEl.setAttribute('aria-hidden', 'false');
+            liveBtnEl.setAttribute('tabindex', '0');
+          }
         } else {
-          liveBtnEl.classList.add('hidden');
+          liveBtnEl.classList.remove('is-visible');
+          if (typeof liveBtnEl.setAttribute === 'function') {
+            liveBtnEl.setAttribute('aria-hidden', 'true');
+            liveBtnEl.setAttribute('tabindex', '-1');
+          }
         }
       }
     }

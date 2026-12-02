@@ -12,7 +12,7 @@
       this.options = options || {};
       this.active = false;
       this.streaming = false;
-      this.scenario = 'normal'; // 'normal' | 'mild_stress' | 'stress_lie' | 'cold_temp' | 'low_bpm' | 'motion' | 'calibration'
+      this.scenario = 'normal'; // 'normal' | 'mild_stress' | 'stress_lie' | 'cold_temp' | 'motion' | 'calibration'
       this.status = 3; // 0=OK, 1=Motion, 2=Calibration, 3=Idle
       this.tickMs = 20; // 50 Hz sampling
       this.timerId = null;
@@ -64,7 +64,7 @@
     }
 
     setScenario(name) {
-      var allowed = ['normal', 'mild_stress', 'stress_lie', 'cold_temp', 'low_bpm', 'motion'];
+      var allowed = ['normal', 'mild_stress', 'stress_lie', 'cold_temp', 'motion'];
       if (allowed.indexOf(name) === -1) {
         return;
       }
@@ -214,10 +214,6 @@
         targetBpm = 73 + Math.sin(this.tSec * 0.35) * 1.0; // +1 BPM
         targetTemp = 31.9 + Math.sin(this.tSec * 0.15) * 0.03; // -0.5 °C calo termico isolato
         nextStatus = 0;
-      } else if (this.scenario === 'low_bpm') {
-        targetBpm = 62 + Math.sin(this.tSec * 0.25) * 1.5; // -10 BPM rilassamento profondo
-        targetTemp = 32.7 + Math.sin(this.tSec * 0.15) * 0.04; // +0.3 °C vasodilatazione
-        nextStatus = 0;
       } else if (this.scenario === 'motion') {
         targetBpm = 84 + Math.sin(this.tSec * 1.3) * 6;
         targetTemp = 32.3;
@@ -275,7 +271,6 @@
       var perfusion = 1.0;
       if (scenario === 'stress_lie' || scenario === 'cold_temp') perfusion = 0.80;
       else if (scenario === 'mild_stress') perfusion = 0.90;
-      else if (scenario === 'low_bpm') perfusion = 1.12;
 
       var pulseWave = (systolic + notchDip + diastolic) * perfusion * (this._beatAmp || 1.0);
 

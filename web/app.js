@@ -513,7 +513,7 @@
         els.btnSimulator.setAttribute('aria-pressed', 'false');
         els.btnSimulator.className = 'liquid-btn inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-semibold text-slate-100 sm:text-sm';
         els.btnSimulatorLabel.textContent = 'Simulatore';
-        hideFlexEl(els.simStrip);
+        els.simStrip.classList.remove('is-open');
       } else if (isSim) {
         els.btnConnect.disabled = true;
         els.btnConnectLabel.textContent = 'Connetti USB';
@@ -523,7 +523,7 @@
         els.btnSimulator.setAttribute('aria-pressed', 'true');
         els.btnSimulator.className = 'liquid-btn liquid-btn-sim-active inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-semibold sm:text-sm';
         els.btnSimulatorLabel.textContent = 'Esci da Simulatore';
-        showFlexEl(els.simStrip);
+        els.simStrip.classList.add('is-open');
       } else {
         els.btnConnect.disabled = !serialSupported;
         els.btnConnectLabel.textContent = 'Connetti USB';
@@ -533,7 +533,7 @@
         els.btnSimulator.setAttribute('aria-pressed', 'false');
         els.btnSimulator.className = 'liquid-btn inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-semibold text-slate-100 sm:text-sm';
         els.btnSimulatorLabel.textContent = 'Simulatore';
-        hideFlexEl(els.simStrip);
+        els.simStrip.classList.remove('is-open');
       }
 
       for (var i = 0; i < els.cmdButtons.length; i++) {
