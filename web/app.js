@@ -1432,7 +1432,7 @@
         radius: 24,
         pad: 6,
         scrollIntoView: true,
-        title: '4. Salvataggio (Memoria Flash)',
+        title: '4. Salvataggio',
         desc: 'Apri questa sezione per scaricare le registrazioni dalla memoria Flash della Basys MX3, rivedere il grafico, cancellare o esportare tutto in CSV.'
       },
       {
@@ -1441,7 +1441,7 @@
         pad: 6,
         scrollIntoView: true,
         title: '5. Terminale Seriale',
-        desc: 'Controlla lo stream seriale in tempo reale o invia comandi diretti (S, P, R, D, E) alla scheda dal campo di testo.'
+        desc: 'Controlla lo stream seriale in tempo reale o invia comandi diretti alla scheda dal campo di testo.'
       },
       {
         getEl: function () { return els.btnHelp; },
