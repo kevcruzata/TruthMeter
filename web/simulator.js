@@ -21,6 +21,8 @@
 
       this.phase = 0;
       this.tSec = 0;
+      this._beatAmp = 1.0;
+      this._noiseState = 0;
       this.currentBpm = 72;
       this.currentTemp = 32.4;
       this.flashBuffer = [];
@@ -55,6 +57,8 @@
       this.status = 3;
       this.phase = 0;
       this.tSec = 0;
+      this._beatAmp = 1.0;
+      this._noiseState = 0;
       this.currentBpm = 72;
       this.currentTemp = 32.4;
     }
@@ -230,11 +234,15 @@
       this.currentTemp += (targetTemp - this.currentTemp) * alphaTemp;
       this.status = nextStatus;
 
-      // Advance cardiac phase in radians [0..2PI]
+      // Advance cardiac phase in radians [0..2PI] with natural beat-to-beat amplitude variation
       var freqHz = Math.max(0.6, this.currentBpm / 60);
-      this.phase = (this.phase + dt * freqHz * Math.PI * 2) % (Math.PI * 2);
+      var nextPhase = this.phase + dt * freqHz * Math.PI * 2;
+      if (nextPhase >= Math.PI * 2) {
+        this._beatAmp = 0.94 + Math.random() * 0.12;
+      }
+      this.phase = nextPhase % (Math.PI * 2);
 
-      var adc = this._synthesizePPG(this.phase, this.status, this.tSec);
+      var adc = this._synthesizePPG(this.phase, this.status, this.tSec, this.scenario);
       var bpmInt = Math.round(this.currentBpm);
       var tempFixed = Number(this.currentTemp.toFixed(1));
 
@@ -251,17 +259,36 @@
       this._emit(this._formatLiveLine(adc, bpmInt, tempFixed, this.status));
     }
 
-    _synthesizePPG(phase, status, tSec) {
-      // Systolic peak + dicrotic notch
-      var systolic = Math.exp(-Math.pow((phase - 1.05) / 0.36, 2)) * 215;
-      var dicrotic = Math.exp(-Math.pow((phase - 2.35) / 0.48, 2)) * 78;
-      var respWave = Math.sin(tSec * 1.4) * 18;
-      var noise = (Math.random() - 0.5) * 14;
+    _synthesizePPG(phase, status, tSec, scenario) {
+      // Normalized cardiac cycle phase u in [0, 1)
+      var u = phase / (Math.PI * 2);
 
-      var val = 445 + systolic + dicrotic + respWave + noise;
+      // Asymmetric systolic upstroke & exponential-like falloff (B29 optical pulse)
+      var sysSigma = u < 0.16 ? 0.048 : 0.085;
+      var systolic = Math.exp(-Math.pow((u - 0.16) / sysSigma, 2)) * 225;
+
+      // Dicrotic notch depression (~0.34) + diastolic reflected wave (~0.45)
+      var notchDip = -Math.exp(-Math.pow((u - 0.34) / 0.036, 2)) * 26;
+      var diastolic = Math.exp(-Math.pow((u - 0.45) / 0.095, 2)) * 78;
+
+      // Sympathetic vasoconstriction reduces fingertip pulse amplitude during stress/cold
+      var perfusion = 1.0;
+      if (scenario === 'stress_lie' || scenario === 'cold_temp') perfusion = 0.80;
+      else if (scenario === 'mild_stress') perfusion = 0.90;
+      else if (scenario === 'low_bpm') perfusion = 1.12;
+
+      var pulseWave = (systolic + notchDip + diastolic) * perfusion * (this._beatAmp || 1.0);
+
+      // Slow respiratory sinus baseline modulation (~0.24 Hz) + vasomotor drift
+      var respWave = Math.sin(tSec * 1.5) * 14 + Math.sin(tSec * 0.38) * 8;
+
+      // Smoothed optical ADC micro-noise
+      this._noiseState = (this._noiseState || 0) * 0.65 + (Math.random() - 0.5) * 9;
+
+      var val = 430 + pulseWave + respWave + this._noiseState;
       if (status === 1) {
-        // Motion artifact from hand movement
-        val += Math.sin(tSec * 24) * 165 + (Math.random() - 0.5) * 180;
+        // Motion artifact: baseline slip + irregular high-frequency optical burst
+        val += Math.sin(tSec * 7.5) * 95 + Math.sin(tSec * 21) * 110 + (Math.random() - 0.5) * 130;
       }
       return Math.max(0, Math.min(1023, Math.round(val)));
     }

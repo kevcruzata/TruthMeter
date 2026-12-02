@@ -131,9 +131,13 @@
       chkAutoscale: document.getElementById('chk-autoscale'),
       ppgWindow: document.getElementById('ppg-window'),
       ppgCanvas: document.getElementById('ppg-canvas'),
+      ppgScroll: document.getElementById('ppg-scroll'),
+      btnPpgLive: document.getElementById('btn-ppg-live'),
 
       btnToggleBaseline: document.getElementById('btn-toggle-baseline'),
       trendCanvas: document.getElementById('trend-canvas'),
+      trendScroll: document.getElementById('trend-scroll'),
+      btnTrendLive: document.getElementById('btn-trend-live'),
 
       flashStatusBadge: document.getElementById('flash-status-badge'),
       btnExportFlash: document.getElementById('btn-export-flash'),
@@ -162,8 +166,19 @@
       terminal: els.sectionTerminal
     };
 
-    var ppgChart = new TM.PPGChart(els.ppgCanvas, { maxSamples: 400, autoScale: true });
-    var trendChart = new TM.TrendChart(els.trendCanvas, { maxPoints: 240 });
+    var ppgChart = new TM.PPGChart(els.ppgCanvas, {
+      maxSamples: 400,
+      maxHistory: 15000,
+      autoScale: true,
+      scrollbarEl: els.ppgScroll,
+      liveBtnEl: els.btnPpgLive
+    });
+    var trendChart = new TM.TrendChart(els.trendCanvas, {
+      windowPoints: 120,
+      maxHistory: 3000,
+      scrollbarEl: els.trendScroll,
+      liveBtnEl: els.btnTrendLive
+    });
     var flashChart = new TM.FlashChart(els.flashCanvas);
 
     var state = {
@@ -416,22 +431,22 @@
       if (!sample || state.transport === 'none' || sample.status === 3) {
         state.bpmOverThresholdSince = null;
         setVerdict('idle', 'In attesa', null);
-        return;
+        return false;
       }
       if (sample.status === 1) {
         state.bpmOverThresholdSince = null;
         setVerdict('motion', 'Misura disturbata - ricalibra', null);
-        return;
+        return false;
       }
       if (sample.status === 2) {
         state.bpmOverThresholdSince = null;
         setVerdict('cal', 'Calibrazione', null);
-        return;
+        return false;
       }
       if (state.baseline.bpm === null || state.baseline.temp === null) {
         state.bpmOverThresholdSince = null;
         setVerdict('idle', 'In attesa', null);
-        return;
+        return false;
       }
 
       var deltaBpm = Math.max(0, sample.bpm - state.baseline.bpm);
@@ -456,6 +471,7 @@
       } else {
         setVerdict('truth', 'Calma - Verità', stressScore);
       }
+      return bpmExceeded || tempExceeded;
     }
 
     function setDisconnectedStatus() {
@@ -671,7 +687,7 @@
         state.session.pendingQuestionTag = qId;
       }
 
-      appendTerminal('SYS', '🚩 Domanda ' + qId + ' @ ' + formatElapsedTimer(elapsedMs));
+      appendTerminal('SYS', 'Domanda ' + qId + ' @ ' + formatElapsedTimer(elapsedMs));
       showToast('Domanda ' + qId + ' segnata (' + formatElapsedTimer(elapsedMs) + ').', 'info');
     }
 
@@ -818,7 +834,8 @@
       state.lastStatus = sample.status;
       state.lastSample = sample;
       updateSystemStatus(sample.status);
-      updateVerdict(sample);
+      var isOverThreshold = updateVerdict(sample);
+      sample.overThreshold = Boolean(isOverThreshold);
 
       els.kpiBpm.textContent = String(sample.bpm);
       els.kpiTemp.textContent = sample.temp.toFixed(1);

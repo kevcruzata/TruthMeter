@@ -144,20 +144,151 @@
     ctx.restore();
   }
 
+  function attachChartScroll(chart, canvas, scrollbarEl, liveBtnEl) {
+    function syncUI() {
+      var maxScroll = chart.getMaxScroll();
+      if (chart.scrollOffset > maxScroll) {
+        chart.scrollOffset = maxScroll;
+      }
+      if (chart.scrollOffset < 0) {
+        chart.scrollOffset = 0;
+      }
+      if (scrollbarEl) {
+        scrollbarEl.min = '0';
+        scrollbarEl.max = String(maxScroll);
+        scrollbarEl.value = String(maxScroll - chart.scrollOffset);
+        scrollbarEl.disabled = maxScroll === 0;
+      }
+      if (liveBtnEl) {
+        if (chart.scrollOffset > 0 && maxScroll > 0) {
+          liveBtnEl.classList.remove('hidden');
+        } else {
+          liveBtnEl.classList.add('hidden');
+        }
+      }
+    }
+
+    if (scrollbarEl && typeof scrollbarEl.addEventListener === 'function') {
+      scrollbarEl.addEventListener('input', function () {
+        var maxScroll = chart.getMaxScroll();
+        var val = Number(this.value) || 0;
+        chart.setScrollOffset(maxScroll - val);
+      });
+    }
+
+    if (liveBtnEl && typeof liveBtnEl.addEventListener === 'function') {
+      liveBtnEl.addEventListener('click', function () {
+        chart.scrollToLive();
+      });
+    }
+
+    if (canvas && typeof canvas.addEventListener === 'function') {
+      var dragging = false;
+      var lastX = 0;
+      var dragCarry = 0;
+
+      canvas.addEventListener(
+        'wheel',
+        function (e) {
+          var maxScroll = chart.getMaxScroll();
+          if (maxScroll <= 0) {
+            return;
+          }
+          var delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : (e.shiftKey ? e.deltaY : 0);
+          if (delta === 0) {
+            return;
+          }
+          e.preventDefault();
+          var rect = canvas.getBoundingClientRect();
+          var plotW = Math.max(100, (rect && rect.width ? rect.width : 500) - 60);
+          var winCount = chart.getWindowSize();
+          var step = Math.max(1, Math.round((Math.abs(delta) / plotW) * winCount));
+          // Positive deltaX / scroll-right reveals newer data (smaller offset); negative goes back into history
+          if (delta < 0) {
+            chart.setScrollOffset(chart.scrollOffset + step);
+          } else {
+            chart.setScrollOffset(chart.scrollOffset - step);
+          }
+        },
+        { passive: false }
+      );
+
+      canvas.addEventListener('pointerdown', function (e) {
+        if (e.button !== 0 || chart.getMaxScroll() <= 0) {
+          return;
+        }
+        dragging = true;
+        lastX = e.clientX;
+        dragCarry = 0;
+        if (canvas.classList) canvas.classList.add('is-dragging');
+        if (typeof canvas.setPointerCapture === 'function') {
+          try {
+            canvas.setPointerCapture(e.pointerId);
+          } catch (_err) {
+            // Ignore synthetic test events
+          }
+        }
+      });
+
+      canvas.addEventListener('pointermove', function (e) {
+        if (!dragging) {
+          return;
+        }
+        var dx = e.clientX - lastX;
+        lastX = e.clientX;
+        var rect = canvas.getBoundingClientRect();
+        var plotW = Math.max(100, (rect && rect.width ? rect.width : 500) - 60);
+        var pxPerSample = plotW / Math.max(2, chart.getWindowSize() - 1);
+        dragCarry += dx / Math.max(0.25, pxPerSample);
+        var whole = dragCarry > 0 ? Math.floor(dragCarry) : Math.ceil(dragCarry);
+        if (whole !== 0) {
+          dragCarry -= whole;
+          // Dragging right pans back in history (scrollOffset increases)
+          chart.setScrollOffset(chart.scrollOffset + whole);
+        }
+      });
+
+      var endDrag = function () {
+        if (!dragging) return;
+        dragging = false;
+        if (canvas.classList) canvas.classList.remove('is-dragging');
+      };
+
+      canvas.addEventListener('pointerup', endDrag);
+      canvas.addEventListener('pointercancel', endDrag);
+      canvas.addEventListener('dblclick', function () {
+        chart.scrollToLive();
+      });
+    }
+
+    syncUI();
+    return syncUI;
+  }
+
   /**
-   * Real-time PPG Oscilloscope Canvas (slim emerald trace over pure-blur glass).
+   * Real-time PPG Oscilloscope Canvas (emerald trace turning red over threshold + scrollable history).
    */
   class PPGChart {
     constructor(canvas, options) {
       this.canvas = canvas;
       this.options = options || {};
-      this.maxSamples = this.options.maxSamples || 400;
+      this.windowSamples = this.options.maxSamples || 400;
+      this.maxSamples = this.windowSamples;
+      this.maxHistory = this.options.maxHistory || 15000;
       this.autoScale = this.options.autoScale !== false;
       this.paused = false;
       this.data = [];
       this.questionMarkers = [];
+      this.scrollOffset = 0;
       this._dirty = true;
       this._rafId = null;
+
+      this._syncScrollUI = attachChartScroll(
+        this,
+        canvas,
+        this.options.scrollbarEl || null,
+        this.options.liveBtnEl || null
+      );
 
       this._detachResize = attachResizeHandler(canvas, () => {
         this.requestDraw();
@@ -165,11 +296,33 @@
       this.requestDraw();
     }
 
-    setMaxSamples(count) {
-      this.maxSamples = Math.max(50, Number(count) || 400);
-      if (this.data.length > this.maxSamples) {
-        this.data = this.data.slice(this.data.length - this.maxSamples);
+    getWindowSize() {
+      return this.windowSamples;
+    }
+
+    getMaxScroll() {
+      return Math.max(0, this.data.length - this.windowSamples);
+    }
+
+    setScrollOffset(offset) {
+      var maxScroll = this.getMaxScroll();
+      var next = Math.max(0, Math.min(maxScroll, Math.round(Number(offset) || 0)));
+      if (next !== this.scrollOffset) {
+        this.scrollOffset = next;
+        this._syncScrollUI();
+        this.requestDraw();
       }
+    }
+
+    scrollToLive() {
+      this.setScrollOffset(0);
+    }
+
+    setMaxSamples(count) {
+      this.windowSamples = Math.max(50, Number(count) || 400);
+      this.maxSamples = this.windowSamples;
+      this.scrollOffset = Math.min(this.scrollOffset, this.getMaxScroll());
+      this._syncScrollUI();
       this.requestDraw();
     }
 
@@ -189,12 +342,21 @@
       this.data.push({
         adc: sample.adc,
         status: sample.status,
+        overThreshold: Boolean(sample.overThreshold),
         elapsedMs: typeof sample.elapsedMs === 'number' ? sample.elapsedMs : null
       });
-      if (this.data.length > this.maxSamples) {
+      if (this.data.length > this.maxHistory) {
         this.data.shift();
+        if (this.scrollOffset > 0) {
+          this.scrollOffset = Math.max(0, this.scrollOffset - 1);
+        }
+      } else if (this.scrollOffset > 0) {
+        this.scrollOffset = Math.min(this.getMaxScroll(), this.scrollOffset + 1);
       }
-      if (!this.paused) {
+      this._syncScrollUI();
+      if (!this.paused && this.scrollOffset === 0) {
+        this.requestDraw();
+      } else if (!this.paused && this.data.length <= this.windowSamples) {
         this.requestDraw();
       }
     }
@@ -213,6 +375,8 @@
     clear() {
       this.data = [];
       this.questionMarkers = [];
+      this.scrollOffset = 0;
+      this._syncScrollUI();
       this.requestDraw();
     }
 
@@ -244,13 +408,18 @@
 
       ctx.clearRect(0, 0, w, h);
 
+      var total = this.data.length;
+      var sliceEnd = Math.max(0, total - this.scrollOffset);
+      var sliceStart = Math.max(0, sliceEnd - this.windowSamples);
+      var visible = this.data.slice(sliceStart, sliceEnd);
+
       var yMin = 0;
       var yMax = 1023;
-      if (this.autoScale && this.data.length > 2) {
+      if (this.autoScale && visible.length > 2) {
         var minVal = Infinity;
         var maxVal = -Infinity;
-        for (var i = 0; i < this.data.length; i++) {
-          var v = this.data[i].adc;
+        for (var i = 0; i < visible.length; i++) {
+          var v = visible[i].adc;
           if (v < minVal) minVal = v;
           if (v > maxVal) maxVal = v;
         }
@@ -292,7 +461,7 @@
         ctx.stroke();
       }
 
-      if (this.data.length === 0) {
+      if (visible.length === 0) {
         ctx.fillStyle = 'rgba(203, 213, 225, 0.55)';
         ctx.font = '13px Inter, -apple-system, BlinkMacSystemFont, sans-serif';
         ctx.textAlign = 'center';
@@ -301,13 +470,13 @@
         return;
       }
 
-      var n = this.data.length;
-      var stepX = n > 1 ? plotW / (this.maxSamples - 1) : plotW;
+      var n = visible.length;
+      var stepX = n > 1 ? plotW / (this.windowSamples - 1) : plotW;
       var startX = padLeft + plotW - (n - 1) * stepX;
 
       // Status bands (STATO 1 = Motion amber, STATO 2 = Calibration blue)
       for (var s = 0; s < n; s++) {
-        var st = this.data[s].status;
+        var st = visible[s].status;
         if (st === 1 || st === 2) {
           var bx = startX + s * stepX - stepX * 0.5;
           var bw = Math.max(2, stepX + 0.5);
@@ -324,51 +493,74 @@
       var coords = [];
       for (var k = 0; k < n; k++) {
         var px = startX + k * stepX;
-        var norm = (this.data[k].adc - yMin) / (yMax - yMin || 1);
+        var norm = (visible[k].adc - yMin) / (yMax - yMin || 1);
         var py = padTop + plotH - norm * plotH;
-        coords.push({ x: px, y: py });
+        coords.push({ x: px, y: py, red: Boolean(visible[k].overThreshold) });
       }
 
-      // Soft vertical gradient fill under PPG trace
-      if (coords.length > 1) {
-        var fillGrad = ctx.createLinearGradient(0, padTop, 0, padTop + plotH);
-        fillGrad.addColorStop(0, 'rgba(34, 197, 94, 0.20)');
-        fillGrad.addColorStop(1, 'rgba(34, 197, 94, 0.0)');
-
-        ctx.beginPath();
-        ctx.moveTo(coords[0].x, padTop + plotH);
-        for (var f = 0; f < coords.length; f++) {
-          ctx.lineTo(coords[f].x, coords[f].y);
+      // Split into contiguous threshold runs so segments seamlessly change emerald <-> red
+      var runs = [];
+      var runStart = 0;
+      for (var rIdx = 1; rIdx <= coords.length; rIdx++) {
+        if (rIdx === coords.length || coords[rIdx].red !== coords[runStart].red) {
+          runs.push({ start: runStart, end: rIdx - 1, red: coords[runStart].red });
+          runStart = rIdx;
         }
-        ctx.lineTo(coords[coords.length - 1].x, padTop + plotH);
-        ctx.closePath();
-        ctx.fillStyle = fillGrad;
-        ctx.fill();
       }
 
-      // Slimmer PPG Curve
-      ctx.beginPath();
-      for (var p = 0; p < coords.length; p++) {
-        if (p === 0) ctx.moveTo(coords[p].x, coords[p].y);
-        else ctx.lineTo(coords[p].x, coords[p].y);
+      var emeraldFill = ctx.createLinearGradient(0, padTop, 0, padTop + plotH);
+      emeraldFill.addColorStop(0, 'rgba(34, 197, 94, 0.20)');
+      emeraldFill.addColorStop(1, 'rgba(34, 197, 94, 0.0)');
+
+      var redFill = ctx.createLinearGradient(0, padTop, 0, padTop + plotH);
+      redFill.addColorStop(0, 'rgba(239, 68, 68, 0.24)');
+      redFill.addColorStop(1, 'rgba(239, 68, 68, 0.0)');
+
+      for (var u = 0; u < runs.length; u++) {
+        var run = runs[u];
+        var segStart = run.start > 0 ? run.start - 1 : run.start;
+        var segEnd = run.end;
+
+        if (segEnd - segStart >= 1) {
+          ctx.beginPath();
+          ctx.moveTo(coords[segStart].x, padTop + plotH);
+          for (var f = segStart; f <= segEnd; f++) {
+            ctx.lineTo(coords[f].x, coords[f].y);
+          }
+          ctx.lineTo(coords[segEnd].x, padTop + plotH);
+          ctx.closePath();
+          ctx.fillStyle = run.red ? redFill : emeraldFill;
+          ctx.fill();
+
+          ctx.beginPath();
+          for (var p = segStart; p <= segEnd; p++) {
+            if (p === segStart) ctx.moveTo(coords[p].x, coords[p].y);
+            else ctx.lineTo(coords[p].x, coords[p].y);
+          }
+          ctx.strokeStyle = run.red ? '#ef4444' : '#34d399';
+          ctx.lineWidth = run.red ? 1.55 : 1.35;
+          ctx.lineJoin = 'round';
+          ctx.lineCap = 'round';
+          ctx.shadowColor = run.red ? 'rgba(239, 68, 68, 0.48)' : 'rgba(52, 211, 153, 0.35)';
+          ctx.shadowBlur = run.red ? 6 : 4;
+          ctx.stroke();
+          ctx.shadowBlur = 0;
+        }
       }
-      ctx.strokeStyle = '#34d399';
-      ctx.lineWidth = 1.35;
-      ctx.lineJoin = 'round';
-      ctx.lineCap = 'round';
-      ctx.shadowColor = 'rgba(52, 211, 153, 0.35)';
-      ctx.shadowBlur = 4;
-      ctx.stroke();
-      ctx.shadowBlur = 0;
 
       // Refined current-point halo dot
       var lastPt = coords[coords.length - 1];
-      var lastSample = this.data[n - 1];
-      var dotColor = lastSample.status === 1 ? '#fbbf24' : '#6ee7b7';
+      var lastSample = visible[n - 1];
+      var dotColor = lastSample.status === 1
+        ? '#fbbf24'
+        : (lastSample.overThreshold ? '#f87171' : '#6ee7b7');
+      var haloColor = lastSample.status === 1
+        ? 'rgba(251, 191, 36, 0.26)'
+        : (lastSample.overThreshold ? 'rgba(239, 68, 68, 0.30)' : 'rgba(52, 211, 153, 0.24)');
 
       ctx.beginPath();
       ctx.arc(lastPt.x, lastPt.y, 5.5, 0, Math.PI * 2);
-      ctx.fillStyle = lastSample.status === 1 ? 'rgba(251, 191, 36, 0.26)' : 'rgba(52, 211, 153, 0.24)';
+      ctx.fillStyle = haloColor;
       ctx.fill();
 
       ctx.beginPath();
@@ -379,7 +571,7 @@
       drawQuestionMarkers(
         ctx,
         this.questionMarkers,
-        this.data,
+        visible,
         function (idx) {
           return startX + idx * stepX;
         },
@@ -395,7 +587,14 @@
       ctx.font = '11px Inter, ui-monospace, SFMono-Regular, monospace';
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
-      ctx.fillText(n + ' / ' + this.maxSamples + ' campioni', padLeft, padTop + plotH + 6);
+      var hasTimes = typeof visible[0].elapsedMs === 'number' && typeof lastSample.elapsedMs === 'number';
+      var leftLabel = hasTimes
+        ? formatElapsedTenths(visible[0].elapsedMs) + ' – ' + formatElapsedTenths(lastSample.elapsedMs)
+        : (n + ' / ' + this.windowSamples + ' campioni');
+      if (this.scrollOffset > 0) {
+        leftLabel += ' · Storico';
+      }
+      ctx.fillText(leftLabel, padLeft, padTop + plotH + 6);
 
       ctx.textAlign = 'right';
       ctx.fillText('ADC: ' + lastSample.adc, padLeft + plotW, padTop + plotH + 6);
@@ -561,7 +760,8 @@
     constructor(canvas, options) {
       this.canvas = canvas;
       this.options = options || {};
-      this.maxPoints = this.options.maxPoints || 240;
+      this.windowPoints = this.options.windowPoints || this.options.maxPoints || 120;
+      this.maxHistory = this.options.maxHistory || 3000;
       this.points = [];
       this.baselineBpm = null;
       this.baselineTemp = null;
@@ -569,13 +769,43 @@
       this.lieTempThreshold = 0.3;
       this.showBaseline = true;
       this.questionMarkers = [];
+      this.scrollOffset = 0;
       this._dirty = true;
       this._rafId = null;
+
+      this._syncScrollUI = attachChartScroll(
+        this,
+        canvas,
+        this.options.scrollbarEl || null,
+        this.options.liveBtnEl || null
+      );
 
       this._detachResize = attachResizeHandler(canvas, () => {
         this.requestDraw();
       });
       this.requestDraw();
+    }
+
+    getWindowSize() {
+      return this.windowPoints;
+    }
+
+    getMaxScroll() {
+      return Math.max(0, this.points.length - this.windowPoints);
+    }
+
+    setScrollOffset(offset) {
+      var maxScroll = this.getMaxScroll();
+      var next = Math.max(0, Math.min(maxScroll, Math.round(Number(offset) || 0)));
+      if (next !== this.scrollOffset) {
+        this.scrollOffset = next;
+        this._syncScrollUI();
+        this.requestDraw();
+      }
+    }
+
+    scrollToLive() {
+      this.setScrollOffset(0);
     }
 
     setBaseline(bpm, temp) {
@@ -607,10 +837,18 @@
         temp: temp,
         elapsedMs: typeof elapsedMs === 'number' ? elapsedMs : null
       });
-      if (this.points.length > this.maxPoints) {
+      if (this.points.length > this.maxHistory) {
         this.points.shift();
+        if (this.scrollOffset > 0) {
+          this.scrollOffset = Math.max(0, this.scrollOffset - 1);
+        }
+      } else if (this.scrollOffset > 0) {
+        this.scrollOffset = Math.min(this.getMaxScroll(), this.scrollOffset + 1);
       }
-      this.requestDraw();
+      this._syncScrollUI();
+      if (this.scrollOffset === 0 || this.points.length <= this.windowPoints) {
+        this.requestDraw();
+      }
     }
 
     addQuestionMarker(marker) {
@@ -625,6 +863,8 @@
     clear() {
       this.points = [];
       this.questionMarkers = [];
+      this.scrollOffset = 0;
+      this._syncScrollUI();
       this.requestDraw();
     }
 
@@ -656,18 +896,23 @@
 
       ctx.clearRect(0, 0, w, h);
 
+      var total = this.points.length;
+      var sliceEnd = Math.max(0, total - this.scrollOffset);
+      var sliceStart = Math.max(0, sliceEnd - this.windowPoints);
+      var visible = this.points.slice(sliceStart, sliceEnd);
+
       var bpmMin = 40;
       var bpmMax = 140;
       var tempMin = 24;
       var tempMax = 38;
 
-      if (this.points.length > 0) {
+      if (visible.length > 0) {
         var bMin = Infinity;
         var bMax = -Infinity;
         var tMin = Infinity;
         var tMax = -Infinity;
-        for (var i = 0; i < this.points.length; i++) {
-          var pt = this.points[i];
+        for (var i = 0; i < visible.length; i++) {
+          var pt = visible[i];
           if (pt.bpm < bMin) bMin = pt.bpm;
           if (pt.bpm > bMax) bMax = pt.bpm;
           if (pt.temp < tMin) tMin = pt.temp;
@@ -722,7 +967,7 @@
         ctx.fillText(tempLbl + '°', padLeft + plotW + 8, y);
       }
 
-      if (this.points.length === 0) {
+      if (visible.length === 0) {
         ctx.fillStyle = 'rgba(203, 213, 225, 0.55)';
         ctx.font = '13px Inter, -apple-system, BlinkMacSystemFont, sans-serif';
         ctx.textAlign = 'center';
@@ -731,7 +976,7 @@
         return;
       }
 
-      var n = this.points.length;
+      var n = visible.length;
       var stepX = n > 1 ? plotW / (n - 1) : plotW;
 
       ctx.save();
@@ -743,7 +988,7 @@
       ctx.beginPath();
       for (var i = 0; i < n; i++) {
         var x = padLeft + i * stepX;
-        var yBpm = padTop + plotH - ((this.points[i].bpm - bpmMin) / (bpmMax - bpmMin || 1)) * plotH;
+        var yBpm = padTop + plotH - ((visible[i].bpm - bpmMin) / (bpmMax - bpmMin || 1)) * plotH;
         if (i === 0) ctx.moveTo(x, yBpm);
         else ctx.lineTo(x, yBpm);
       }
@@ -756,7 +1001,7 @@
       ctx.beginPath();
       for (var j = 0; j < n; j++) {
         var x2 = padLeft + j * stepX;
-        var yTemp = padTop + plotH - ((this.points[j].temp - tempMin) / (tempMax - tempMin || 1)) * plotH;
+        var yTemp = padTop + plotH - ((visible[j].temp - tempMin) / (tempMax - tempMin || 1)) * plotH;
         if (j === 0) ctx.moveTo(x2, yTemp);
         else ctx.lineTo(x2, yTemp);
       }
@@ -846,7 +1091,7 @@
       drawQuestionMarkers(
         ctx,
         this.questionMarkers,
-        this.points,
+        visible,
         function (idx) {
           return padLeft + idx * stepX;
         },
@@ -864,6 +1109,16 @@
       ctx.fillStyle = '#f87171';
       ctx.textAlign = 'left';
       ctx.fillText('BPM', padLeft, padTop + plotH + 6);
+
+      if (typeof visible[0].elapsedMs === 'number' && typeof visible[n - 1].elapsedMs === 'number') {
+        ctx.fillStyle = '#94a3b8';
+        ctx.textAlign = 'center';
+        var spanLabel = formatElapsedTenths(visible[0].elapsedMs) + ' – ' + formatElapsedTenths(visible[n - 1].elapsedMs);
+        if (this.scrollOffset > 0) {
+          spanLabel += ' · Storico';
+        }
+        ctx.fillText(spanLabel, padLeft + plotW / 2, padTop + plotH + 6);
+      }
 
       ctx.fillStyle = '#60a5fa';
       ctx.textAlign = 'right';

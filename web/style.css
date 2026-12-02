@@ -598,3 +598,49 @@ select option {
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(255, 255, 255, 0.32);
 }
+
+/* Slim Chart Horizontal Scrollbars */
+.chart-scrollbar {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 5px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.10);
+  outline: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease, opacity 0.15s ease;
+}
+
+.chart-scrollbar:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.chart-scrollbar::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 34px;
+  height: 7px;
+  border-radius: 9999px;
+  background: rgba(226, 232, 240, 0.48);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  cursor: grab;
+  transition: background-color 0.15s ease;
+}
+
+.chart-scrollbar:not(:disabled)::-webkit-slider-thumb:hover {
+  background: rgba(255, 255, 255, 0.78);
+}
+
+.chart-scrollbar::-moz-range-thumb {
+  width: 34px;
+  height: 7px;
+  border-radius: 9999px;
+  background: rgba(226, 232, 240, 0.48);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  cursor: grab;
+}
+
+canvas.is-dragging {
+  cursor: grabbing !important;
+}

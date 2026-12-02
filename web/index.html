@@ -375,7 +375,11 @@
           </div>
 
           <div class="liquid-inset h-52 w-full overflow-hidden rounded-2xl xl:h-60">
-            <canvas id="ppg-canvas" class="block h-full w-full"></canvas>
+            <canvas id="ppg-canvas" class="block h-full w-full cursor-grab"></canvas>
+          </div>
+          <div class="flex items-center gap-2 px-1">
+            <input id="ppg-scroll" type="range" min="0" max="0" value="0" disabled aria-label="Scorri storico oscilloscopio" class="chart-scrollbar flex-1">
+            <button id="btn-ppg-live" type="button" class="liquid-btn liquid-btn-success hidden shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-semibold">Live</button>
           </div>
         </article>
 
@@ -402,7 +406,11 @@
           </div>
 
           <div class="liquid-inset h-52 w-full overflow-hidden rounded-2xl xl:h-60">
-            <canvas id="trend-canvas" class="block h-full w-full"></canvas>
+            <canvas id="trend-canvas" class="block h-full w-full cursor-grab"></canvas>
+          </div>
+          <div class="flex items-center gap-2 px-1">
+            <input id="trend-scroll" type="range" min="0" max="0" value="0" disabled aria-label="Scorri storico BPM e Temperatura" class="chart-scrollbar flex-1">
+            <button id="btn-trend-live" type="button" class="liquid-btn liquid-btn-success hidden shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-semibold">Live</button>
           </div>
         </article>
       </div>
