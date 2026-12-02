@@ -15,7 +15,7 @@ body {
 }
 
 .font-poppins,
-button,
+#btn-start-testing,
 h1,
 h2,
 h3,
@@ -406,6 +406,19 @@ select option {
   transform: translateY(0);
 }
 
+@media (min-width: 1280px) {
+  .info-tooltip-xl-left {
+    left: 0;
+    right: auto;
+    transform: translateY(-4px);
+  }
+
+  .info-trigger:hover .info-tooltip-xl-left,
+  .info-trigger:focus-within .info-tooltip-xl-left {
+    transform: translateY(0);
+  }
+}
+
 /* Command Legend Dropdown */
 #cmd-legend summary::-webkit-details-marker {
   display: none;
@@ -546,28 +559,32 @@ select option {
   }
 }
 
-/* Smooth Startup -> Main Page Transition & Card Slide-and-Bounce */
+/* Smooth Startup Slide-Down (No Fade, Fixed Background) & Main Card Cascade-Down */
+body.is-transitioning {
+  overflow: hidden;
+}
+
 #landing-screen {
-  transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1), transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.52s cubic-bezier(0.4, 0, 0.2, 1);
+  will-change: transform;
 }
 
 #landing-screen.landing-leaving {
-  opacity: 0;
-  transform: translateY(-22px) scale(0.975);
+  transform: translateY(105vh);
   pointer-events: none;
 }
 
-@keyframes card-slide-up {
+@keyframes card-cascade-down {
   0% {
     opacity: 0;
-    transform: translateY(38px) scale(0.97);
+    transform: translateY(-48px) scale(0.975);
   }
-  64% {
+  68% {
     opacity: 1;
-    transform: translateY(-7px) scale(1.008);
+    transform: translateY(7px) scale(1.006);
   }
-  82% {
-    transform: translateY(2.5px) scale(0.998);
+  86% {
+    transform: translateY(-2px) scale(0.999);
   }
   100% {
     opacity: 1;
@@ -576,7 +593,7 @@ select option {
 }
 
 #app-dashboard.dashboard-entering .dash-anim-card {
-  animation: card-slide-up 0.74s cubic-bezier(0.22, 1, 0.36, 1) var(--stagger-delay, 0s) both;
+  animation: card-cascade-down 0.72s cubic-bezier(0.22, 1, 0.36, 1) var(--stagger-delay, 0s) both;
   will-change: transform, opacity;
 }
 
@@ -586,7 +603,9 @@ select option {
   .section-body-wrap {
     transition: none;
   }
-  #app-dashboard.dashboard-entering .dash-anim-card {
+  #app-dashboard.dashboard-entering .dash-anim-card,
+  .heart-beating svg,
+  .temp-animating .temp-mercury {
     animation: none;
   }
 }
@@ -600,6 +619,22 @@ select option {
   0%, 100% { transform: scale(1); }
   25% { transform: scale(1.18); }
   45% { transform: scale(0.95); }
+}
+
+/* Thermometer Fill Animation */
+.temp-mercury {
+  transform-origin: 12px 17.3px;
+  transform: scaleY(0.5);
+  transition: transform 0.35s ease;
+}
+
+.temp-animating .temp-mercury {
+  animation: temp-fill 2.2s ease-in-out infinite;
+}
+
+@keyframes temp-fill {
+  0%, 100% { transform: scaleY(0.25); }
+  50% { transform: scaleY(0.96); }
 }
 
 /* Serial Terminal Log Entries */

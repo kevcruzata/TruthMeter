@@ -123,6 +123,7 @@
       sectionTerminal: document.getElementById('section-terminal'),
 
       heartIcon: document.getElementById('heart-icon'),
+      tempIcon: document.getElementById('temp-icon'),
       kpiBpm: document.getElementById('kpi-bpm'),
       kpiBpmBase: document.getElementById('kpi-bpm-base'),
       kpiTemp: document.getElementById('kpi-temp'),
@@ -263,6 +264,7 @@
         updateConnectionUI();
         setDisconnectedStatus();
         els.heartIcon.classList.remove('heart-beating');
+        if (els.tempIcon) els.tempIcon.classList.remove('temp-animating');
         appendTerminal('SYS', reason || 'Dispositivo USB disconnesso.');
         showToast(reason || 'Dispositivo USB disconnesso.', 'warning');
       }
@@ -287,6 +289,7 @@
         typeof global.matchMedia === 'function' &&
         global.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+      document.body.classList.add('is-transitioning');
       els.landingScreen.classList.add('landing-leaving');
       setTimeout(function () {
         hideFlexEl(els.landingScreen);
@@ -301,10 +304,11 @@
         });
         setTimeout(function () {
           els.appDashboard.classList.remove('dashboard-entering');
+          document.body.classList.remove('is-transitioning');
           ppgChart.requestDraw();
           trendChart.requestDraw();
-        }, reducedMotion ? 0 : 1400);
-      }, reducedMotion ? 0 : 380);
+        }, reducedMotion ? 0 : 1350);
+      }, reducedMotion ? 0 : 480);
     });
 
     // --- Section Collapse Manager ---
@@ -767,6 +771,7 @@
         updateSystemStatus(3);
         setVerdict('idle', 'In attesa', null);
         els.heartIcon.classList.remove('heart-beating');
+        if (els.tempIcon) els.tempIcon.classList.remove('temp-animating');
         syncPlayPauseButton();
         appendTerminal('SYS', 'Calibrazione terminata (10 s). Rilevamento fermato: premi Avvia per iniziare.');
         showToast('Calibrazione completata (10 s). Premi Avvia per iniziare il test.', 'success');
@@ -842,8 +847,10 @@
 
       if (sample.status === 0 || sample.status === 2) {
         els.heartIcon.classList.add('heart-beating');
+        if (els.tempIcon) els.tempIcon.classList.add('temp-animating');
       } else {
         els.heartIcon.classList.remove('heart-beating');
+        if (els.tempIcon) els.tempIcon.classList.remove('temp-animating');
       }
 
       ppgChart.push(sample);
@@ -1193,6 +1200,7 @@
       els.kpiBpmBase.textContent = 'Baseline: --';
       els.kpiTempBase.textContent = 'Baseline: --';
       els.heartIcon.classList.remove('heart-beating');
+      if (els.tempIcon) els.tempIcon.classList.remove('temp-animating');
 
       ppgChart.clear();
       ppgChart.setPaused(false);

@@ -258,6 +258,14 @@
     ctx.restore();
   }
 
+  function drawWaitingDotsText(ctx, baseText, centerX, centerY, step) {
+    var dots = '.'.repeat(step % 4);
+    var fullW = ctx.measureText(baseText + '...').width;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(baseText + dots, centerX - fullW / 2, centerY);
+  }
+
   function attachChartScroll(chart, canvas, scrollbarEl, liveBtnEl) {
     function syncUI() {
       var maxScroll = chart.getMaxScroll();
@@ -435,6 +443,8 @@
       this.scrollOffset = 0;
       this.inspectIndex = null;
       this._lastPlot = null;
+      this._waitDotStep = 0;
+      this._waitTimerId = null;
       this._dirty = true;
       this._rafId = null;
 
@@ -484,6 +494,21 @@
     setAutoScale(enabled) {
       this.autoScale = Boolean(enabled);
       this.requestDraw();
+    }
+
+    _setWaitingAnimation(active) {
+      if (active) {
+        if (this._waitTimerId === null) {
+          this._waitTimerId = global.setInterval(() => {
+            this._waitDotStep = (this._waitDotStep + 1) % 4;
+            this.requestDraw();
+          }, 420);
+        }
+      } else if (this._waitTimerId !== null) {
+        global.clearInterval(this._waitTimerId);
+        this._waitTimerId = null;
+        this._waitDotStep = 0;
+      }
     }
 
     setPaused(paused) {
@@ -664,13 +689,13 @@
 
       if (visible.length === 0) {
         this._lastPlot = null;
+        this._setWaitingAnimation(true);
         ctx.fillStyle = 'rgba(203, 213, 225, 0.55)';
         ctx.font = '13px Inter, -apple-system, BlinkMacSystemFont, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText('In attesa del segnale PPG...', padLeft + plotW / 2, padTop + plotH / 2);
+        drawWaitingDotsText(ctx, 'In attesa del segnale PPG', padLeft + plotW / 2, padTop + plotH / 2, this._waitDotStep);
         return;
       }
+      this._setWaitingAnimation(false);
 
       var n = visible.length;
       var stepX = n > 1 ? plotW / (this.windowSamples - 1) : plotW;
@@ -1033,6 +1058,8 @@
       this.scrollOffset = 0;
       this.inspectIndex = null;
       this._lastPlot = null;
+      this._waitDotStep = 0;
+      this._waitTimerId = null;
       this._dirty = true;
       this._rafId = null;
 
@@ -1080,6 +1107,21 @@
     setShowBaseline(visible) {
       this.showBaseline = Boolean(visible);
       this.requestDraw();
+    }
+
+    _setWaitingAnimation(active) {
+      if (active) {
+        if (this._waitTimerId === null) {
+          this._waitTimerId = global.setInterval(() => {
+            this._waitDotStep = (this._waitDotStep + 1) % 4;
+            this.requestDraw();
+          }, 420);
+        }
+      } else if (this._waitTimerId !== null) {
+        global.clearInterval(this._waitTimerId);
+        this._waitTimerId = null;
+        this._waitDotStep = 0;
+      }
     }
 
     setLieThreshold(deltaBpm) {
@@ -1277,13 +1319,13 @@
 
       if (visible.length === 0) {
         this._lastPlot = null;
+        this._setWaitingAnimation(true);
         ctx.fillStyle = 'rgba(203, 213, 225, 0.55)';
         ctx.font = '13px Inter, -apple-system, BlinkMacSystemFont, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText('In attesa di dati BPM e Temperatura...', padLeft + plotW / 2, padTop + plotH / 2);
+        drawWaitingDotsText(ctx, 'In attesa di dati BPM e Temperatura', padLeft + plotW / 2, padTop + plotH / 2, this._waitDotStep);
         return;
       }
+      this._setWaitingAnimation(false);
 
       var n = visible.length;
       var stepX = n > 1 ? plotW / (n - 1) : plotW;

@@ -74,13 +74,29 @@
     <!-- Top Bar (No Card Background): Titolo -> Connetti -> Controlli -->
     <header class="dash-anim-card relative z-40 mb-6 flex flex-col px-1 py-1" style="--stagger-delay: 0.04s">
       <div class="flex flex-wrap items-center justify-center gap-x-6 gap-y-4 xl:flex-nowrap xl:justify-between">
-        <!-- Left: Title SVG + Subtitle -->
+        <!-- Left: Title SVG + Hardware Info (i) + Subtitle -->
         <div class="flex w-full flex-col items-center text-center xl:w-auto xl:items-start xl:text-left">
-          <img
-            src="tm_title.svg"
-            alt="TruthMeter — Macchina della verità"
-            class="max-h-14 w-auto select-none object-contain drop-shadow-[0_10px_22px_rgba(0,0,0,0.75)] sm:max-h-16"
-          >
+          <div class="relative inline-flex items-start">
+            <img
+              src="tm_title.svg"
+              alt="TruthMeter — Macchina della verità"
+              class="max-h-14 w-auto select-none object-contain drop-shadow-[0_10px_22px_rgba(0,0,0,0.75)] sm:max-h-16"
+            >
+            <div class="info-trigger absolute -top-1 -right-6">
+              <button type="button" class="info-icon-btn" aria-label="Specifiche hardware Basys MX3">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <line x1="12" y1="16" x2="12" y2="12"></line>
+                  <circle cx="12" cy="8" r="0.95" fill="currentColor" stroke="none"></circle>
+                </svg>
+              </button>
+              <div class="info-tooltip info-tooltip-xl-left space-y-1.5" role="tooltip">
+                <p><strong class="text-white">Scheda di sviluppo:</strong> Digilent Basys MX3 — gestisce acquisizione sensori e trasmissione dati USB-UART verso il PC.</p>
+                <p><strong class="text-white">Microcontrollore:</strong> Microchip PIC32MX370F512L — elabora segnali ADC/I²C e calcola BPM e temperatura.</p>
+                <p><strong class="text-white">Accelerometro integrato:</strong> NXP MMA8652FCR1 (3 assi, I²C) — rileva i movimenti della mano per segnalare misure disturbate.</p>
+              </div>
+            </div>
+          </div>
           <p class="font-poppins mt-0.5 text-[11px] font-medium tracking-[0.16em] text-slate-100/90 uppercase drop-shadow-[0_2px_6px_rgba(0,0,0,0.85)] sm:text-xs">Macchina della verità</p>
         </div>
 
@@ -112,26 +128,9 @@
               </select>
             </div>
 
-            <div class="flex items-center gap-1.5">
-              <div id="status-pill" role="status" aria-live="polite" class="liquid-pill status-pill-idle inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold">
-                <span id="status-dot" class="h-2.5 w-2.5 rounded-full bg-slate-400"></span>
-                <span id="status-label">Disconnesso</span>
-              </div>
-
-              <div class="info-trigger">
-                <button type="button" class="info-icon-btn" aria-label="Specifiche hardware Basys MX3">
-                  <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <circle cx="12" cy="12" r="10"></circle>
-                    <line x1="12" y1="16" x2="12" y2="12"></line>
-                    <circle cx="12" cy="8" r="0.95" fill="currentColor" stroke="none"></circle>
-                  </svg>
-                </button>
-                <div class="info-tooltip space-y-1.5" role="tooltip">
-                  <p><strong class="text-white">Scheda di sviluppo:</strong> Digilent Basys MX3 — gestisce acquisizione sensori e trasmissione dati USB-UART verso il PC.</p>
-                  <p><strong class="text-white">Microcontrollore:</strong> Microchip PIC32MX370F512L — elabora segnali ADC/I²C e calcola BPM e temperatura.</p>
-                  <p><strong class="text-white">Accelerometro integrato:</strong> NXP MMA8652FCR1 (3 assi, I²C) — rileva i movimenti della mano per segnalare misure disturbate.</p>
-                </div>
-              </div>
+            <div id="status-pill" role="status" aria-live="polite" class="liquid-pill status-pill-idle inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold">
+              <span id="status-dot" class="h-2.5 w-2.5 rounded-full bg-slate-400"></span>
+              <span id="status-label">Disconnesso</span>
             </div>
           </div>
         </div>
@@ -270,18 +269,18 @@
       </div>
 
       <!-- Right: Cuore & Temperatura beside Stato and directly above BPM e Temperatura -->
-      <section id="vitals-section" aria-label="Parametri vitali" class="dash-anim-card grid grid-cols-2 gap-4" style="--stagger-delay: 0.16s">
+      <section id="vitals-section" aria-label="Parametri vitali" class="grid grid-cols-2 gap-4">
         <!-- 1. Frequenza Cardiaca -->
-        <article id="section-bpm" data-section="bpm" class="liquid-glass section-card vital-card-heart relative flex flex-col items-center justify-center rounded-3xl px-5 py-5">
-          <div class="flex items-center justify-center gap-4 sm:gap-5">
+        <article id="section-bpm" data-section="bpm" class="liquid-glass section-card dash-anim-card vital-card-heart relative flex flex-col items-center justify-center rounded-3xl px-5 py-5" style="--stagger-delay: 0.16s">
+          <div class="mx-auto flex items-center justify-center gap-3.5 sm:gap-4">
             <div id="heart-icon" class="flex shrink-0 items-center justify-center text-white/95 drop-shadow-[0_6px_14px_rgba(0,0,0,0.28)]" aria-hidden="true">
-              <svg class="h-12 w-12" viewBox="0 0 24 24" fill="currentColor">
+              <svg class="h-12 w-12" viewBox="1 2 22 20" fill="currentColor">
                 <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"></path>
               </svg>
             </div>
 
-            <div class="flex flex-col items-start justify-center">
-              <div class="flex items-baseline gap-1.5">
+            <div class="flex flex-col items-center justify-center text-center">
+              <div class="flex items-baseline justify-center gap-1.5">
                 <span id="kpi-bpm" class="tabular text-3xl font-extrabold leading-none tracking-tight text-white sm:text-4xl xl:text-[2.65rem]">--</span>
                 <span class="text-sm font-bold text-rose-100/90">BPM</span>
               </div>
@@ -305,16 +304,18 @@
         </article>
 
         <!-- 2. Temperatura -->
-        <article id="section-temp" data-section="temp" class="liquid-glass section-card vital-card-temp relative flex flex-col items-center justify-center rounded-3xl px-5 py-5">
-          <div class="flex items-center justify-center gap-4 sm:gap-5">
-            <div class="flex shrink-0 items-center justify-center text-white/95 drop-shadow-[0_6px_14px_rgba(0,0,0,0.28)]" aria-hidden="true">
-              <svg class="h-12 w-12" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M15 13V5a3 3 0 0 0-6 0v8a5 5 0 1 0 6 0zm-3-9a1 1 0 0 1 1 1v4h-2V5a1 1 0 0 1 1-1z"></path>
+        <article id="section-temp" data-section="temp" class="liquid-glass section-card dash-anim-card vital-card-temp relative flex flex-col items-center justify-center rounded-3xl px-5 py-5" style="--stagger-delay: 0.22s">
+          <div class="mx-auto flex items-center justify-center gap-3.5 sm:gap-4">
+            <div id="temp-icon" class="flex shrink-0 items-center justify-center text-white/95 drop-shadow-[0_6px_14px_rgba(0,0,0,0.28)]" aria-hidden="true">
+              <svg class="h-12 w-8" viewBox="6 1 12 22" fill="none">
+                <path d="M14.2 13.7V4.5a2.2 2.2 0 0 0-4.4 0v9.2a4.2 4.2 0 1 0 4.4 0Z" fill="rgba(255,255,255,0.16)" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
+                <circle cx="12" cy="17.3" r="2.35" fill="currentColor"></circle>
+                <rect class="temp-mercury" x="10.95" y="4.8" width="2.1" height="12.5" rx="1.05" fill="currentColor"></rect>
               </svg>
             </div>
 
-            <div class="flex flex-col items-start justify-center">
-              <div class="flex items-baseline gap-1.5">
+            <div class="flex flex-col items-center justify-center text-center">
+              <div class="flex items-baseline justify-center gap-1.5">
                 <span id="kpi-temp" class="tabular text-3xl font-extrabold leading-none tracking-tight text-white sm:text-4xl xl:text-[2.65rem]">--.-</span>
                 <span class="text-sm font-bold text-orange-100/90">°C</span>
               </div>
