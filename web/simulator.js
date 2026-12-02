@@ -60,14 +60,12 @@
     }
 
     setScenario(name) {
-      var allowed = ['normal', 'mild_stress', 'stress_lie', 'cold_temp', 'low_bpm', 'motion', 'calibration'];
+      var allowed = ['normal', 'mild_stress', 'stress_lie', 'cold_temp', 'low_bpm', 'motion'];
       if (allowed.indexOf(name) === -1) {
         return;
       }
       this.scenario = name;
-      if (name === 'calibration') {
-        this.status = 2;
-      } else if (name === 'motion') {
+      if (name === 'motion') {
         this.status = 1;
       } else if (this.streaming) {
         this.status = 0;
@@ -85,10 +83,14 @@
             clearTimeout(this.calibrationTimerId);
             this.calibrationTimerId = null;
           }
+          if (this.scenario === 'calibration') {
+            this.scenario = 'normal';
+            if (typeof this.options.onScenarioAutoChange === 'function') {
+              this.options.onScenarioAutoChange('normal');
+            }
+          }
           this.streaming = true;
-          if (this.scenario === 'motion') this.status = 1;
-          else if (this.scenario === 'calibration') this.status = 2;
-          else this.status = 0;
+          this.status = this.scenario === 'motion' ? 1 : 0;
           this._ensureTickLoop();
           break;
 
@@ -98,6 +100,12 @@
           if (this.calibrationTimerId) {
             clearTimeout(this.calibrationTimerId);
             this.calibrationTimerId = null;
+          }
+          if (this.scenario === 'calibration') {
+            this.scenario = 'normal';
+            if (typeof this.options.onScenarioAutoChange === 'function') {
+              this.options.onScenarioAutoChange('normal');
+            }
           }
           this.status = 3;
           this._emit(

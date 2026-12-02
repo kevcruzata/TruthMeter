@@ -130,12 +130,9 @@
 
       chkAutoscale: document.getElementById('chk-autoscale'),
       ppgWindow: document.getElementById('ppg-window'),
-      btnPauseChart: document.getElementById('btn-pause-chart'),
-      btnClearChart: document.getElementById('btn-clear-chart'),
       ppgCanvas: document.getElementById('ppg-canvas'),
 
       btnToggleBaseline: document.getElementById('btn-toggle-baseline'),
-      btnClearTrend: document.getElementById('btn-clear-trend'),
       trendCanvas: document.getElementById('trend-canvas'),
 
       flashStatusBadge: document.getElementById('flash-status-badge'),
@@ -498,7 +495,7 @@
 
         els.btnSimulator.disabled = true;
         els.btnSimulator.setAttribute('aria-pressed', 'false');
-        els.btnSimulator.className = 'liquid-btn inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-semibold text-slate-100';
+        els.btnSimulator.className = 'liquid-btn inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-semibold text-slate-100 sm:text-sm';
         els.btnSimulatorLabel.textContent = 'Simulatore';
         hideFlexEl(els.simStrip);
       } else if (isSim) {
@@ -508,7 +505,7 @@
 
         els.btnSimulator.disabled = false;
         els.btnSimulator.setAttribute('aria-pressed', 'true');
-        els.btnSimulator.className = 'liquid-btn liquid-btn-sim-active inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-semibold';
+        els.btnSimulator.className = 'liquid-btn liquid-btn-sim-active inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-semibold sm:text-sm';
         els.btnSimulatorLabel.textContent = 'Esci da Simulatore';
         showFlexEl(els.simStrip);
       } else {
@@ -518,7 +515,7 @@
 
         els.btnSimulator.disabled = false;
         els.btnSimulator.setAttribute('aria-pressed', 'false');
-        els.btnSimulator.className = 'liquid-btn inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-semibold text-slate-100';
+        els.btnSimulator.className = 'liquid-btn inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-semibold text-slate-100 sm:text-sm';
         els.btnSimulatorLabel.textContent = 'Simulatore';
         hideFlexEl(els.simStrip);
       }
@@ -552,6 +549,13 @@
           els.iconPlay.classList.remove('hidden');
           els.iconPause.classList.add('hidden');
         }
+      }
+      if (showPause) {
+        els.cmdStart.classList.remove('liquid-btn-success');
+        els.cmdStart.classList.add('liquid-btn-orange');
+      } else {
+        els.cmdStart.classList.remove('liquid-btn-orange');
+        els.cmdStart.classList.add('liquid-btn-success');
       }
       els.cmdStart.setAttribute('data-tooltip', showPause ? 'Pausa' : 'Avvia');
       els.cmdStart.setAttribute('aria-label', showPause ? 'Pausa' : 'Avvia');
@@ -808,17 +812,6 @@
       } else {
         if (state.lastStatus === 2) {
           lockBaselineFromAccumulator();
-        }
-        // Auto-seed initial baseline from first 5 valid OK samples if none calibrated yet
-        if (state.baseline.bpm === null && sample.status === 0 && sample.bpm > 0) {
-          state.baseline.seedBpmSum += sample.bpm;
-          state.baseline.seedTempSum += sample.temp;
-          state.baseline.seedCount += 1;
-          if (state.baseline.seedCount >= 5) {
-            var seedBpm = Math.round(state.baseline.seedBpmSum / state.baseline.seedCount);
-            var seedTemp = Number((state.baseline.seedTempSum / state.baseline.seedCount).toFixed(1));
-            applyBaseline(seedBpm, seedTemp);
-          }
         }
       }
 
@@ -1186,7 +1179,6 @@
 
       ppgChart.clear();
       ppgChart.setPaused(false);
-      els.btnPauseChart.textContent = 'Pausa';
 
       trendChart.clear();
       trendChart.setBaseline(null, null);
@@ -1263,16 +1255,6 @@
       ppgChart.setMaxSamples(Number(this.value));
     });
 
-    els.btnPauseChart.addEventListener('click', function () {
-      var nextPaused = !ppgChart.paused;
-      ppgChart.setPaused(nextPaused);
-      this.textContent = nextPaused ? 'Riprendi' : 'Pausa';
-    });
-
-    els.btnClearChart.addEventListener('click', function () {
-      ppgChart.clear();
-    });
-
     els.btnToggleBaseline.addEventListener('click', function () {
       state.showBaseline = !state.showBaseline;
       this.setAttribute('aria-pressed', state.showBaseline ? 'true' : 'false');
@@ -1295,10 +1277,6 @@
       if (state.lastSample) {
         updateVerdict(state.lastSample);
       }
-    });
-
-    els.btnClearTrend.addEventListener('click', function () {
-      trendChart.clear();
     });
 
     if (els.btnExportSession) {

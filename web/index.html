@@ -93,8 +93,8 @@
               <span id="btn-connect-label">Connetti USB</span>
             </button>
 
-            <button id="btn-simulator" type="button" aria-pressed="false" class="liquid-btn inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-semibold text-slate-100">
-              <svg class="h-3 w-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <button id="btn-simulator" type="button" aria-pressed="false" class="liquid-btn inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-semibold text-slate-100 sm:text-sm">
+              <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <rect x="2" y="3" width="20" height="14" rx="2"></rect>
                 <path d="M8 21h8m-4-4v4"></path>
               </svg>
@@ -140,8 +140,8 @@
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div class="flex flex-wrap items-center gap-2.5">
             <button id="cmd-start" type="button" class="liquid-btn liquid-btn-success cmd-btn icon-tip inline-flex h-12 w-12 items-center justify-center rounded-full" data-cmd="S" data-tooltip="Avvia" aria-label="Avvia" disabled>
-              <svg id="icon-play" class="h-5 w-5 translate-x-0.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M8 5.14v14l11-7-11-7z"></path>
+              <svg id="icon-play" class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M7 5.14v14l11-7-11-7z"></path>
               </svg>
               <svg id="icon-pause" class="hidden h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <rect x="6" y="5" width="4" height="14" rx="1"></rect>
@@ -206,7 +206,6 @@
           <button type="button" class="sim-scenario-btn rounded-full px-3 py-1 text-xs font-semibold transition" data-scenario="cold_temp">Mano Fredda</button>
           <button type="button" class="sim-scenario-btn rounded-full px-3 py-1 text-xs font-semibold transition" data-scenario="low_bpm">Rilassato</button>
           <button type="button" class="sim-scenario-btn rounded-full px-3 py-1 text-xs font-semibold transition" data-scenario="motion">Movimento</button>
-          <button type="button" class="sim-scenario-btn rounded-full px-3 py-1 text-xs font-semibold transition" data-scenario="calibration">Calibrazione</button>
         </div>
       </section>
 
@@ -372,17 +371,6 @@
                 <option value="400" selected>400 camp.</option>
                 <option value="800">800 camp.</option>
               </select>
-
-              <button id="btn-pause-chart" type="button" class="liquid-btn rounded-full px-3 py-1 text-xs font-semibold text-slate-100">Pausa</button>
-              <button id="btn-clear-chart" type="button" class="liquid-btn icon-tip inline-flex h-8 w-8 items-center justify-center rounded-full text-slate-100" data-tooltip="Pulisci grafico" aria-label="Pulisci oscilloscopio">
-                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <polyline points="3 6 5 6 21 6"></polyline>
-                  <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
-                  <path d="M10 11v6"></path>
-                  <path d="M14 11v6"></path>
-                  <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
-                </svg>
-              </button>
             </div>
           </div>
 
@@ -411,16 +399,6 @@
                 </button>
               </div>
             </div>
-
-            <button id="btn-clear-trend" type="button" class="liquid-btn icon-tip inline-flex h-8 w-8 items-center justify-center rounded-full text-slate-100" data-tooltip="Pulisci grafico" aria-label="Pulisci grafico BPM e Temperatura">
-              <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polyline points="3 6 5 6 21 6"></polyline>
-                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
-                <path d="M10 11v6"></path>
-                <path d="M14 11v6"></path>
-                <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
-              </svg>
-            </button>
           </div>
 
           <div class="liquid-inset h-52 w-full overflow-hidden rounded-2xl xl:h-60">
@@ -538,11 +516,10 @@
             </label>
             <button id="btn-clear-terminal" type="button" class="liquid-btn icon-tip inline-flex h-8 w-8 items-center justify-center rounded-full text-slate-100" data-tooltip="Pulisci terminale" aria-label="Pulisci terminale">
               <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polyline points="3 6 5 6 21 6"></polyline>
-                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
-                <path d="M10 11v6"></path>
-                <path d="M14 11v6"></path>
-                <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+                <path d="M19 3l-6 6"></path>
+                <path d="M10.5 7.5l6 6"></path>
+                <path d="M8.5 9.5L4 17l3 3 7.5-4.5"></path>
+                <path d="M5.5 18.5l2.5-2.5"></path>
               </svg>
             </button>
             <button type="button" class="section-collapse-btn" data-collapse-section="terminal" aria-expanded="false" title="Chiudi/Apri sezione" aria-label="Chiudi o apri Terminale Seriale">
