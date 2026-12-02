@@ -213,6 +213,11 @@ select option {
 }
 
 /* Tinted Pure-Blur Glass Vital Cards (icon color as blurred card background) */
+.liquid-glass.vital-card-timer {
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.30) 0%, rgba(2, 132, 199, 0.38) 100%);
+  box-shadow: var(--glass-shadow), 0 0 28px -8px rgba(14, 165, 233, 0.32);
+}
+
 .liquid-glass.vital-card-heart {
   background: linear-gradient(135deg, rgba(244, 63, 94, 0.36) 0%, rgba(190, 18, 60, 0.44) 100%);
   box-shadow: var(--glass-shadow), 0 0 28px -8px rgba(244, 63, 94, 0.38);
@@ -223,6 +228,7 @@ select option {
   box-shadow: var(--glass-shadow), 0 0 28px -8px rgba(249, 115, 22, 0.38);
 }
 
+.vital-card-timer .liquid-pill,
 .vital-card-heart .liquid-pill,
 .vital-card-temp .liquid-pill {
   background: rgba(0, 0, 0, 0.22);
@@ -443,6 +449,12 @@ select option {
   transition: opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1), transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.22s ease;
 }
 
+.info-tooltip-left {
+  left: 0;
+  right: auto;
+  transform: translateY(-4px);
+}
+
 .info-tooltip-right {
   left: auto;
   right: 0;
@@ -486,7 +498,7 @@ select option {
 /* Bottom Fixed Centered Control Dock (blur + subtle shadow + top-left .liquid-glass reflection) */
 .control-dock-shell {
   position: fixed;
-  bottom: max(0.85rem, env(safe-area-inset-bottom));
+  bottom: max(2rem, env(safe-area-inset-bottom));
   left: 50%;
   transform: translateX(-50%);
   z-index: 45;
@@ -539,6 +551,8 @@ select option {
   transform: translateX(-50%) translateY(0);
 }
 
+.info-trigger:hover .info-tooltip-left,
+.info-trigger:focus-within .info-tooltip-left,
 .info-trigger:hover .info-tooltip-right,
 .info-trigger:focus-within .info-tooltip-right {
   transform: translateY(0);

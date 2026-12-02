@@ -58,7 +58,7 @@
   </section>
 
   <!-- Main Dashboard (hidden until Start Testing) -->
-  <div id="app-dashboard" class="relative z-10 mx-auto hidden min-h-screen w-full max-w-[1440px] flex-col px-4 pt-24 pb-36 sm:px-6 sm:pt-28 sm:pb-40">
+  <div id="app-dashboard" class="relative z-10 mx-auto hidden min-h-screen w-full max-w-[1440px] flex-col px-4 pt-24 pb-24 sm:px-6 sm:pt-28 sm:pb-28">
     <div class="flex w-full flex-col">
     <!-- Unsupported Browser Warning Banner -->
     <div id="browser-warning" role="alert" class="liquid-glass dash-anim-card mb-4 hidden items-center gap-3.5 rounded-3xl bg-amber-950/55 px-5 py-3.5 text-sm text-amber-100" style="--stagger-delay: 0.02s">
@@ -191,21 +191,43 @@
         </div>
       </div>
 
-      <!-- Right: Cuore & Temperatura beside Stato and directly above BPM e Temperatura -->
-      <section id="vitals-section" aria-label="Parametri vitali" class="grid grid-cols-2 gap-4">
-        <!-- 1. Frequenza Cardiaca -->
-        <article id="section-bpm" data-section="bpm" class="liquid-glass section-card dash-anim-card vital-card-heart relative flex flex-col items-center justify-center rounded-3xl px-4 py-3 sm:px-5 sm:py-3.5" style="--stagger-delay: 0.16s">
-          <div class="mx-auto flex items-center justify-center gap-3.5 sm:gap-4">
+      <!-- Right: Timer, Cuore & Temperatura beside Stato -->
+      <section id="vitals-section" aria-label="Parametri vitali" class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <!-- 1. Timer Sessione -->
+        <article id="section-timer" data-section="timer" class="liquid-glass section-card dash-anim-card vital-card-timer relative flex flex-col items-center justify-center rounded-3xl px-3 py-3 sm:px-3.5 sm:py-3.5" style="--stagger-delay: 0.14s">
+          <div class="mx-auto flex items-center justify-center gap-2.5 sm:gap-3">
+            <div class="flex shrink-0 items-center justify-center text-white/95 drop-shadow-[0_6px_14px_rgba(0,0,0,0.28)]" aria-hidden="true">
+              <svg class="h-8 w-8 xl:h-9 xl:w-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="13" r="8"></circle>
+                <path d="M12 9v4l2.5 1.5"></path>
+                <path d="M9 2h6"></path>
+                <path d="M12 2v3"></path>
+              </svg>
+            </div>
+
+            <div class="flex flex-col items-center justify-center text-center">
+              <span id="session-timer" class="tabular font-mono text-xl font-extrabold leading-none tracking-tight text-white sm:text-2xl xl:text-[1.6rem]">00:00.0</span>
+              <span id="session-timer-pill" class="liquid-pill mt-1.5 inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-medium text-white/90" title="Cronometro sessione (MM:SS.d)">
+                <span id="session-timer-dot" class="h-2 w-2 rounded-full bg-slate-400"></span>
+                <span>Timer</span>
+              </span>
+            </div>
+          </div>
+        </article>
+
+        <!-- 2. Frequenza Cardiaca -->
+        <article id="section-bpm" data-section="bpm" class="liquid-glass section-card dash-anim-card vital-card-heart relative flex flex-col items-center justify-center rounded-3xl px-3 py-3 sm:px-3.5 sm:py-3.5" style="--stagger-delay: 0.18s">
+          <div class="mx-auto flex items-center justify-center gap-2.5 sm:gap-3">
             <div id="heart-icon" class="flex shrink-0 items-center justify-center text-white/95 drop-shadow-[0_6px_14px_rgba(0,0,0,0.28)]" aria-hidden="true">
-              <svg class="h-11 w-11" viewBox="1 2 22 20" fill="currentColor">
+              <svg class="h-9 w-9 xl:h-10 xl:w-10" viewBox="1 2 22 20" fill="currentColor">
                 <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"></path>
               </svg>
             </div>
 
             <div class="flex flex-col items-center justify-center text-center">
-              <div class="flex items-baseline justify-center gap-1.5">
-                <span id="kpi-bpm" class="tabular text-3xl font-extrabold leading-none tracking-tight text-white sm:text-4xl xl:text-[2.65rem]">--</span>
-                <span class="text-sm font-bold text-rose-100/90">BPM</span>
+              <div class="flex items-baseline justify-center gap-1">
+                <span id="kpi-bpm" class="tabular text-2xl font-extrabold leading-none tracking-tight text-white sm:text-3xl xl:text-[2.15rem]">--</span>
+                <span class="text-xs font-bold text-rose-100/90 sm:text-sm">BPM</span>
               </div>
               <span id="kpi-bpm-base" class="liquid-pill mt-1.5 inline-block rounded-full px-2.5 py-0.5 text-[11px] font-medium text-white/90">Baseline: --</span>
             </div>
@@ -226,11 +248,11 @@
           </div>
         </article>
 
-        <!-- 2. Temperatura -->
-        <article id="section-temp" data-section="temp" class="liquid-glass section-card dash-anim-card vital-card-temp relative flex flex-col items-center justify-center rounded-3xl px-4 py-3 sm:px-5 sm:py-3.5" style="--stagger-delay: 0.22s">
-          <div class="mx-auto flex items-center justify-center gap-3.5 sm:gap-4">
+        <!-- 3. Temperatura -->
+        <article id="section-temp" data-section="temp" class="liquid-glass section-card dash-anim-card vital-card-temp relative flex flex-col items-center justify-center rounded-3xl px-3 py-3 sm:px-3.5 sm:py-3.5" style="--stagger-delay: 0.22s">
+          <div class="mx-auto flex items-center justify-center gap-2.5 sm:gap-3">
             <div id="temp-icon" class="flex shrink-0 items-center justify-center text-white/95 drop-shadow-[0_6px_14px_rgba(0,0,0,0.28)]" aria-hidden="true">
-              <svg class="h-11 w-7" viewBox="6 1 12 22" fill="none">
+              <svg class="h-9 w-6 xl:h-10 xl:w-7" viewBox="6 1 12 22" fill="none">
                 <path d="M14.2 13.7V4.5a2.2 2.2 0 0 0-4.4 0v9.2a4.2 4.2 0 1 0 4.4 0Z" fill="rgba(255,255,255,0.16)" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
                 <circle cx="12" cy="17.3" r="2.35" fill="currentColor"></circle>
                 <rect class="temp-mercury" x="10.95" y="4.8" width="2.1" height="12.5" rx="1.05" fill="currentColor"></rect>
@@ -238,9 +260,9 @@
             </div>
 
             <div class="flex flex-col items-center justify-center text-center">
-              <div class="flex items-baseline justify-center gap-1.5">
-                <span id="kpi-temp" class="tabular text-3xl font-extrabold leading-none tracking-tight text-white sm:text-4xl xl:text-[2.65rem]">--.-</span>
-                <span class="text-sm font-bold text-orange-100/90">°C</span>
+              <div class="flex items-baseline justify-center gap-1">
+                <span id="kpi-temp" class="tabular text-2xl font-extrabold leading-none tracking-tight text-white sm:text-3xl xl:text-[2.15rem]">--.-</span>
+                <span class="text-xs font-bold text-orange-100/90 sm:text-sm">°C</span>
               </div>
               <span id="kpi-temp-base" class="liquid-pill mt-1.5 inline-block rounded-full px-2.5 py-0.5 text-[11px] font-medium text-white/90">Baseline: --</span>
             </div>
@@ -527,69 +549,60 @@
       </footer>
     </div>
 
-    <!-- Bottom Fixed Centered Control Dock -->
+    <!-- Bottom Fixed Centered Slim Control Dock -->
     <div id="control-dock-shell" class="control-dock-shell">
-      <div id="control-dock" aria-label="Controlli sessione" class="liquid-glass control-dock flex flex-col items-center gap-2 rounded-[26px] px-3.5 py-2.5 sm:px-5 sm:py-3">
-        <!-- Row 1: Reset -> Calibra -> Avvia/Stop -> Segna Domanda -> Info -->
-        <div class="flex items-center justify-center gap-2 sm:gap-2.5">
-          <button id="cmd-restart" type="button" class="liquid-btn icon-tip inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-slate-100 sm:h-10 sm:w-10" data-tooltip="Riavvia" aria-label="Riavvia tutto">
-            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polyline points="23 4 23 10 17 10"></polyline>
-              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+      <div id="control-dock" aria-label="Controlli sessione" class="liquid-glass control-dock flex flex-wrap items-center justify-center gap-2 rounded-full px-3 py-2 sm:flex-nowrap sm:gap-2.5 sm:px-4">
+        <div class="info-trigger shrink-0">
+          <button type="button" class="info-icon-btn" aria-label="Istruzioni sessione">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="16" x2="12" y2="12"></line>
+              <circle cx="12" cy="8" r="0.95" fill="currentColor" stroke="none"></circle>
             </svg>
           </button>
-
-          <button id="cmd-baseline" type="button" class="liquid-btn liquid-btn-info cmd-btn inline-flex h-9 items-center gap-1 rounded-full px-3.5 text-xs font-semibold" data-cmd="R" title="Calibra baseline per 10 secondi e poi ferma il rilevamento" disabled>
-            <span>Calibra</span>
-          </button>
-
-          <button id="cmd-start" type="button" class="liquid-btn liquid-btn-success cmd-btn icon-tip inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full sm:h-[52px] sm:w-[52px]" data-cmd="S" data-tooltip="Avvia" aria-label="Avvia" disabled>
-            <svg id="icon-play" class="h-5 w-5 sm:h-6 sm:w-6" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M7 5.14v14l11-7-11-7z"></path>
-            </svg>
-            <svg id="icon-stop" class="hidden h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <rect x="6" y="6" width="12" height="12" rx="2"></rect>
-            </svg>
-          </button>
-
-          <button id="cmd-mark-question" type="button" class="liquid-btn liquid-btn-amber inline-flex h-9 whitespace-nowrap items-center gap-1 rounded-full px-3.5 text-xs font-semibold" title="Inserisci un marcatore domanda (D1, D2...) sul grafico e nel CSV" disabled>
-            <span>Segna Domanda</span>
-          </button>
-
-          <div class="info-trigger shrink-0">
-            <button type="button" class="info-icon-btn" aria-label="Istruzioni sessione">
-              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="12" cy="12" r="10"></circle>
-                <line x1="12" y1="16" x2="12" y2="12"></line>
-                <circle cx="12" cy="8" r="0.95" fill="currentColor" stroke="none"></circle>
-              </svg>
-            </button>
-            <div class="info-tooltip info-tooltip-right info-tooltip-up space-y-1.5" role="tooltip">
-              <p id="session-hint">Collega il dispositivo via USB o attiva il Simulatore, poi premi <strong>Avvia</strong>.</p>
-              <p><strong class="text-white">Riavvia:</strong> azzera grafici, baseline, timer, salvataggio e terminale.</p>
-              <p><strong class="text-white">Calibra (10 s):</strong> acquisisce i valori di riposo per 10 secondi e poi ferma il rilevamento per permettere l'avvio manuale.</p>
-              <p><strong class="text-white">Avvia / Stop:</strong> avvia o arresta l'acquisizione live.</p>
-              <p><strong class="text-white">Segna Domanda:</strong> inserisce un marcatore (<code class="font-mono text-amber-300">D1, D2...</code>) sui grafici e nel CSV.</p>
-            </div>
+          <div class="info-tooltip info-tooltip-left info-tooltip-up space-y-1.5" role="tooltip">
+            <p id="session-hint">Collega il dispositivo via USB o attiva il Simulatore, poi premi <strong>Avvia</strong>.</p>
+            <p><strong class="text-white">Avvia / Stop:</strong> avvia o arresta l'acquisizione live.</p>
+            <p><strong class="text-white">Calibra (10 s):</strong> acquisisce i valori di riposo per 10 secondi e poi ferma il rilevamento per permettere l'avvio manuale.</p>
+            <p><strong class="text-white">Riavvia:</strong> azzera grafici, baseline, timer, salvataggio e terminale.</p>
+            <p><strong class="text-white">Segna Domanda:</strong> inserisce un marcatore (<code class="font-mono text-amber-300">D1, D2...</code>) sui grafici e nel CSV.</p>
           </div>
         </div>
 
-        <!-- Row 2 (below controls): Session Timer + Simulator Scenario Dropdown -->
-        <div class="flex flex-wrap items-center justify-center gap-2">
-          <div id="session-timer-pill" class="liquid-pill inline-flex h-7 items-center gap-1.5 rounded-full px-3 text-xs font-semibold text-slate-200" title="Cronometro sessione (MM:SS.d)">
-            <span id="session-timer-dot" class="h-2 w-2 rounded-full bg-slate-400"></span>
-            <span id="session-timer" class="tabular font-mono text-white">00:00.0</span>
-          </div>
+        <button id="cmd-start" type="button" class="liquid-btn liquid-btn-success cmd-btn icon-tip inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full sm:h-12 sm:w-12" data-cmd="S" data-tooltip="Avvia" aria-label="Avvia" disabled>
+          <svg id="icon-play" class="h-5 w-5 sm:h-6 sm:w-6" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M7 5.14v14l11-7-11-7z"></path>
+          </svg>
+          <svg id="icon-stop" class="hidden h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <rect x="6" y="6" width="12" height="12" rx="2"></rect>
+          </svg>
+        </button>
 
-          <div id="simulator-strip" aria-label="Scenari simulatore" class="sim-select-wrap">
-            <select id="sim-scenario-select" aria-label="Seleziona scenario simulatore" title="Scenario simulatore" class="liquid-pill liquid-select sim-scenario-select h-7 cursor-pointer rounded-full text-xs font-semibold outline-none" disabled>
-              <option value="normal" selected>Calma</option>
-              <option value="mild_stress">Stress Lieve</option>
-              <option value="stress_lie">Stress / Bugia</option>
-              <option value="cold_temp">Mano Fredda</option>
-              <option value="motion">Movimento</option>
-            </select>
-          </div>
+        <span class="hidden h-6 w-px bg-white/15 sm:block" aria-hidden="true"></span>
+
+        <button id="cmd-baseline" type="button" class="liquid-btn liquid-btn-info cmd-btn inline-flex h-8 items-center gap-1 rounded-full px-3.5 text-xs font-semibold sm:h-9" data-cmd="R" title="Calibra baseline per 10 secondi e poi ferma il rilevamento" disabled>
+          <span>Calibra</span>
+        </button>
+
+        <button id="cmd-restart" type="button" class="liquid-btn icon-tip inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-slate-100 sm:h-9 sm:w-9" data-tooltip="Riavvia" aria-label="Riavvia tutto">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="23 4 23 10 17 10"></polyline>
+            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+          </svg>
+        </button>
+
+        <button id="cmd-mark-question" type="button" class="liquid-btn liquid-btn-amber inline-flex h-8 whitespace-nowrap items-center gap-1 rounded-full px-3.5 text-xs font-semibold sm:h-9" title="Inserisci un marcatore domanda (D1, D2...) sul grafico e nel CSV" disabled>
+          <span>Segna Domanda</span>
+        </button>
+
+        <div id="simulator-strip" aria-label="Scenari simulatore" class="sim-select-wrap">
+          <select id="sim-scenario-select" aria-label="Seleziona scenario simulatore" title="Scenario simulatore" class="liquid-pill liquid-select sim-scenario-select h-8 cursor-pointer rounded-full text-xs font-semibold outline-none sm:h-9" disabled>
+            <option value="normal" selected>Calma</option>
+            <option value="mild_stress">Stress Lieve</option>
+            <option value="stress_lie">Stress / Bugia</option>
+            <option value="cold_temp">Mano Fredda</option>
+            <option value="motion">Movimento</option>
+          </select>
         </div>
       </div>
     </div>
