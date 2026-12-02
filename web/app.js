@@ -180,6 +180,24 @@
       btnTerminalSend: document.getElementById('btn-terminal-send'),
 
       toastContainer: document.getElementById('toast-container'),
+      dashboardMainBody: document.getElementById('dashboard-main-body'),
+      controlDock: document.getElementById('control-dock'),
+      btnHelp: document.getElementById('btn-help'),
+      helpModal: document.getElementById('help-modal'),
+      btnHelpClose: document.getElementById('btn-help-close'),
+      btnHelpX: document.getElementById('btn-help-x'),
+      btnHelpTour: document.getElementById('btn-help-tour'),
+      walkthroughOverlay: document.getElementById('walkthrough-overlay'),
+      walkthroughBackdrop: document.getElementById('walkthrough-backdrop'),
+      walkthroughSpotlight: document.getElementById('walkthrough-spotlight'),
+      walkthroughCard: document.getElementById('walkthrough-card'),
+      walkthroughStepBadge: document.getElementById('walkthrough-step-badge'),
+      walkthroughTitle: document.getElementById('walkthrough-title'),
+      walkthroughDesc: document.getElementById('walkthrough-desc'),
+      walkthroughDots: document.getElementById('walkthrough-dots'),
+      btnTourSkip: document.getElementById('btn-tour-skip'),
+      btnTourPrev: document.getElementById('btn-tour-prev'),
+      btnTourNext: document.getElementById('btn-tour-next'),
       eraseModal: document.getElementById('erase-modal'),
       btnEraseCancel: document.getElementById('btn-erase-cancel'),
       btnEraseConfirm: document.getElementById('btn-erase-confirm')
@@ -235,6 +253,12 @@
       collapsedSections: {
         flash: true,
         terminal: true
+      },
+      walkthrough: {
+        active: false,
+        stepIndex: 0,
+        seen: false,
+        launchTimerId: null
       },
       baseline: {
         bpm: null,
@@ -346,6 +370,14 @@
           ppgChart.requestDraw();
           trendChart.requestDraw();
         }, reducedMotion ? 0 : 1350);
+
+        clearWalkthroughLaunchTimer();
+        state.walkthrough.launchTimerId = setTimeout(function () {
+          state.walkthrough.launchTimerId = null;
+          if (document.body.classList.contains('dashboard-active')) {
+            startWalkthrough(false);
+          }
+        }, reducedMotion ? 0 : 900);
       }, reducedMotion ? 0 : 400);
     });
 
@@ -354,6 +386,8 @@
         if (e && typeof e.preventDefault === 'function') {
           e.preventDefault();
         }
+        clearWalkthroughLaunchTimer();
+        closeWalkthrough();
         els.appDashboard.classList.remove('dashboard-entering');
         hideFlexEl(els.appDashboard);
         document.body.classList.remove('dashboard-active', 'is-transitioning');
@@ -446,7 +480,7 @@
       else if (variant === 'error' || variant === 'warning') toneClass = 'liquid-toast-danger';
 
       var toast = document.createElement('div');
-      toast.className = 'liquid-toast rounded-xl px-3 py-1.5 text-xs font-medium leading-snug text-white ' + toneClass;
+      toast.className = 'liquid-toast rounded-2xl px-4 py-2.5 text-[13px] font-medium leading-snug text-white ' + toneClass;
       toast.textContent = message;
       els.toastContainer.appendChild(toast);
 
@@ -581,7 +615,9 @@
         els.statusLabel.textContent = 'Disconnesso';
       }
       setSublabel(els.statusSublabel, '');
-      els.sessionHint.innerHTML = 'Collega il dispositivo via USB o attiva il Simulatore, poi premi <strong>Avvia</strong>.';
+      if (els.sessionHint) {
+        els.sessionHint.innerHTML = 'Collega il dispositivo via USB o attiva il Simulatore, poi premi <strong>Avvia</strong>.';
+      }
       setVerdict('idle', 'Disconnesso', null);
     }
 
@@ -601,7 +637,9 @@
           els.statusLabel.textContent = 'Pronto';
         }
         setSublabel(els.statusSublabel, 'Baseline salvata');
-        els.sessionHint.textContent = 'Baseline salvata. Premi Avvia per iniziare il test live.';
+        if (els.sessionHint) {
+          els.sessionHint.textContent = 'Baseline salvata. Premi Avvia per iniziare il test live.';
+        }
         return;
       }
       var info = STATUS_INFO[statusCode] || STATUS_INFO[0];
@@ -622,7 +660,9 @@
         els.statusLabel.textContent = info.label;
       }
       setSublabel(els.statusSublabel, subText);
-      els.sessionHint.textContent = info.hint;
+      if (els.sessionHint) {
+        els.sessionHint.textContent = info.hint;
+      }
     }
 
     function updateConnectionUI() {
@@ -1350,6 +1390,181 @@
       hideFlexEl(els.eraseModal);
     }
 
+    function openHelpModal() {
+      if (!els.helpModal) return;
+      showFlexEl(els.helpModal);
+      if (els.btnHelpClose) els.btnHelpClose.focus();
+    }
+
+    function closeHelpModal() {
+      if (!els.helpModal) return;
+      hideFlexEl(els.helpModal);
+    }
+
+    // --- Quick Walkthrough Spotlight Tour ---
+
+    var WALKTHROUGH_STORAGE_KEY = 'truthmeter_tour_seen';
+    var WALKTHROUGH_STEPS = [
+      {
+        getEl: function () { return els.btnConnect; },
+        radius: 9999,
+        pad: 6,
+        title: '1. Connetti USB o Simulatore',
+        desc: 'Premi Connetti USB per collegare la scheda Basys MX3, oppure usa il tasto Simulatore qui accanto per testare subito senza hardware.'
+      },
+      {
+        getEl: function () { return els.controlDock; },
+        radius: 28,
+        pad: 8,
+        title: '2. Dock dei controlli',
+        desc: 'Da qui comandi la sessione: Play/Stop centrale per avviare o fermare, Calibra (10 s) per la baseline, Riavvia e Segna Domanda.'
+      },
+      {
+        getEl: function () { return els.dashboardMainBody; },
+        radius: 24,
+        pad: 8,
+        title: '3. Stato, Sensori e Grafici',
+        desc: 'Qui vedi Stato e Stress % in tempo reale, Timer, BPM, Temperatura e i grafici cliccabili per leggere ogni campione.'
+      },
+      {
+        getEl: function () { return els.btnHelp; },
+        radius: 9999,
+        pad: 8,
+        title: '4. Guida rapida (?)',
+        desc: 'Clicca qui in qualsiasi momento per aprire la guida passo passo con tutte le icone e le informazioni sul progetto.'
+      }
+    ];
+
+    function hasSeenWalkthrough() {
+      if (state.walkthrough.seen) return true;
+      try {
+        return Boolean(global.sessionStorage && global.sessionStorage.getItem(WALKTHROUGH_STORAGE_KEY) === '1');
+      } catch (_e) {
+        return false;
+      }
+    }
+
+    function markWalkthroughSeen() {
+      state.walkthrough.seen = true;
+      try {
+        if (global.sessionStorage) {
+          global.sessionStorage.setItem(WALKTHROUGH_STORAGE_KEY, '1');
+        }
+      } catch (_e) {
+        // Ignore restricted sessionStorage errors
+      }
+    }
+
+    function clearWalkthroughLaunchTimer() {
+      if (state.walkthrough.launchTimerId !== null) {
+        clearTimeout(state.walkthrough.launchTimerId);
+        state.walkthrough.launchTimerId = null;
+      }
+    }
+
+    function positionWalkthrough() {
+      if (!state.walkthrough.active || !els.walkthroughSpotlight || !els.walkthroughCard) {
+        return;
+      }
+      var step = WALKTHROUGH_STEPS[state.walkthrough.stepIndex];
+      var target = step && step.getEl ? step.getEl() : null;
+      if (!target || typeof target.getBoundingClientRect !== 'function') {
+        return;
+      }
+
+      var rect = target.getBoundingClientRect();
+      var vw = global.innerWidth || (document.documentElement && document.documentElement.clientWidth) || 1024;
+      var vh = global.innerHeight || (document.documentElement && document.documentElement.clientHeight) || 768;
+      var pad = typeof step.pad === 'number' ? step.pad : 8;
+
+      var spotLeft = Math.max(4, Math.round(rect.left - pad));
+      var spotTop = Math.max(4, Math.round(rect.top - pad));
+      var spotWidth = Math.max(28, Math.min(vw - spotLeft - 4, Math.round(rect.width + pad * 2)));
+      var spotHeight = Math.max(28, Math.min(vh - spotTop - 4, Math.round(rect.height + pad * 2)));
+
+      els.walkthroughSpotlight.style.left = spotLeft + 'px';
+      els.walkthroughSpotlight.style.top = spotTop + 'px';
+      els.walkthroughSpotlight.style.width = spotWidth + 'px';
+      els.walkthroughSpotlight.style.height = spotHeight + 'px';
+      els.walkthroughSpotlight.style.borderRadius = (typeof step.radius === 'number' ? step.radius : 20) + 'px';
+
+      var margin = 16;
+      var gap = 14;
+      var cardWidth = els.walkthroughCard.offsetWidth || Math.min(350, vw - margin * 2);
+      var cardHeight = els.walkthroughCard.offsetHeight || 195;
+
+      var cardTop;
+      if (spotTop + spotHeight + gap + cardHeight <= vh - margin) {
+        cardTop = spotTop + spotHeight + gap;
+      } else if (spotTop - gap - cardHeight >= margin) {
+        cardTop = spotTop - gap - cardHeight;
+      } else {
+        cardTop = Math.round((vh - cardHeight) * 0.5);
+      }
+      cardTop = Math.max(margin, Math.min(vh - cardHeight - margin, cardTop));
+
+      var desiredLeft = spotLeft + spotWidth / 2 - cardWidth / 2;
+      var cardLeft = Math.max(margin, Math.min(vw - cardWidth - margin, Math.round(desiredLeft)));
+
+      els.walkthroughCard.style.top = cardTop + 'px';
+      els.walkthroughCard.style.left = cardLeft + 'px';
+    }
+
+    function renderWalkthroughStep(index) {
+      if (!els.walkthroughOverlay) return;
+      var total = WALKTHROUGH_STEPS.length;
+      var idx = Math.max(0, Math.min(total - 1, index));
+      state.walkthrough.stepIndex = idx;
+      var step = WALKTHROUGH_STEPS[idx];
+
+      if (els.walkthroughStepBadge) {
+        els.walkthroughStepBadge.textContent = (idx + 1) + ' / ' + total;
+      }
+      if (els.walkthroughTitle) {
+        els.walkthroughTitle.textContent = step.title;
+      }
+      if (els.walkthroughDesc) {
+        els.walkthroughDesc.textContent = step.desc;
+      }
+      if (els.btnTourPrev) {
+        els.btnTourPrev.disabled = idx === 0;
+      }
+      if (els.btnTourNext) {
+        els.btnTourNext.textContent = idx === total - 1 ? 'Fine' : 'Avanti';
+      }
+      if (els.walkthroughDots) {
+        els.walkthroughDots.innerHTML = '';
+        for (var d = 0; d < total; d++) {
+          var dot = document.createElement('span');
+          dot.className = 'walkthrough-dot' + (d === idx ? ' is-active' : '');
+          els.walkthroughDots.appendChild(dot);
+        }
+      }
+
+      positionWalkthrough();
+    }
+
+    function startWalkthrough(force) {
+      if (!els.walkthroughOverlay) return;
+      if (!force && hasSeenWalkthrough()) return;
+      state.walkthrough.active = true;
+      els.walkthroughOverlay.classList.remove('hidden');
+      renderWalkthroughStep(0);
+      if (els.btnTourNext) els.btnTourNext.focus();
+    }
+
+    function closeWalkthrough() {
+      clearWalkthroughLaunchTimer();
+      if (!state.walkthrough.active && (!els.walkthroughOverlay || els.walkthroughOverlay.classList.contains('hidden'))) {
+        return;
+      }
+      state.walkthrough.active = false;
+      markWalkthroughSeen();
+      if (els.walkthroughOverlay) {
+        els.walkthroughOverlay.classList.add('hidden');
+      }
+    }
+
     // --- Event Listeners ---
 
     els.btnConnect.addEventListener('click', async function () {
@@ -1502,6 +1717,55 @@
       openEraseModal();
     });
 
+    if (els.btnHelp) {
+      els.btnHelp.addEventListener('click', openHelpModal);
+    }
+    if (els.btnHelpClose) {
+      els.btnHelpClose.addEventListener('click', closeHelpModal);
+    }
+    if (els.btnHelpX) {
+      els.btnHelpX.addEventListener('click', closeHelpModal);
+    }
+    if (els.helpModal) {
+      els.helpModal.addEventListener('click', function (e) {
+        if (e.target === els.helpModal) {
+          closeHelpModal();
+        }
+      });
+    }
+    if (els.btnHelpTour) {
+      els.btnHelpTour.addEventListener('click', function () {
+        closeHelpModal();
+        startWalkthrough(true);
+      });
+    }
+
+    if (els.btnTourSkip) {
+      els.btnTourSkip.addEventListener('click', closeWalkthrough);
+    }
+    if (els.walkthroughBackdrop) {
+      els.walkthroughBackdrop.addEventListener('click', closeWalkthrough);
+    }
+    if (els.btnTourPrev) {
+      els.btnTourPrev.addEventListener('click', function () {
+        if (state.walkthrough.stepIndex > 0) {
+          renderWalkthroughStep(state.walkthrough.stepIndex - 1);
+        }
+      });
+    }
+    if (els.btnTourNext) {
+      els.btnTourNext.addEventListener('click', function () {
+        if (state.walkthrough.stepIndex >= WALKTHROUGH_STEPS.length - 1) {
+          closeWalkthrough();
+        } else {
+          renderWalkthroughStep(state.walkthrough.stepIndex + 1);
+        }
+      });
+    }
+
+    global.addEventListener('resize', positionWalkthrough, { passive: true });
+    global.addEventListener('scroll', positionWalkthrough, { passive: true });
+
     els.btnEraseCancel.addEventListener('click', closeEraseModal);
     els.eraseModal.addEventListener('click', function (e) {
       if (e.target === els.eraseModal) {
@@ -1510,8 +1774,12 @@
     });
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') {
-        if (!els.eraseModal.classList.contains('hidden')) {
+        if (state.walkthrough.active) {
+          closeWalkthrough();
+        } else if (!els.eraseModal.classList.contains('hidden')) {
           closeEraseModal();
+        } else if (els.helpModal && !els.helpModal.classList.contains('hidden')) {
+          closeHelpModal();
         } else {
           ppgChart.clearInspection();
           trendChart.clearInspection();

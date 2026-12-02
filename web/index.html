@@ -91,7 +91,7 @@
     <!-- Fixed Top Header (transparent at top, blurs & shrinks top padding smoothly while scrolling) -->
     <header id="main-header" class="main-header fixed top-0 right-0 left-0 z-40">
       <div class="main-header-inner mx-auto flex w-full max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6">
-        <!-- Left: Logo + Hardware Info (i) -->
+        <!-- Left: Clickable Logo + ? Help Modal Trigger -->
         <div class="flex min-w-0 items-center text-left">
           <div class="relative inline-flex items-start">
             <a id="btn-back-start" href="#landing-screen" aria-label="Torna alla schermata iniziale" title="Torna alla schermata iniziale" class="inline-flex cursor-pointer items-center transition-opacity hover:opacity-90 focus-visible:outline-none">
@@ -101,31 +101,34 @@
                 class="max-h-11 w-auto select-none object-contain drop-shadow-[0_10px_22px_rgba(0,0,0,0.75)] sm:max-h-14"
               >
             </a>
-            <div class="info-trigger absolute -top-1 -right-6">
-              <button type="button" class="info-icon-btn" aria-label="Specifiche hardware Basys MX3">
-                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <circle cx="12" cy="12" r="10"></circle>
-                  <line x1="12" y1="16" x2="12" y2="12"></line>
-                  <circle cx="12" cy="8" r="0.95" fill="currentColor" stroke="none"></circle>
-                </svg>
-              </button>
-              <div class="info-tooltip info-tooltip-xl-left space-y-1.5" role="tooltip">
-                <p><strong class="text-white">Scheda di sviluppo:</strong> Digilent Basys MX3, gestisce acquisizione sensori e trasmissione dati USB-UART verso il PC.</p>
-                <p><strong class="text-white">Microcontrollore:</strong> Microchip PIC32MX370F512L, elabora segnali ADC/I²C e calcola BPM e temperatura.</p>
-                <p><strong class="text-white">Accelerometro integrato:</strong> NXP MMA8652FCR1 (3 assi, I²C), rileva i movimenti della mano per segnalare misure disturbate.</p>
-                <p><strong class="text-white">Comunicazione UART:</strong> 115200 baud (8N1, 50 Hz) via USB-Seriale.</p>
-                <div class="border-t border-white/10 pt-1.5 text-[11px] text-slate-300/90">
-                  <p class="font-semibold text-white">Progetto in ProMC 2026-2027</p>
-                  <p>Voltjan Dollamaja · Kevin Cruzata · Natalia Cvetkov</p>
-                  <p class="text-slate-400">Studenti I2A · SUPSI-DTI</p>
-                </div>
-              </div>
-            </div>
+            <button id="btn-help" type="button" class="info-icon-btn absolute -top-1 -right-6 cursor-pointer hover:bg-blue-500/25 hover:text-white" aria-label="Guida rapida TruthMeter" title="Guida rapida">
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                <circle cx="12" cy="17" r="0.95" fill="currentColor" stroke="none"></circle>
+              </svg>
+            </button>
           </div>
         </div>
 
-        <!-- Right: Small Simulatore button + Large Connetti USB button (far right) -->
+        <!-- Right: Hardware Specs (i) + Small Simulatore button + Large Connetti USB button (far right) -->
         <div class="flex shrink-0 items-center gap-2 sm:gap-3">
+          <div class="info-trigger shrink-0">
+            <button type="button" class="info-icon-btn" aria-label="Specifiche hardware Basys MX3">
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="16" x2="12" y2="12"></line>
+                <circle cx="12" cy="8" r="0.95" fill="currentColor" stroke="none"></circle>
+              </svg>
+            </button>
+            <div class="info-tooltip info-tooltip-right space-y-1.5" role="tooltip">
+              <p><strong class="text-white">Scheda di sviluppo:</strong> Digilent Basys MX3, gestisce acquisizione sensori e trasmissione dati USB-UART verso il PC.</p>
+              <p><strong class="text-white">Microcontrollore:</strong> Microchip PIC32MX370F512L, elabora segnali ADC/I²C e calcola BPM e temperatura.</p>
+              <p><strong class="text-white">Accelerometro integrato:</strong> NXP MMA8652FCR1 (3 assi, I²C), rileva i movimenti della mano per segnalare misure disturbate.</p>
+              <p><strong class="text-white">Comunicazione UART:</strong> 115200 baud (8N1, 50 Hz) via USB-Seriale.</p>
+            </div>
+          </div>
+
           <button id="btn-simulator" type="button" aria-pressed="false" class="liquid-btn inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-semibold text-slate-100 sm:px-3.5 sm:text-xs">
             <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
               <rect x="2" y="3" width="20" height="14" rx="2"></rect>
@@ -144,8 +147,11 @@
       </div>
     </header>
 
-    <!-- Status + Vitals Row: Stato (left) | Heart & Temperature Cards (right) -->
-    <div class="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-2">
+    <main class="flex flex-col">
+      <!-- Main Monitoring Body (highlighted by walkthrough Step 3) -->
+      <div id="dashboard-main-body" class="flex flex-col">
+        <!-- Status + Vitals Row: Stato (left) | Timer, Cuore & Temp (right) -->
+        <div class="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-2">
       <!-- Left: Prominent Stato / Verdetto Card -->
       <div id="verdict-pill" role="status" aria-live="polite" class="liquid-glass section-card dash-anim-card verdict-idle flex items-center justify-between gap-3 rounded-3xl px-5 py-3 sm:px-6 sm:py-3.5" style="--stagger-delay: 0.10s">
         <div class="pointer-events-none absolute inset-0 z-0 overflow-hidden rounded-3xl" aria-hidden="true">
@@ -201,8 +207,9 @@
                 </svg>
               </button>
               <div class="info-tooltip info-tooltip-right space-y-1.5" role="tooltip">
-                <p><strong class="text-white">Soglia BPM:</strong> aumento dei battiti rispetto alla baseline (peso 70%). Deve mantenersi per almeno <strong>2 secondi</strong> consecutivi per attivare <em>Bugia / Stress Rilevato</em>.</p>
-                <p><strong class="text-white">Soglia Temp:</strong> calo della temperatura cutanea sotto la baseline per vasocostrizione da stress (peso 30%); se raggiunto, attiva il verdetto di stress.</p>
+                <p><strong class="text-white">Calcolo Stress (%):</strong> combina per il <strong>70%</strong> l'aumento dei battiti (ΔBPM / Soglia BPM × 70) e per il <strong>30%</strong> il calo di temperatura (ΔTemp / Soglia Temp × 30), limitato tra 0% e 100% (almeno 75% se la scheda segnala direttamente STATO 3).</p>
+                <p><strong class="text-white">Soglia BPM:</strong> aumento rispetto alla baseline mantenuto per almeno <strong>2 secondi</strong> consecutivi per attivare <em>Stress Rilevato / Bugia</em>.</p>
+                <p><strong class="text-white">Soglia Temp:</strong> calo della temperatura cutanea sotto la baseline per vasocostrizione da stress; se raggiunto, attiva il verdetto di stress.</p>
                 <p><strong class="text-white">Filtro artefatti:</strong> se l'accelerometro rileva movimento (&gt; 0.12 g, STATO 4), il calcolo viene sospeso per evitare falsi positivi.</p>
               </div>
             </div>
@@ -248,20 +255,6 @@
               <span id="kpi-bpm-base" class="liquid-pill mt-1.5 inline-block rounded-full px-2.5 py-0.5 text-[11px] font-medium text-white/90">Baseline: --</span>
             </div>
           </div>
-
-          <div class="info-trigger absolute top-3 right-3">
-            <button type="button" class="info-icon-btn" aria-label="Dettagli sensore battito cardiaco">
-              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="12" cy="12" r="10"></circle>
-                <line x1="12" y1="16" x2="12" y2="12"></line>
-                <circle cx="12" cy="8" r="0.95" fill="currentColor" stroke="none"></circle>
-              </svg>
-            </button>
-            <div class="info-tooltip info-tooltip-right space-y-1.5" role="tooltip">
-              <p><strong class="text-white">B29 (Heartbeat Sensor):</strong> sensore ottico analogico.</p>
-              <p>Misura i battiti al minuto (BPM) dal flusso sanguigno sul dito; un aumento rispetto alla baseline può indicare stress.</p>
-            </div>
-          </div>
         </article>
 
         <!-- 3. Temperatura -->
@@ -283,25 +276,10 @@
               <span id="kpi-temp-base" class="liquid-pill mt-1.5 inline-block rounded-full px-2.5 py-0.5 text-[11px] font-medium text-white/90">Baseline: --</span>
             </div>
           </div>
-
-          <div class="info-trigger absolute top-3 right-3">
-            <button type="button" class="info-icon-btn" aria-label="Dettagli sensore di temperatura">
-              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="12" cy="12" r="10"></circle>
-                <line x1="12" y1="16" x2="12" y2="12"></line>
-                <circle cx="12" cy="8" r="0.95" fill="currentColor" stroke="none"></circle>
-              </svg>
-            </button>
-            <div class="info-tooltip info-tooltip-right space-y-1.5" role="tooltip">
-              <p><strong class="text-white">B31 (NTC 10k):</strong> termistore analogico.</p>
-              <p>Misura la temperatura cutanea del dito (°C); un lieve calo sotto la baseline riflette vasocostrizione da stress.</p>
-            </div>
-          </div>
         </article>
       </section>
     </div>
 
-    <main class="flex flex-col">
       <!-- Middle Charts Row: Oscilloscopio & Andamento (side-by-side, non-collapsible, mt-4 margin) -->
       <div class="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
         <!-- 3. Oscilloscopio -->
@@ -355,6 +333,19 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex flex-wrap items-center gap-2">
               <h2 class="text-base font-bold text-white sm:text-lg">BPM e Temperatura</h2>
+              <div class="info-trigger">
+                <button type="button" class="info-icon-btn" aria-label="Dettagli sensori BPM e Temperatura">
+                  <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="12" y1="16" x2="12" y2="12"></line>
+                    <circle cx="12" cy="8" r="0.95" fill="currentColor" stroke="none"></circle>
+                  </svg>
+                </button>
+                <div class="info-tooltip space-y-1.5" role="tooltip">
+                  <p><strong class="text-white">B29 (Heartbeat Sensor):</strong> sensore ottico analogico che misura i BPM dal flusso sanguigno sul dito; un aumento rispetto alla baseline può indicare stress.</p>
+                  <p><strong class="text-white">B31 (NTC 10k):</strong> termistore analogico che misura la temperatura cutanea (°C); un lieve calo sotto la baseline riflette vasocostrizione da stress.</p>
+                </div>
+              </div>
               <div class="flex flex-wrap items-center gap-1.5 text-xs font-medium text-slate-200">
                 <span class="liquid-pill inline-flex items-center gap-1.5 rounded-full px-2.5 py-1">
                   <span class="h-2 w-2 rounded-full bg-red-500"></span>
@@ -382,6 +373,7 @@
             </div>
           </div>
         </article>
+      </div>
       </div>
 
       <!-- 5. Salvataggio (chiusa per default, mt-4 margin) -->
@@ -563,23 +555,6 @@
     <!-- Bottom Fixed Centered Slim Control Dock -->
     <div id="control-dock-shell" class="control-dock-shell">
       <div id="control-dock" aria-label="Controlli sessione" class="liquid-glass control-dock flex flex-wrap items-center justify-center gap-2 rounded-3xl px-4 py-3 sm:flex-nowrap sm:gap-3 sm:rounded-full sm:px-5 sm:py-2.5">
-        <div class="info-trigger shrink-0">
-          <button type="button" class="info-icon-btn" aria-label="Istruzioni sessione">
-            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="12" cy="12" r="10"></circle>
-              <line x1="12" y1="16" x2="12" y2="12"></line>
-              <circle cx="12" cy="8" r="0.95" fill="currentColor" stroke="none"></circle>
-            </svg>
-          </button>
-          <div class="info-tooltip info-tooltip-left info-tooltip-up space-y-1.5" role="tooltip">
-            <p id="session-hint">Collega il dispositivo via USB o attiva il Simulatore, poi premi <strong>Avvia</strong>.</p>
-            <p><strong class="text-white">Avvia / Stop:</strong> avvia o arresta l'acquisizione live.</p>
-            <p><strong class="text-white">Calibra (10 s):</strong> acquisisce i valori di riposo per 10 secondi e poi ferma il rilevamento per permettere l'avvio manuale.</p>
-            <p><strong class="text-white">Riavvia:</strong> azzera grafici, baseline, timer, salvataggio e terminale.</p>
-            <p><strong class="text-white">Segna Domanda:</strong> inserisce un marcatore (<code class="font-mono text-amber-300">D1, D2...</code>) sui grafici e nel CSV.</p>
-          </div>
-        </div>
-
         <button id="cmd-start" type="button" class="liquid-btn liquid-btn-success cmd-btn icon-tip inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full sm:h-12 sm:w-12" data-cmd="S" data-tooltip="Avvia" aria-label="Avvia" disabled>
           <svg id="icon-play" class="h-5 w-5 sm:h-6 sm:w-6" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M7 5.14v14l11-7-11-7z"></path>
@@ -620,7 +595,138 @@
   </div>
 
   <!-- Floating Toast Container -->
-  <div id="toast-container" aria-live="polite" aria-atomic="true" class="pointer-events-none fixed right-4 bottom-5 z-50 flex max-w-[260px] flex-col items-end gap-1.5 sm:right-5 sm:bottom-6"></div>
+  <div id="toast-container" aria-live="polite" aria-atomic="true" class="pointer-events-none fixed right-4 bottom-5 z-50 flex max-w-[310px] flex-col items-end gap-2 sm:right-5 sm:bottom-6"></div>
+
+  <!-- Quick Help Guide Modal -->
+  <div id="help-modal" role="dialog" aria-modal="true" aria-labelledby="help-modal-title" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 p-4 backdrop-blur-md">
+    <div class="liquid-glass w-full max-w-xl rounded-3xl p-6 shadow-2xl">
+      <div class="mb-5 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-blue-500/20 text-blue-300" aria-hidden="true">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+              <circle cx="12" cy="17" r="0.95" fill="currentColor" stroke="none"></circle>
+            </svg>
+          </div>
+          <h3 id="help-modal-title" class="text-base font-bold text-white">Guida rapida TruthMeter</h3>
+        </div>
+        <button id="btn-help-x" type="button" class="info-icon-btn cursor-pointer" aria-label="Chiudi guida">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <ol class="mb-5 space-y-4 text-sm leading-relaxed text-slate-200">
+        <li class="flex items-start gap-3">
+          <span class="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-blue-500/25 text-xs font-bold text-blue-200">1</span>
+          <div>
+            <strong class="text-white">Collega il dispositivo:</strong> premi
+            <span class="mx-1 inline-flex items-center gap-1 rounded-full bg-blue-600 px-2.5 py-0.5 align-middle text-[11px] font-semibold text-white">
+              <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <path d="M12 2v6m0 0l3-3m-3 3L9 5M5 10h14a2 2 0 0 1 2 2v3a7 7 0 0 1-7 7h-4a7 7 0 0 1-7-7v-3a2 2 0 0 1 2-2z"></path>
+              </svg>
+              Connetti USB
+            </span>
+            con la Basys MX3 collegata, oppure prova gli scenari con
+            <span class="mx-1 inline-flex items-center gap-1 rounded-full bg-slate-800/90 px-2.5 py-0.5 align-middle text-[11px] font-semibold text-slate-100">
+              <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <rect x="2" y="3" width="20" height="14" rx="2"></rect>
+                <path d="M8 21h8m-4-4v4"></path>
+              </svg>
+              Simulatore
+            </span>.
+          </div>
+        </li>
+
+        <li class="flex items-start gap-3">
+          <span class="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-blue-500/25 text-xs font-bold text-blue-200">2</span>
+          <div>
+            <strong class="text-white">Calibra a riposo (10 s):</strong> tieni il dito fermo sul sensore e premi
+            <span class="mx-1 inline-flex items-center rounded-full bg-blue-500 px-2.5 py-0.5 align-middle text-[11px] font-semibold text-white">Calibra</span>
+            per salvare la baseline di BPM e temperatura prima delle domande.
+          </div>
+        </li>
+
+        <li class="flex items-start gap-3">
+          <span class="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-blue-500/25 text-xs font-bold text-blue-200">3</span>
+          <div>
+            <strong class="text-white">Avvia o ferma il test:</strong> premi
+            <span class="mx-1 inline-flex h-6 w-6 items-center justify-center rounded-full bg-green-600 align-middle text-white" aria-hidden="true">
+              <svg class="h-3 w-3" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5.14v14l11-7-11-7z"></path></svg>
+            </span>
+            nel dock per iniziare; diventa
+            <span class="mx-1 inline-flex h-6 w-6 items-center justify-center rounded-full bg-red-600 align-middle text-white" aria-hidden="true">
+              <svg class="h-2.5 w-2.5" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"></rect></svg>
+            </span>
+            per fermare subito, mentre
+            <span class="mx-1 inline-flex h-6 w-6 items-center justify-center rounded-full bg-slate-800/90 align-middle text-slate-100" aria-hidden="true">
+              <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+            </span>
+            azzera tutta la sessione.
+          </div>
+        </li>
+
+        <li class="flex items-start gap-3">
+          <span class="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-blue-500/25 text-xs font-bold text-blue-200">4</span>
+          <div>
+            <strong class="text-white">Segna ogni domanda:</strong> premi
+            <span class="mx-1 inline-flex items-center rounded-full bg-amber-500 px-2.5 py-0.5 align-middle text-[11px] font-semibold text-white">Segna Domanda</span>
+            mentre parli per aggiungere i riferimenti <code class="font-mono text-amber-300">D1, D2...</code> sui grafici e osservare lo Stress % nella card Stato.
+          </div>
+        </li>
+
+        <li class="flex items-start gap-3">
+          <span class="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-blue-500/25 text-xs font-bold text-blue-200">5</span>
+          <div>
+            <strong class="text-white">Rivedi ed esporta CSV:</strong> clicca un punto sui grafici per vedere il valore esatto; apri <strong class="text-white">Salvataggio</strong> e usa
+            <span class="mx-1 inline-flex h-6 w-6 items-center justify-center rounded-full bg-slate-800/90 align-middle text-slate-100" aria-hidden="true">
+              <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+            </span>
+            Scarica,
+            <span class="mx-1 inline-flex h-6 w-6 items-center justify-center rounded-full bg-slate-800/90 align-middle text-slate-100" aria-hidden="true">
+              <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path></svg>
+            </span>
+            Cancella o <span class="mx-1 inline-flex items-center rounded-full bg-slate-800/90 px-2.5 py-0.5 align-middle text-[11px] font-semibold text-slate-100">Esporta CSV</span>.
+          </div>
+        </li>
+      </ol>
+
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <button id="btn-help-tour" type="button" class="liquid-btn rounded-full px-4 py-2 text-xs font-semibold text-slate-200">Rivedi tour</button>
+        <button id="btn-help-close" type="button" class="liquid-btn liquid-btn-primary rounded-full px-5 py-2 text-sm font-semibold">Ho capito</button>
+      </div>
+
+      <div class="mt-5 border-t border-white/10 pt-3 text-center text-xs leading-relaxed text-slate-300/85">
+        <p class="font-semibold text-white">Progetto in ProMC 2026-2027</p>
+        <p>Voltjan Dollamaja · Kevin Cruzata · Natalia Cvetkov</p>
+        <p class="text-[11px] text-slate-400">Studenti I2A · SUPSI-DTI</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- First-Visit Interactive Walkthrough Spotlight -->
+  <div id="walkthrough-overlay" role="dialog" aria-modal="true" aria-labelledby="walkthrough-title" class="walkthrough-overlay hidden">
+    <div id="walkthrough-backdrop" class="fixed inset-0"></div>
+    <div id="walkthrough-spotlight" class="walkthrough-spotlight" aria-hidden="true"></div>
+    <div id="walkthrough-card" class="liquid-glass walkthrough-card rounded-3xl p-5 shadow-2xl">
+      <div class="mb-2 flex items-center justify-between gap-2">
+        <span id="walkthrough-step-badge" class="rounded-full bg-blue-500/20 px-2.5 py-0.5 text-[11px] font-bold tracking-wide text-blue-200">1 / 4</span>
+        <button id="btn-tour-skip" type="button" class="text-xs font-semibold text-slate-400 transition-colors hover:text-white">Salta</button>
+      </div>
+      <h3 id="walkthrough-title" class="text-base font-bold text-white"></h3>
+      <p id="walkthrough-desc" class="mt-1.5 text-sm leading-relaxed text-slate-200"></p>
+      <div class="mt-4 flex items-center justify-between gap-2">
+        <div id="walkthrough-dots" class="flex items-center gap-1.5" aria-hidden="true"></div>
+        <div class="flex items-center gap-2">
+          <button id="btn-tour-prev" type="button" class="liquid-btn rounded-full px-3.5 py-1.5 text-xs font-semibold text-slate-200">Indietro</button>
+          <button id="btn-tour-next" type="button" class="liquid-btn liquid-btn-primary rounded-full px-4 py-1.5 text-xs font-semibold">Avanti</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Erase Confirmation Modal -->
   <div id="erase-modal" role="dialog" aria-modal="true" aria-labelledby="erase-modal-title" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 p-4 backdrop-blur-md">
