@@ -86,7 +86,7 @@ select option {
   background: rgba(18, 30, 26, 0.62);
   border: 1px solid rgba(255, 255, 255, 0.12);
   box-shadow: 0 6px 14px rgba(0, 0, 0, 0.26);
-  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s ease, filter 0.16s ease, opacity 0.16s ease;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s cubic-bezier(0.22, 1, 0.36, 1), filter 0.22s ease, background 0.24s ease, border-color 0.24s ease, opacity 0.22s ease;
   cursor: pointer;
 }
 
@@ -196,7 +196,7 @@ select option {
   visibility: hidden;
   pointer-events: none;
   z-index: 60;
-  transition: opacity 0.14s ease, transform 0.14s ease, visibility 0.14s ease;
+  transition: opacity 0.2s cubic-bezier(0.22, 1, 0.36, 1), transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.2s ease;
 }
 
 .icon-tip[data-tooltip]:hover::after,
@@ -212,6 +212,7 @@ select option {
   border: 1px solid rgba(255, 255, 255, 0.12);
   color: rgba(226, 232, 240, 0.72);
   cursor: pointer;
+  transition: background-color 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease, color 0.2s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .sim-scenario-btn:hover {
@@ -228,7 +229,7 @@ select option {
 /* Interactive Baseline Pill Toggle */
 .baseline-toggle-pill {
   cursor: pointer;
-  transition: opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+  transition: opacity 0.22s ease, background-color 0.22s ease, border-color 0.22s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .baseline-toggle-pill[aria-pressed="false"] {
@@ -248,9 +249,9 @@ select option {
   opacity: 1;
   margin-top: 1rem;
   transition:
-    grid-template-rows 0.32s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.24s ease,
-    margin-top 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    grid-template-rows 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.28s ease,
+    margin-top 0.38s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .section-card.is-collapsed .section-body-wrap {
@@ -276,7 +277,7 @@ select option {
   border: 1px solid rgba(255, 255, 255, 0.10);
   color: rgba(226, 232, 240, 0.72);
   cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+  transition: background-color 0.22s ease, color 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .section-collapse-btn:hover {
@@ -286,7 +287,7 @@ select option {
 }
 
 .section-collapse-btn svg {
-  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .section-collapse-btn[aria-expanded="false"] svg {
@@ -308,17 +309,17 @@ select option {
   height: 22px;
   border-radius: 9999px;
   color: rgba(203, 213, 225, 0.65);
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: transparent;
+  border: none;
   cursor: help;
-  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+  transition: color 0.22s ease, background-color 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .info-trigger:hover .info-icon-btn,
 .info-trigger:focus-within .info-icon-btn {
   color: #ffffff;
-  background: rgba(59, 130, 246, 0.28);
-  border-color: rgba(96, 165, 250, 0.55);
+  background: rgba(59, 130, 246, 0.26);
+  transform: scale(1.06);
 }
 
 .info-tooltip {
@@ -343,7 +344,7 @@ select option {
   visibility: hidden;
   pointer-events: none;
   z-index: 60;
-  transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s ease;
+  transition: opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1), transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.22s ease;
 }
 
 .info-tooltip-right {
@@ -370,6 +371,10 @@ select option {
 }
 
 /* Status Pill States */
+#status-pill {
+  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
+}
+
 .status-pill-ok {
   background: rgba(22, 163, 74, 0.22);
   border-color: rgba(74, 222, 128, 0.45);
@@ -401,6 +406,10 @@ select option {
 }
 
 /* Verdict Card States (Vibrant Truth vs Possible Lie) */
+#verdict-pill {
+  transition: background 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s cubic-bezier(0.22, 1, 0.36, 1), color 0.3s ease;
+}
+
 .verdict-truth {
   background: linear-gradient(135deg, rgba(22, 163, 74, 0.86) 0%, rgba(16, 185, 129, 0.84) 100%);
   color: #ffffff;
@@ -447,8 +456,14 @@ select option {
 
 #verdict-pill:not(.verdict-idle) .info-icon-btn {
   color: rgba(255, 255, 255, 0.9);
+  background: transparent;
+  border: none;
+}
+
+#verdict-pill:not(.verdict-idle) .info-trigger:hover .info-icon-btn,
+#verdict-pill:not(.verdict-idle) .info-trigger:focus-within .info-icon-btn {
+  color: #ffffff;
   background: rgba(0, 0, 0, 0.24);
-  border-color: rgba(255, 255, 255, 0.30);
 }
 
 /* Feathered Wash Behind Start Testing Button */
@@ -490,21 +505,28 @@ select option {
   }
 }
 
-/* Smooth Startup -> Main Page Transition & Card Slide-Up */
+/* Smooth Startup -> Main Page Transition & Card Slide-and-Bounce */
 #landing-screen {
-  transition: opacity 0.36s ease, transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1), transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 #landing-screen.landing-leaving {
   opacity: 0;
-  transform: translateY(-18px) scale(0.985);
+  transform: translateY(-22px) scale(0.975);
   pointer-events: none;
 }
 
 @keyframes card-slide-up {
   0% {
     opacity: 0;
-    transform: translateY(24px) scale(0.99);
+    transform: translateY(38px) scale(0.97);
+  }
+  64% {
+    opacity: 1;
+    transform: translateY(-7px) scale(1.008);
+  }
+  82% {
+    transform: translateY(2.5px) scale(0.998);
   }
   100% {
     opacity: 1;
@@ -513,7 +535,8 @@ select option {
 }
 
 #app-dashboard.dashboard-entering .dash-anim-card {
-  animation: card-slide-up 0.54s cubic-bezier(0.22, 1, 0.36, 1) var(--stagger-delay, 0s) both;
+  animation: card-slide-up 0.74s cubic-bezier(0.22, 1, 0.36, 1) var(--stagger-delay, 0s) both;
+  will-change: transform, opacity;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -566,7 +589,7 @@ select option {
   box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
   -webkit-backdrop-filter: blur(20px) saturate(160%);
   backdrop-filter: blur(20px) saturate(160%);
-  animation: toast-slide 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: toast-slide 0.34s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @keyframes toast-slide {
@@ -608,7 +631,7 @@ select option {
   background: rgba(255, 255, 255, 0.10);
   outline: none;
   cursor: pointer;
-  transition: background-color 0.15s ease, opacity 0.15s ease;
+  transition: background-color 0.22s ease, opacity 0.22s ease, transform 0.2s ease;
 }
 
 .chart-scrollbar:disabled {
@@ -625,7 +648,7 @@ select option {
   background: rgba(226, 232, 240, 0.48);
   border: 1px solid rgba(255, 255, 255, 0.25);
   cursor: grab;
-  transition: background-color 0.15s ease;
+  transition: background-color 0.22s ease, opacity 0.22s ease, transform 0.2s ease;
 }
 
 .chart-scrollbar:not(:disabled)::-webkit-slider-thumb:hover {
@@ -639,6 +662,7 @@ select option {
   background: rgba(226, 232, 240, 0.48);
   border: 1px solid rgba(255, 255, 255, 0.25);
   cursor: grab;
+  transition: background-color 0.22s ease, opacity 0.22s ease, transform 0.2s ease;
 }
 
 canvas.is-dragging {

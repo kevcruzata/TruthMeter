@@ -167,7 +167,7 @@
     };
 
     var ppgChart = new TM.PPGChart(els.ppgCanvas, {
-      maxSamples: 400,
+      maxSamples: 800,
       maxHistory: 15000,
       autoScale: true,
       scrollbarEl: els.ppgScroll,
@@ -303,8 +303,8 @@
           els.appDashboard.classList.remove('dashboard-entering');
           ppgChart.requestDraw();
           trendChart.requestDraw();
-        }, reducedMotion ? 0 : 1100);
-      }, reducedMotion ? 0 : 340);
+        }, reducedMotion ? 0 : 1400);
+      }, reducedMotion ? 0 : 380);
     });
 
     // --- Section Collapse Manager ---

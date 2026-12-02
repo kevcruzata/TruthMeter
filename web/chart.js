@@ -272,7 +272,7 @@
     constructor(canvas, options) {
       this.canvas = canvas;
       this.options = options || {};
-      this.windowSamples = this.options.maxSamples || 400;
+      this.windowSamples = this.options.maxSamples || 800;
       this.maxSamples = this.windowSamples;
       this.maxHistory = this.options.maxHistory || 15000;
       this.autoScale = this.options.autoScale !== false;
@@ -319,7 +319,7 @@
     }
 
     setMaxSamples(count) {
-      this.windowSamples = Math.max(50, Number(count) || 400);
+      this.windowSamples = Math.max(50, Number(count) || 800);
       this.maxSamples = this.windowSamples;
       this.scrollOffset = Math.min(this.scrollOffset, this.getMaxScroll());
       this._syncScrollUI();
