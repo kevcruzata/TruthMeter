@@ -1,4 +1,4 @@
-/* Dark Mode Pure-Blur Glass Design System over Fixed bg.jpg */
+/* Dark Mode Pure-Blur Glass Design System over Viewport-Locked Neon 3D Tubes */
 
 :root {
   --glass-bg: rgba(6, 11, 9, 0.62);
@@ -9,12 +9,12 @@
 
 html,
 body {
-  background-color: #050a08;
+  background-color: #05080b;
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   color-scheme: dark;
 }
 
-/* Viewport-pinned background & main-page dark overlay (prevents mobile background scroll/jitter) */
+/* Viewport-pinned 3D tubes backdrop & main-page dark overlay (never scrolls on mobile/desktop) */
 #page-bg {
   position: fixed;
   inset: 0;
@@ -22,9 +22,17 @@ body {
   height: 100lvh;
   min-height: 100%;
   z-index: 0;
+  overflow: hidden;
   pointer-events: none;
-  background: #050a08 url('bg.jpg') center / cover no-repeat;
+  background: radial-gradient(ellipse at 50% 45%, #0c1218 0%, #05080b 65%, #020406 100%);
   transform: translate3d(0, 0, 0);
+}
+
+#bg-tubes-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
 
 #main-bg-overlay {

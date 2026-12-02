@@ -30,8 +30,10 @@
   <script src="app.js" defer></script>
 </head>
 <body class="min-h-screen font-sans text-slate-100 antialiased selection:bg-blue-500/30 selection:text-white">
-  <!-- Viewport-locked background & main-page dark overlay (never scrolls on mobile or desktop) -->
-  <div id="page-bg" aria-hidden="true"></div>
+  <!-- Viewport-locked Neon 3D Tubes background & main-page dark overlay -->
+  <div id="page-bg" aria-hidden="true">
+    <canvas id="bg-tubes-canvas"></canvas>
+  </div>
   <div id="main-bg-overlay" aria-hidden="true"></div>
 
   <!-- Initial Landing / Start Screen -->
@@ -558,7 +560,7 @@
 
     <!-- Bottom Fixed Centered Slim Control Dock -->
     <div id="control-dock-shell" class="control-dock-shell">
-      <div id="control-dock" aria-label="Controlli sessione" class="liquid-glass control-dock flex flex-wrap items-center justify-center gap-2 rounded-full px-3 py-2 sm:flex-nowrap sm:gap-2.5 sm:px-4">
+      <div id="control-dock" aria-label="Controlli sessione" class="liquid-glass control-dock flex flex-wrap items-center justify-center gap-2.5 rounded-full px-4 py-2.5 sm:flex-nowrap sm:gap-3 sm:px-5 sm:py-3">
         <div class="info-trigger shrink-0">
           <button type="button" class="info-icon-btn" aria-label="Istruzioni sessione">
             <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -642,5 +644,32 @@
       </div>
     </div>
   </div>
+
+  <!-- Interactive Neon 3D Tubes Background (threejs-components) -->
+  <script type="module">
+    (async function initTubesBackground() {
+      var canvas = document.getElementById('bg-tubes-canvas');
+      if (!canvas) return;
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        return;
+      }
+      try {
+        var mod = await import('https://cdn.jsdelivr.net/npm/threejs-components@0.0.19/build/cursors/tubes1.min.js');
+        var TubesCursor = mod && mod.default;
+        if (typeof TubesCursor !== 'function') return;
+        TubesCursor(canvas, {
+          tubes: {
+            colors: ['#f967fb', '#53bc28', '#6958d5'],
+            lights: {
+              intensity: 200,
+              colors: ['#83f36e', '#fe8a2e', '#ff008a', '#60aed5']
+            }
+          }
+        });
+      } catch (_err) {
+        // Fallback silently to CSS dark radial backdrop if offline or WebGL is unavailable
+      }
+    })();
+  </script>
 </body>
 </html>
