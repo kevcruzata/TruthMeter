@@ -143,6 +143,7 @@
       sectionFlash: document.getElementById('section-flash'),
       sectionTerminal: document.getElementById('section-terminal'),
 
+      timerIcon: document.getElementById('timer-icon'),
       heartIcon: document.getElementById('heart-icon'),
       tempIcon: document.getElementById('temp-icon'),
       kpiBpm: document.getElementById('kpi-bpm'),
@@ -291,6 +292,7 @@
         setDisconnectedStatus();
         els.heartIcon.classList.remove('heart-beating');
         if (els.tempIcon) els.tempIcon.classList.remove('temp-animating');
+        if (els.timerIcon) els.timerIcon.classList.remove('timer-running');
         if (!state.manualDisconnect) {
           appendTerminal('SYS', reason || 'Dispositivo USB disconnesso.');
           showToast(reason || 'Dispositivo USB disconnesso.', 'warning');
@@ -745,7 +747,10 @@
       if (state.session.timerId === null) {
         state.session.timerId = global.setInterval(updateTimerDisplay, 50);
       }
-      els.sessionTimerDot.className = 'h-2 w-2 rounded-full bg-green-400 shadow-[0_0_8px_rgba(74,222,128,0.85)]';
+      if (els.sessionTimerDot) {
+        els.sessionTimerDot.className = 'h-2 w-2 rounded-full bg-green-400 shadow-[0_0_8px_rgba(74,222,128,0.85)]';
+      }
+      if (els.timerIcon) els.timerIcon.classList.add('timer-running');
       els.cmdMarkQuestion.disabled = state.transport === 'none';
       updateTimerDisplay();
       syncPlayPauseButton();
@@ -760,7 +765,10 @@
         global.clearInterval(state.session.timerId);
         state.session.timerId = null;
       }
-      els.sessionTimerDot.className = 'h-2 w-2 rounded-full bg-slate-400';
+      if (els.sessionTimerDot) {
+        els.sessionTimerDot.className = 'h-2 w-2 rounded-full bg-slate-400';
+      }
+      if (els.timerIcon) els.timerIcon.classList.remove('timer-running');
       els.cmdMarkQuestion.disabled = true;
       updateTimerDisplay();
       syncPlayPauseButton();
@@ -789,7 +797,10 @@
       state.session.liveRecords = [];
       state.session.questionMarkers = [];
       state.session.pendingQuestionTag = null;
-      els.sessionTimerDot.className = 'h-2 w-2 rounded-full bg-slate-400';
+      if (els.sessionTimerDot) {
+        els.sessionTimerDot.className = 'h-2 w-2 rounded-full bg-slate-400';
+      }
+      if (els.timerIcon) els.timerIcon.classList.remove('timer-running');
       els.sessionTimer.textContent = '00:00.0';
       els.cmdMarkQuestion.disabled = true;
       syncExportButtonState();
@@ -892,7 +903,10 @@
       state.session.elapsedMs = 0;
       state.session.startPerfMs = null;
       state.session.startEpochMs = null;
-      els.sessionTimerDot.className = 'h-2 w-2 rounded-full bg-slate-400';
+      if (els.sessionTimerDot) {
+        els.sessionTimerDot.className = 'h-2 w-2 rounded-full bg-slate-400';
+      }
+      if (els.timerIcon) els.timerIcon.classList.remove('timer-running');
       els.sessionTimer.textContent = '00:00.0';
       els.cmdMarkQuestion.disabled = true;
 

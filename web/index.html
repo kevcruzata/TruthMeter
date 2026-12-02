@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TruthMeter — Macchina della verità</title>
+  <title>TruthMeter: Macchina della verità</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -35,7 +35,9 @@
   <div id="main-bg-overlay" aria-hidden="true"></div>
 
   <!-- Initial Landing / Start Screen -->
-  <section id="landing-screen" class="relative z-10 flex min-h-screen flex-col items-center justify-center px-4 py-10">
+  <section id="landing-screen" class="relative z-10 flex min-h-screen flex-col items-center justify-between px-4 py-8">
+    <div class="flex-1" aria-hidden="true"></div>
+
     <div class="flex w-full max-w-3xl flex-col items-center justify-center text-center">
       <img
         src="tm_title.svg"
@@ -54,6 +56,14 @@
           <span>Inizia il test</span>
         </button>
       </div>
+    </div>
+
+    <div class="flex flex-1 items-end justify-center pt-8">
+      <footer class="text-center text-xs leading-relaxed font-medium text-slate-300/80">
+        Progetto in ProMC 2026-2027<br>
+        Voltjan Dollamaja · Kevin Cruzata · Natalia Cvetkov<br>
+        Studenti I2A · SUPSI-DTI
+      </footer>
     </div>
   </section>
 
@@ -83,7 +93,7 @@
           <div class="relative inline-flex items-start">
             <img
               src="tm_title.svg"
-              alt="TruthMeter — Macchina della verità"
+              alt="TruthMeter: Macchina della verità"
               class="max-h-11 w-auto select-none object-contain drop-shadow-[0_10px_22px_rgba(0,0,0,0.75)] sm:max-h-14"
             >
             <div class="info-trigger absolute -top-1 -right-6">
@@ -95,10 +105,15 @@
                 </svg>
               </button>
               <div class="info-tooltip info-tooltip-xl-left space-y-1.5" role="tooltip">
-                <p><strong class="text-white">Scheda di sviluppo:</strong> Digilent Basys MX3 — gestisce acquisizione sensori e trasmissione dati USB-UART verso il PC.</p>
-                <p><strong class="text-white">Microcontrollore:</strong> Microchip PIC32MX370F512L — elabora segnali ADC/I²C e calcola BPM e temperatura.</p>
-                <p><strong class="text-white">Accelerometro integrato:</strong> NXP MMA8652FCR1 (3 assi, I²C) — rileva i movimenti della mano per segnalare misure disturbate.</p>
+                <p><strong class="text-white">Scheda di sviluppo:</strong> Digilent Basys MX3, gestisce acquisizione sensori e trasmissione dati USB-UART verso il PC.</p>
+                <p><strong class="text-white">Microcontrollore:</strong> Microchip PIC32MX370F512L, elabora segnali ADC/I²C e calcola BPM e temperatura.</p>
+                <p><strong class="text-white">Accelerometro integrato:</strong> NXP MMA8652FCR1 (3 assi, I²C), rileva i movimenti della mano per segnalare misure disturbate.</p>
                 <p><strong class="text-white">Comunicazione UART:</strong> 115200 baud (8N1, 50 Hz) via USB-Seriale.</p>
+                <div class="border-t border-white/10 pt-1.5 text-[11px] text-slate-300/90">
+                  <p class="font-semibold text-white">Progetto in ProMC 2026-2027</p>
+                  <p>Voltjan Dollamaja · Kevin Cruzata · Natalia Cvetkov</p>
+                  <p class="text-slate-400">Studenti I2A · SUPSI-DTI</p>
+                </div>
               </div>
             </div>
           </div>
@@ -196,21 +211,18 @@
         <!-- 1. Timer Sessione -->
         <article id="section-timer" data-section="timer" class="liquid-glass section-card dash-anim-card vital-card-timer relative flex flex-col items-center justify-center rounded-3xl px-3 py-3 sm:px-3.5 sm:py-3.5" style="--stagger-delay: 0.14s">
           <div class="mx-auto flex items-center justify-center gap-2.5 sm:gap-3">
-            <div class="flex shrink-0 items-center justify-center text-white/95 drop-shadow-[0_6px_14px_rgba(0,0,0,0.28)]" aria-hidden="true">
-              <svg class="h-8 w-8 xl:h-9 xl:w-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <div id="timer-icon" class="flex shrink-0 items-center justify-center text-white/95 drop-shadow-[0_6px_14px_rgba(0,0,0,0.28)]" aria-hidden="true">
+              <svg class="h-9 w-9 xl:h-10 xl:w-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="13" r="8"></circle>
-                <path d="M12 9v4l2.5 1.5"></path>
+                <line class="timer-hand" x1="12" y1="13" x2="12" y2="8.5"></line>
+                <circle cx="12" cy="13" r="1" fill="currentColor" stroke="none"></circle>
                 <path d="M9 2h6"></path>
                 <path d="M12 2v3"></path>
               </svg>
             </div>
 
             <div class="flex flex-col items-center justify-center text-center">
-              <span id="session-timer" class="tabular font-mono text-xl font-extrabold leading-none tracking-tight text-white sm:text-2xl xl:text-[1.6rem]">00:00.0</span>
-              <span id="session-timer-pill" class="liquid-pill mt-1.5 inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-medium text-white/90" title="Cronometro sessione (MM:SS.d)">
-                <span id="session-timer-dot" class="h-2 w-2 rounded-full bg-slate-400"></span>
-                <span>Timer</span>
-              </span>
+              <span id="session-timer" class="tabular font-mono text-2xl font-extrabold leading-none tracking-tight text-white sm:text-3xl xl:text-[1.95rem]">00:00.0</span>
             </div>
           </div>
         </article>
@@ -242,7 +254,7 @@
               </svg>
             </button>
             <div class="info-tooltip info-tooltip-right space-y-1.5" role="tooltip">
-              <p><strong class="text-white">B29</strong> – Heartbeat Sensor (sensore ottico analogico).</p>
+              <p><strong class="text-white">B29 (Heartbeat Sensor):</strong> sensore ottico analogico.</p>
               <p>Misura i battiti al minuto (BPM) dal flusso sanguigno sul dito; un aumento rispetto alla baseline può indicare stress.</p>
             </div>
           </div>
@@ -277,7 +289,7 @@
               </svg>
             </button>
             <div class="info-tooltip info-tooltip-right space-y-1.5" role="tooltip">
-              <p><strong class="text-white">B31</strong> – NTC 10k (termistore analogico).</p>
+              <p><strong class="text-white">B31 (NTC 10k):</strong> termistore analogico.</p>
               <p>Misura la temperatura cutanea del dito (°C); un lieve calo sotto la baseline riflette vasocostrizione da stress.</p>
             </div>
           </div>
@@ -303,7 +315,7 @@
                 </button>
                 <div class="info-tooltip space-y-1.5" role="tooltip">
                   <p>Mostra in tempo reale l'onda ottica PPG grezza (ADC 0–1023) del battito sul dito.</p>
-                  <p><strong class="text-white">B29 – Heartbeat Sensor:</strong> cattura la forma dell'impulso cardiaco.</p>
+                  <p><strong class="text-white">B29 (Heartbeat Sensor):</strong> cattura la forma dell'impulso cardiaco.</p>
                   <p><strong class="text-white">MMA8652FCR1 (I²C):</strong> evidenzia artefatti dovuti al movimento della mano.</p>
                 </div>
               </div>
@@ -542,11 +554,6 @@
         </div>
       </article>
     </main>
-
-      <!-- Single-line Centered Footer Credits -->
-      <footer class="dash-anim-card mt-4 pb-1 text-center text-xs font-medium text-slate-300/75" style="--stagger-delay: 0.50s">
-        Progetto in ProMC 2026-2027 <br> Voltjan Dollamaja · Kevin Cruzata · Natalia Cvetkov <br> Studenti I2A · SUPSI-DTI
-      </footer>
     </div>
 
     <!-- Bottom Fixed Centered Slim Control Dock -->

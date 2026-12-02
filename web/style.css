@@ -472,27 +472,49 @@ select option {
   transform: translateY(0);
 }
 
-/* Fixed Top Header (transparent at rest, frosted blur when scrolling body) */
+/* Fixed Top Header (transparent at rest, feathered blur gradient at bottom when scrolling body) */
 .main-header {
-  background-color: rgba(6, 11, 9, 0);
-  border-bottom: 1px solid transparent;
-  box-shadow: none;
-  -webkit-backdrop-filter: blur(0px);
-  backdrop-filter: blur(0px);
-  transition:
-    background-color 0.32s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.32s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.32s cubic-bezier(0.22, 1, 0.36, 1),
-    -webkit-backdrop-filter 0.32s cubic-bezier(0.22, 1, 0.36, 1),
-    backdrop-filter 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  isolation: isolate;
 }
 
-.main-header.is-scrolled {
-  background-color: rgba(6, 11, 9, 0.72);
-  border-bottom-color: rgba(255, 255, 255, 0.08);
-  box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.52);
-  -webkit-backdrop-filter: blur(24px) saturate(150%);
-  backdrop-filter: blur(24px) saturate(150%);
+.main-header::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: calc(100% + 28px);
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    rgba(5, 10, 8, 0.86) 0%,
+    rgba(5, 10, 8, 0.60) 52%,
+    rgba(5, 10, 8, 0.22) 78%,
+    rgba(5, 10, 8, 0) 100%
+  );
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  backdrop-filter: blur(22px) saturate(145%);
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 54%,
+    rgba(0, 0, 0, 0.55) 76%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 54%,
+    rgba(0, 0, 0, 0.55) 76%,
+    transparent 100%
+  );
+  opacity: 0;
+  transition: opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.main-header.is-scrolled::before {
+  opacity: 1;
 }
 
 /* Bottom Fixed Centered Control Dock (blur + subtle shadow + top-left .liquid-glass reflection) */
@@ -804,7 +826,7 @@ body.is-transitioning {
 @media (prefers-reduced-motion: reduce) {
   #main-bg-overlay,
   #landing-screen,
-  .main-header,
+  .main-header::before,
   .sim-select-wrap,
   .stress-bg-fill,
   .section-body-wrap {
@@ -813,10 +835,25 @@ body.is-transitioning {
   #app-dashboard.dashboard-entering .dash-anim-card,
   #app-dashboard.dashboard-entering .main-header,
   #app-dashboard.dashboard-entering .control-dock,
+  .timer-running .timer-hand,
   .heart-beating svg,
   .temp-animating .temp-mercury {
     animation: none;
   }
+}
+
+/* Stopwatch Hand Sweep Animation (matches heart-beating / temp-animating pattern) */
+.timer-hand {
+  transform-origin: 12px 13px;
+}
+
+.timer-running .timer-hand {
+  animation: timer-sweep 2.4s linear infinite;
+}
+
+@keyframes timer-sweep {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }
 
 /* Heartbeat Animation */
