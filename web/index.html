@@ -73,36 +73,38 @@
 
     <!-- Top Bar (No Card Background): Titolo -> Connetti -> Controlli -->
     <header class="dash-anim-card relative z-40 mb-6 flex flex-col px-1 py-1" style="--stagger-delay: 0.04s">
-      <div class="flex flex-wrap items-center justify-center gap-x-6 gap-y-4 xl:flex-nowrap xl:justify-between">
-        <!-- Left: Title SVG + Hardware Info (i) + Subtitle -->
-        <div class="flex w-full flex-col items-center text-center xl:w-auto xl:items-start xl:text-left">
-          <div class="relative inline-flex items-start">
-            <img
-              src="tm_title.svg"
-              alt="TruthMeter — Macchina della verità"
-              class="max-h-14 w-auto select-none object-contain drop-shadow-[0_10px_22px_rgba(0,0,0,0.75)] sm:max-h-16"
-            >
-            <div class="info-trigger absolute -top-1 -right-6">
-              <button type="button" class="info-icon-btn" aria-label="Specifiche hardware Basys MX3">
-                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <circle cx="12" cy="12" r="10"></circle>
-                  <line x1="12" y1="16" x2="12" y2="12"></line>
-                  <circle cx="12" cy="8" r="0.95" fill="currentColor" stroke="none"></circle>
-                </svg>
-              </button>
-              <div class="info-tooltip info-tooltip-xl-left space-y-1.5" role="tooltip">
-                <p><strong class="text-white">Scheda di sviluppo:</strong> Digilent Basys MX3 — gestisce acquisizione sensori e trasmissione dati USB-UART verso il PC.</p>
-                <p><strong class="text-white">Microcontrollore:</strong> Microchip PIC32MX370F512L — elabora segnali ADC/I²C e calcola BPM e temperatura.</p>
-                <p><strong class="text-white">Accelerometro integrato:</strong> NXP MMA8652FCR1 (3 assi, I²C) — rileva i movimenti della mano per segnalare misure disturbate.</p>
+      <div class="grid grid-cols-1 items-center gap-4 lg:grid-cols-2">
+        <!-- Top Left Column (aligns directly over Status card): larger Title/Logo on left, Connetti/Sim centered mobile / right-aligned desktop -->
+        <div class="flex flex-col items-center justify-center gap-4 md:flex-row md:items-center md:justify-between">
+          <!-- Left: Larger Title SVG + Hardware Info (i) + Subtitle -->
+          <div class="flex flex-col items-center text-center md:items-start md:text-left">
+            <div class="relative inline-flex items-start">
+              <img
+                src="tm_title.svg"
+                alt="TruthMeter — Macchina della verità"
+                class="max-h-16 w-auto select-none object-contain drop-shadow-[0_10px_22px_rgba(0,0,0,0.75)] sm:max-h-[4.75rem]"
+              >
+              <div class="info-trigger absolute -top-1 -right-6">
+                <button type="button" class="info-icon-btn" aria-label="Specifiche hardware Basys MX3">
+                  <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="12" y1="16" x2="12" y2="12"></line>
+                    <circle cx="12" cy="8" r="0.95" fill="currentColor" stroke="none"></circle>
+                  </svg>
+                </button>
+                <div class="info-tooltip info-tooltip-xl-left space-y-1.5" role="tooltip">
+                  <p><strong class="text-white">Scheda di sviluppo:</strong> Digilent Basys MX3 — gestisce acquisizione sensori e trasmissione dati USB-UART verso il PC.</p>
+                  <p><strong class="text-white">Microcontrollore:</strong> Microchip PIC32MX370F512L — elabora segnali ADC/I²C e calcola BPM e temperatura.</p>
+                  <p><strong class="text-white">Accelerometro integrato:</strong> NXP MMA8652FCR1 (3 assi, I²C) — rileva i movimenti della mano per segnalare misure disturbate.</p>
+                  <p><strong class="text-white">Comunicazione UART:</strong> 115200 baud (8N1, 50 Hz) via USB-Seriale.</p>
+                </div>
               </div>
             </div>
+            <p class="font-poppins mt-0.5 text-xs font-medium tracking-[0.16em] text-slate-100/90 uppercase drop-shadow-[0_2px_6px_rgba(0,0,0,0.85)] sm:text-[13px]">Macchina della verità</p>
           </div>
-          <p class="font-poppins mt-0.5 text-[11px] font-medium tracking-[0.16em] text-slate-100/90 uppercase drop-shadow-[0_2px_6px_rgba(0,0,0,0.85)] sm:text-xs">Macchina della verità</p>
-        </div>
 
-        <!-- Center: Connetti USB + Simulatore, Baud + Status -->
-        <div class="flex w-full flex-wrap items-center justify-center gap-3 xl:w-auto">
-          <div class="flex flex-col items-center gap-1.5">
+          <!-- Right of top-left column (centered on mobile, right-aligned on desktop): Connetti USB + Simulatore -->
+          <div class="flex flex-col items-center gap-1.5 md:items-end">
             <button id="btn-connect" type="button" class="liquid-btn liquid-btn-primary inline-flex items-center gap-2 rounded-full px-5 py-2 text-sm font-semibold">
               <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <path d="M12 2v6m0 0l3-3m-3 3L9 5M5 10h14a2 2 0 0 1 2 2v3a7 7 0 0 1-7 7h-4a7 7 0 0 1-7-7v-3a2 2 0 0 1 2-2z"></path>
@@ -118,25 +120,10 @@
               <span id="btn-simulator-label">Simulatore</span>
             </button>
           </div>
-
-          <div class="flex flex-col items-start gap-1.5">
-            <div class="liquid-pill flex items-center gap-2 rounded-full px-3 py-1 text-xs font-medium text-slate-200">
-              <label for="baud-select" class="text-slate-400">Baud</label>
-              <select id="baud-select" aria-label="Seleziona Baud Rate" class="cursor-pointer bg-transparent font-semibold text-white outline-none disabled:cursor-not-allowed disabled:opacity-50">
-                <option value="9600">9600</option>
-                <option value="115200" selected>115200</option>
-              </select>
-            </div>
-
-            <div id="status-pill" role="status" aria-live="polite" class="liquid-pill status-pill-idle inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold">
-              <span id="status-dot" class="h-2.5 w-2.5 rounded-full bg-slate-400"></span>
-              <span id="status-label">Disconnesso</span>
-            </div>
-          </div>
         </div>
 
-        <!-- Right: Session Controls (Play/Pause, Stop, Calibra, Segna Domanda, Timer + Riavvia + Info) -->
-        <div aria-label="Controlli sessione" class="flex flex-wrap items-center justify-center gap-2.5 xl:justify-end">
+        <!-- Top Right Column: Session Controls (Play/Pause, Stop, Calibra, Segna Domanda, Timer + Riavvia + Info) -->
+        <div aria-label="Controlli sessione" class="flex flex-wrap items-center justify-center gap-2.5 lg:justify-end">
           <button id="cmd-start" type="button" class="liquid-btn liquid-btn-success cmd-btn icon-tip inline-flex h-14 w-14 items-center justify-center rounded-full" data-cmd="S" data-tooltip="Avvia" aria-label="Avvia" disabled>
             <svg id="icon-play" class="h-6 w-6" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path d="M7 5.14v14l11-7-11-7z"></path>
@@ -160,6 +147,15 @@
             <button id="cmd-mark-question" type="button" class="liquid-btn liquid-btn-amber inline-flex h-7 items-center gap-1 rounded-full px-3 text-xs font-semibold" title="Inserisci un marcatore domanda (D1, D2...) sul grafico e nel CSV" disabled>
               <span>Segna Domanda</span>
             </button>
+            <div id="simulator-strip" aria-label="Scenari simulatore" class="sim-select-wrap">
+              <select id="sim-scenario-select" aria-label="Seleziona scenario simulatore" title="Scenario simulatore" class="liquid-pill liquid-select sim-scenario-select h-7 cursor-pointer rounded-full text-xs font-semibold outline-none" disabled>
+                <option value="normal" selected>Calma</option>
+                <option value="mild_stress">Stress Lieve</option>
+                <option value="stress_lie">Stress / Bugia</option>
+                <option value="cold_temp">Mano Fredda</option>
+                <option value="motion">Movimento</option>
+              </select>
+            </div>
           </div>
 
           <div id="session-timer-pill" class="liquid-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold text-slate-200" title="Cronometro sessione (MM:SS.d)">
@@ -192,59 +188,49 @@
           </div>
         </div>
       </div>
-
-      <!-- Simulator Scenarios (smooth accordion expansion when Simulator is active) -->
-      <div id="simulator-strip" aria-label="Scenari simulatore" class="sim-strip-wrap">
-        <div class="sim-strip-inner">
-          <div class="flex flex-wrap items-center justify-center gap-2 pt-2 xl:justify-end">
-            <span class="mr-1 text-xs font-semibold text-blue-300 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">Scenario:</span>
-            <button type="button" class="sim-scenario-btn active rounded-full px-3 py-1 text-xs font-semibold" data-scenario="normal">Calma</button>
-            <button type="button" class="sim-scenario-btn rounded-full px-3 py-1 text-xs font-semibold" data-scenario="mild_stress">Stress Lieve</button>
-            <button type="button" class="sim-scenario-btn rounded-full px-3 py-1 text-xs font-semibold" data-scenario="stress_lie">Stress / Bugia</button>
-            <button type="button" class="sim-scenario-btn rounded-full px-3 py-1 text-xs font-semibold" data-scenario="cold_temp">Mano Fredda</button>
-            <button type="button" class="sim-scenario-btn rounded-full px-3 py-1 text-xs font-semibold" data-scenario="motion">Movimento</button>
-          </div>
-        </div>
-      </div>
     </header>
 
     <!-- Status + Vitals Row: Stato (left) | Heart & Temperature Cards (right) -->
     <div class="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-2">
       <!-- Left: Prominent Stato / Verdetto Card -->
       <div id="verdict-pill" role="status" aria-live="polite" class="liquid-glass section-card dash-anim-card verdict-idle flex flex-col justify-between gap-3.5 rounded-3xl px-5 py-4 sm:px-6 sm:py-5" style="--stagger-delay: 0.10s">
-        <div class="flex items-center justify-between gap-3">
+        <div class="pointer-events-none absolute inset-0 z-0 overflow-hidden rounded-3xl" aria-hidden="true">
+          <div id="stress-bar-fill" class="stress-bg-fill h-full w-0"></div>
+        </div>
+
+        <div class="relative z-10 flex items-start justify-between gap-3">
           <div class="flex min-w-0 items-center gap-3">
             <span id="verdict-dot" class="h-4 w-4 shrink-0 rounded-full bg-slate-400"></span>
-            <span id="verdict-label" class="text-xl font-extrabold leading-tight tracking-tight sm:text-2xl xl:text-[1.65rem]">In attesa</span>
+            <div class="flex min-w-0 flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+              <span id="verdict-label" class="text-xl font-extrabold leading-tight tracking-tight sm:text-2xl xl:text-[1.65rem]">Disconnesso</span>
+              <span id="verdict-sublabel" class="hidden font-sans text-xs font-medium italic tracking-normal opacity-80 sm:text-sm"></span>
+            </div>
           </div>
 
-          <div class="info-trigger shrink-0">
-            <button type="button" class="info-icon-btn" aria-label="Significato delle soglie di stress">
-              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="12" cy="12" r="10"></circle>
-                <line x1="12" y1="16" x2="12" y2="12"></line>
-                <circle cx="12" cy="8" r="0.95" fill="currentColor" stroke="none"></circle>
-              </svg>
-            </button>
-            <div class="info-tooltip info-tooltip-right space-y-1.5" role="tooltip">
-              <p><strong class="text-white">Soglia BPM:</strong> aumento dei battiti rispetto alla baseline (peso 70%). Deve mantenersi per almeno <strong>2 secondi</strong> consecutivi per attivare <em>Bugia / Stress Rilevato</em>.</p>
-              <p><strong class="text-white">Soglia Temp:</strong> calo della temperatura cutanea sotto la baseline per vasocostrizione da stress (peso 30%); se raggiunto, attiva il verdetto di stress.</p>
-              <p><strong class="text-white">Filtro artefatti:</strong> se l'accelerometro rileva movimento (&gt; 0.12 g, STATO 4), il calcolo viene sospeso per evitare falsi positivi.</p>
+          <div class="flex shrink-0 items-start gap-3">
+            <div id="stress-meter" class="flex flex-col items-end text-right">
+              <span id="stress-score-label" class="tabular text-3xl font-extrabold leading-none tracking-tight sm:text-4xl">--%</span>
+              <span class="mt-1 text-[10px] font-semibold uppercase tracking-[0.14em] opacity-80">Stress</span>
+            </div>
+
+            <div class="info-trigger mt-0.5 shrink-0">
+              <button type="button" class="info-icon-btn" aria-label="Significato delle soglie di stress">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <line x1="12" y1="16" x2="12" y2="12"></line>
+                  <circle cx="12" cy="8" r="0.95" fill="currentColor" stroke="none"></circle>
+                </svg>
+              </button>
+              <div class="info-tooltip info-tooltip-right space-y-1.5" role="tooltip">
+                <p><strong class="text-white">Soglia BPM:</strong> aumento dei battiti rispetto alla baseline (peso 70%). Deve mantenersi per almeno <strong>2 secondi</strong> consecutivi per attivare <em>Bugia / Stress Rilevato</em>.</p>
+                <p><strong class="text-white">Soglia Temp:</strong> calo della temperatura cutanea sotto la baseline per vasocostrizione da stress (peso 30%); se raggiunto, attiva il verdetto di stress.</p>
+                <p><strong class="text-white">Filtro artefatti:</strong> se l'accelerometro rileva movimento (&gt; 0.12 g, STATO 4), il calcolo viene sospeso per evitare falsi positivi.</p>
+              </div>
             </div>
           </div>
         </div>
 
-        <div id="stress-meter" class="flex flex-col gap-1.5">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-[11px] font-semibold uppercase tracking-wider opacity-75">Indice di Stress</span>
-            <span id="stress-score-label" class="tabular text-sm font-extrabold opacity-95">Stress: --%</span>
-          </div>
-          <div class="h-2.5 w-full overflow-hidden rounded-full bg-black/30" aria-hidden="true">
-            <div id="stress-bar-fill" class="h-full w-0 rounded-full bg-white/95 transition-all duration-300"></div>
-          </div>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2">
+        <div class="relative z-10 flex flex-wrap items-center gap-2">
           <div class="liquid-pill flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium text-slate-200">
             <label for="threshold-select" class="text-slate-400">Soglia</label>
             <select id="threshold-select" aria-label="Seleziona soglia BPM per stress" class="liquid-select liquid-select-compact cursor-pointer bg-transparent font-semibold text-white outline-none">

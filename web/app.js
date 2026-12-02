@@ -3,10 +3,13 @@
 
   var TruthMeter = (global.TruthMeter = global.TruthMeter || {});
 
+  var DEFAULT_BAUD_RATE = 115200;
+
   // Exact PIC32 (mplab/src/main.c) state machine mapping (0-4)
   var STATUS_INFO = {
     0: {
-      label: 'In attesa · Pronto',
+      label: 'In attesa',
+      sublabel: 'Pronto',
       hint: 'Premi Calibra (10 s) oppure Avvia per iniziare il test.',
       pillClass: 'status-pill-idle',
       dotClass: 'bg-slate-400',
@@ -15,6 +18,7 @@
     },
     1: {
       label: 'Calibrazione',
+      sublabel: '',
       hint: 'Calibrazione baseline in corso (10 s)... tieni fermo il dito.',
       pillClass: 'status-pill-cal',
       dotClass: 'bg-blue-400 shadow-[0_0_8px_rgba(96,165,250,0.85)]',
@@ -22,7 +26,8 @@
       tagClass: 'bg-blue-500/20 text-blue-300'
     },
     2: {
-      label: 'Calma / Verità',
+      label: 'Calma',
+      sublabel: 'Verità',
       hint: 'Test live attivo: segnale regolare entro le soglie.',
       pillClass: 'status-pill-ok',
       dotClass: 'bg-green-400 shadow-[0_0_8px_rgba(74,222,128,0.85)]',
@@ -30,7 +35,8 @@
       tagClass: 'bg-green-500/20 text-green-300'
     },
     3: {
-      label: 'Stress / Bugia',
+      label: 'Stress',
+      sublabel: 'Bugia',
       hint: 'Test live attivo: rilevato stress fisiologico sopra soglia.',
       pillClass: 'status-pill-stress',
       dotClass: 'bg-red-400 shadow-[0_0_8px_rgba(248,113,113,0.9)]',
@@ -39,6 +45,7 @@
     },
     4: {
       label: 'Movimento',
+      sublabel: '',
       hint: 'Artefatto motorio (> 0.12 g sull\'accelerometro I2C): calcolo stress sospeso, tieni fermo il dito.',
       pillClass: 'status-pill-motion',
       dotClass: 'bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.85)]',
@@ -100,6 +107,7 @@
       statusPill: document.getElementById('status-pill'),
       statusDot: document.getElementById('status-dot'),
       statusLabel: document.getElementById('status-label'),
+      statusSublabel: document.getElementById('status-sublabel'),
       browserWarning: document.getElementById('browser-warning'),
 
       cmdButtons: Array.prototype.slice.call(document.querySelectorAll('.cmd-btn')),
@@ -118,6 +126,7 @@
       verdictPill: document.getElementById('verdict-pill'),
       verdictDot: document.getElementById('verdict-dot'),
       verdictLabel: document.getElementById('verdict-label'),
+      verdictSublabel: document.getElementById('verdict-sublabel'),
       stressScoreLabel: document.getElementById('stress-score-label'),
       stressBarFill: document.getElementById('stress-bar-fill'),
       thresholdSelect: document.getElementById('threshold-select'),
@@ -125,6 +134,7 @@
       sessionHint: document.getElementById('session-hint'),
 
       simStrip: document.getElementById('simulator-strip'),
+      simScenarioSelect: document.getElementById('sim-scenario-select'),
       simScenarioBtns: Array.prototype.slice.call(document.querySelectorAll('.sim-scenario-btn')),
 
       sectionCollapseBtns: Array.prototype.slice.call(document.querySelectorAll('[data-collapse-section]')),
@@ -199,6 +209,8 @@
       lastStatus: 0,
       lastSample: null,
       lastTrendPushAt: 0,
+      chartsFrozen: true,
+      manualDisconnect: false,
       lieBpmThreshold: 10,
       lieTempThreshold: 0.3,
       bpmOverThresholdSince: null,
@@ -249,9 +261,11 @@
     var serialManager = new TM.SerialManager({
       onConnect: function (info) {
         state.transport = 'serial';
+        state.chartsFrozen = true;
         parser.reset();
         updateConnectionUI();
         updateSystemStatus(0);
+        setVerdict('idle', 'In attesa', null, 'Pronto');
         appendTerminal('SYS', 'Porta seriale aperta a ' + info.baudRate + ' baud (8N1).');
         showToast('Basys MX3 connessa (' + info.baudRate + ' baud).', 'success');
       },
@@ -266,6 +280,7 @@
         if (state.transport === 'serial') {
           state.transport = 'none';
         }
+        state.chartsFrozen = true;
         clearCalibrationAutoStopTimer();
         pauseSessionTimer();
         state.lastSample = null;
@@ -274,8 +289,10 @@
         setDisconnectedStatus();
         els.heartIcon.classList.remove('heart-beating');
         if (els.tempIcon) els.tempIcon.classList.remove('temp-animating');
-        appendTerminal('SYS', reason || 'Dispositivo USB disconnesso.');
-        showToast(reason || 'Dispositivo USB disconnesso.', 'warning');
+        if (!state.manualDisconnect) {
+          appendTerminal('SYS', reason || 'Dispositivo USB disconnesso.');
+          showToast(reason || 'Dispositivo USB disconnesso.', 'warning');
+        }
       }
     });
 
@@ -409,7 +426,18 @@
       }, 4200);
     }
 
-    function setVerdict(kind, text, stressScore) {
+    function setSublabel(el, subText) {
+      if (!el) return;
+      if (subText) {
+        el.textContent = subText;
+        el.classList.remove('hidden');
+      } else {
+        el.textContent = '';
+        el.classList.add('hidden');
+      }
+    }
+
+    function setVerdict(kind, text, stressScore, subText) {
       var pillMap = {
         truth: 'verdict-truth',
         lie: 'verdict-lie',
@@ -428,44 +456,57 @@
       els.verdictPill.classList.add(pillMap[kind] || 'verdict-idle');
       els.verdictDot.className = 'h-4 w-4 shrink-0 rounded-full ' + (dotMap[kind] || 'bg-slate-400');
       els.verdictLabel.textContent = text;
+      setSublabel(els.verdictSublabel, subText);
 
       if (typeof stressScore === 'number' && Number.isFinite(stressScore)) {
         var pct = Math.max(0, Math.min(100, Math.round(stressScore)));
-        els.stressScoreLabel.textContent = 'Stress: ' + pct + '%';
+        els.stressScoreLabel.textContent = pct + '%';
         els.stressBarFill.style.width = pct + '%';
+        els.stressBarFill.classList.toggle('is-active', pct > 0);
+        els.stressBarFill.classList.toggle('is-full', pct >= 100);
       } else {
-        els.stressScoreLabel.textContent = 'Stress: --%';
+        els.stressScoreLabel.textContent = '--%';
         els.stressBarFill.style.width = '0%';
+        els.stressBarFill.classList.remove('is-active', 'is-full');
       }
     }
 
     function updateVerdict(sample, nowMs) {
       var now = typeof nowMs === 'number' ? nowMs : Date.now();
-      if (!sample || state.transport === 'none' || sample.status === 0) {
+      if (state.transport === 'none') {
         state.bpmOverThresholdSince = null;
-        setVerdict('idle', state.baseline.locked ? 'Pronto (Baseline salvata)' : 'In attesa', null);
+        setVerdict('idle', 'Disconnesso', null);
+        return false;
+      }
+      if (!sample || sample.status === 0) {
+        state.bpmOverThresholdSince = null;
+        if (state.baseline.locked) {
+          setVerdict('idle', 'Pronto', null, 'Baseline salvata');
+        } else {
+          setVerdict('idle', 'In attesa', null, 'Pronto');
+        }
         return false;
       }
       if (sample.status === 1) {
         state.bpmOverThresholdSince = null;
         var rem = getCalibrationRemainingSec();
-        setVerdict('cal', rem !== null ? ('Calibrazione (' + rem + 's)') : 'Calibrazione', null);
+        setVerdict('cal', 'Calibrazione', null, rem !== null ? (rem + 's') : null);
         return false;
       }
       if (sample.status === 4) {
         state.bpmOverThresholdSince = null;
-        setVerdict('motion', 'Misura disturbata - ricalibra', null);
+        setVerdict('motion', 'Misura disturbata', null, 'ricalibra');
         return false;
       }
 
       if (state.baseline.bpm === null || state.baseline.temp === null) {
         state.bpmOverThresholdSince = null;
         if (sample.status === 3) {
-          setVerdict('lie', 'Stress Rilevato - Bugia', 100);
+          setVerdict('lie', 'Stress Rilevato', 100, 'Bugia');
           return true;
         }
         if (sample.status === 2) {
-          setVerdict('truth', 'Calma - Verità', 0);
+          setVerdict('truth', 'Calma', 0, 'Verità');
           return false;
         }
         setVerdict('idle', 'In attesa', null);
@@ -490,20 +531,27 @@
       var isLie = sample.status === 3 || bpmSustained || tempExceeded;
 
       if (isLie) {
-        setVerdict('lie', 'Stress Rilevato - Bugia', Math.max(stressScore, sample.status === 3 ? 75 : 0));
+        setVerdict('lie', 'Stress Rilevato', Math.max(stressScore, sample.status === 3 ? 75 : 0), 'Bugia');
       } else {
-        setVerdict('truth', 'Calma - Verità', stressScore);
+        setVerdict('truth', 'Calma', stressScore, 'Verità');
       }
       return sample.status === 3 || bpmExceeded || tempExceeded;
     }
 
     function setDisconnectedStatus() {
       state.bpmOverThresholdSince = null;
-      els.statusPill.className = 'liquid-pill status-pill-idle inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold';
-      els.statusDot.className = 'h-2.5 w-2.5 rounded-full bg-slate-400';
-      els.statusLabel.textContent = 'Disconnesso';
+      if (els.statusPill) {
+        els.statusPill.className = 'liquid-pill status-pill-idle inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold';
+      }
+      if (els.statusDot) {
+        els.statusDot.className = 'h-2.5 w-2.5 rounded-full bg-slate-400';
+      }
+      if (els.statusLabel) {
+        els.statusLabel.textContent = 'Disconnesso';
+      }
+      setSublabel(els.statusSublabel, '');
       els.sessionHint.innerHTML = 'Collega il dispositivo via USB o attiva il Simulatore, poi premi <strong>Avvia</strong>.';
-      setVerdict('idle', 'In attesa', null);
+      setVerdict('idle', 'Disconnesso', null);
     }
 
     function updateSystemStatus(statusCode) {
@@ -512,23 +560,37 @@
         return;
       }
       if (statusCode === 0 && state.baseline.locked && !state.baseline.calibrating) {
-        els.statusPill.className = 'liquid-pill status-pill-idle inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold';
-        els.statusDot.className = 'h-2.5 w-2.5 rounded-full bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.85)]';
-        els.statusLabel.textContent = 'Pronto (Baseline salvata)';
+        if (els.statusPill) {
+          els.statusPill.className = 'liquid-pill status-pill-idle inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold';
+        }
+        if (els.statusDot) {
+          els.statusDot.className = 'h-2.5 w-2.5 rounded-full bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.85)]';
+        }
+        if (els.statusLabel) {
+          els.statusLabel.textContent = 'Pronto';
+        }
+        setSublabel(els.statusSublabel, 'Baseline salvata');
         els.sessionHint.textContent = 'Baseline salvata. Premi Avvia per iniziare il test live.';
         return;
       }
       var info = STATUS_INFO[statusCode] || STATUS_INFO[0];
-      var pillLabel = info.label;
+      var subText = info.sublabel || '';
       if (statusCode === 1) {
         var rem = getCalibrationRemainingSec();
         if (rem !== null) {
-          pillLabel = 'Calibrazione · ' + rem + 's';
+          subText = rem + 's';
         }
       }
-      els.statusPill.className = 'liquid-pill inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold ' + info.pillClass;
-      els.statusDot.className = 'h-2.5 w-2.5 rounded-full ' + info.dotClass;
-      els.statusLabel.textContent = pillLabel;
+      if (els.statusPill) {
+        els.statusPill.className = 'liquid-pill inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold ' + info.pillClass;
+      }
+      if (els.statusDot) {
+        els.statusDot.className = 'h-2.5 w-2.5 rounded-full ' + info.dotClass;
+      }
+      if (els.statusLabel) {
+        els.statusLabel.textContent = info.label;
+      }
+      setSublabel(els.statusSublabel, subText);
       els.sessionHint.textContent = info.hint;
     }
 
@@ -537,9 +599,15 @@
       var isSim = state.transport === 'simulator';
       var isConnected = isSerial || isSim;
 
-      els.baudSelect.disabled = isSerial;
+      if (els.baudSelect) {
+        els.baudSelect.disabled = isSerial;
+      }
       els.terminalInput.disabled = !isConnected;
       els.btnTerminalSend.disabled = !isConnected;
+
+      if (els.simScenarioSelect) {
+        els.simScenarioSelect.disabled = !isSim;
+      }
 
       if (isSerial) {
         els.btnConnectLabel.textContent = 'Disconnetti';
@@ -580,6 +648,9 @@
     }
 
     function syncScenarioButtons(scenarioName) {
+      if (els.simScenarioSelect && scenarioName && scenarioName !== 'calibration') {
+        els.simScenarioSelect.value = scenarioName;
+      }
       for (var i = 0; i < els.simScenarioBtns.length; i++) {
         var btn = els.simScenarioBtns[i];
         if (btn.getAttribute('data-scenario') === scenarioName) {
@@ -791,6 +862,7 @@
     }
 
     function completeCalibrationTransition() {
+      state.chartsFrozen = true;
       clearCalibrationAutoStopTimer();
       lockBaselineFromAccumulator();
 
@@ -807,7 +879,11 @@
       els.cmdMarkQuestion.disabled = true;
 
       updateSystemStatus(0);
-      setVerdict('idle', state.baseline.locked ? 'Pronto (Baseline salvata)' : 'In attesa', null);
+      if (state.baseline.locked) {
+        setVerdict('idle', 'Pronto', null, 'Baseline salvata');
+      } else {
+        setVerdict('idle', 'In attesa', null);
+      }
       els.heartIcon.classList.remove('heart-beating');
       if (els.tempIcon) els.tempIcon.classList.remove('temp-animating');
       syncPlayPauseButton();
@@ -826,7 +902,7 @@
         var rem = getCalibrationRemainingSec();
         if (rem !== null) {
           updateSystemStatus(1);
-          setVerdict('cal', 'Calibrazione (' + rem + 's)', null);
+          setVerdict('cal', 'Calibrazione', null, rem + 's');
         }
       }, 200);
 
@@ -857,8 +933,12 @@
 
     function handleLiveSample(sample) {
       var isLiveTestState = sample.status === 2 || sample.status === 3 || sample.status === 4;
+      var isActiveState = sample.status === 1 || isLiveTestState;
 
       if (sample.status === 1 && !state.baseline.calibrating) {
+        if (state.lastStatus !== 1) {
+          state.chartsFrozen = false;
+        }
         resetBaselineAccumulator();
         startCalibrationCountdown();
         syncPlayPauseButton();
@@ -871,22 +951,24 @@
         lockBaselineFromAccumulator();
       }
 
-      if (isLiveTestState && !state.session.running && state.transport !== 'none') {
+      var shouldPlot = isActiveState && !state.chartsFrozen;
+
+      if (isLiveTestState && !state.chartsFrozen && !state.session.running && state.transport !== 'none') {
         startSessionTimer();
       } else if (sample.status === 0 && state.session.running && !state.baseline.calibrating) {
         pauseSessionTimer();
       }
 
-      var elapsedMs = isLiveTestState ? Math.round(getCurrentElapsedMs()) : 0;
+      var elapsedMs = isLiveTestState && shouldPlot ? Math.round(getCurrentElapsedMs()) : 0;
       var timestampIso = new Date().toISOString();
-      sample.elapsedMs = isLiveTestState ? elapsedMs : null;
+      sample.elapsedMs = shouldPlot && isLiveTestState ? elapsedMs : null;
       sample.timestampIso = timestampIso;
 
       if (els.chkTermLive.checked) {
         appendTerminal('RX', sample.raw);
       }
 
-      if (isLiveTestState) {
+      if (isLiveTestState && shouldPlot) {
         var questionEvent = '';
         if (state.session.pendingQuestionTag) {
           questionEvent = state.session.pendingQuestionTag;
@@ -908,7 +990,7 @@
         syncExportButtonState();
       }
 
-      if (sample.status === 1) {
+      if (sample.status === 1 && shouldPlot) {
         if (sample.bpm > 0) {
           state.baseline.bpmSum += sample.bpm;
           state.baseline.tempSum += sample.temp;
@@ -923,6 +1005,21 @@
 
       state.lastStatus = sample.status;
       state.lastSample = sample;
+
+      if (!shouldPlot) {
+        if (sample.status === 0) {
+          updateSystemStatus(0);
+          if (state.baseline.locked) {
+            setVerdict('idle', 'Pronto', null, 'Baseline salvata');
+          } else {
+            setVerdict('idle', 'In attesa', null, 'Pronto');
+          }
+        }
+        els.heartIcon.classList.remove('heart-beating');
+        if (els.tempIcon) els.tempIcon.classList.remove('temp-animating');
+        return;
+      }
+
       updateSystemStatus(sample.status);
       var isOverThreshold = updateVerdict(sample);
       sample.overThreshold = Boolean(isOverThreshold);
@@ -1109,21 +1206,30 @@
       }
 
       if (char === 'R') {
+        state.chartsFrozen = false;
         resetBaselineAccumulator();
         startCalibrationCountdown();
         updateSystemStatus(1);
-        setVerdict('cal', 'Calibrazione (10s)', null);
+        setVerdict('cal', 'Calibrazione', null, '10s');
         syncPlayPauseButton();
       } else if (char === 'S') {
+        state.chartsFrozen = false;
         clearCalibrationAutoStopTimer();
         state.baseline.calibrating = false;
         startSessionTimer();
       } else if (char === 'P') {
+        state.chartsFrozen = true;
         clearCalibrationAutoStopTimer();
         state.baseline.calibrating = false;
         pauseSessionTimer();
+        els.heartIcon.classList.remove('heart-beating');
+        if (els.tempIcon) els.tempIcon.classList.remove('temp-animating');
         updateSystemStatus(0);
-        setVerdict('idle', state.baseline.locked ? 'Pronto (Baseline salvata)' : 'In attesa', null);
+        if (state.baseline.locked) {
+          setVerdict('idle', 'Pronto', null, 'Baseline salvata');
+        } else {
+          setVerdict('idle', 'In attesa', null);
+        }
       }
 
       if (state.transport === 'serial') {
@@ -1193,14 +1299,23 @@
 
     els.btnConnect.addEventListener('click', async function () {
       if (state.transport === 'serial') {
-        await serialManager.disconnect('Disconnesso dall\'utente.');
+        state.manualDisconnect = true;
+        try {
+          await serialManager.disconnect('Disconnesso dall\'utente.');
+        } finally {
+          state.manualDisconnect = false;
+        }
+        await restartAll({
+          terminalMessage: 'Disconnesso dall\'utente. Tutto resettato.',
+          toastMessage: 'Disconnesso.'
+        });
         return;
       }
       if (state.transport === 'simulator') {
         return;
       }
       try {
-        await serialManager.connect(els.baudSelect.value);
+        await serialManager.connect(els.baudSelect ? els.baudSelect.value : DEFAULT_BAUD_RATE);
       } catch (err) {
         if (err && err.name === 'NotFoundError') {
           return;
@@ -1229,11 +1344,13 @@
       }
 
       state.transport = 'simulator';
+      state.chartsFrozen = true;
       parser.reset();
       simulator.start();
       syncScenarioButtons('normal');
       updateConnectionUI();
       updateSystemStatus(0);
+      setVerdict('idle', 'In attesa', null, 'Pronto');
       appendTerminal('SYS', 'Simulatore attivato. Premi Calibra o Avvia per iniziare.');
       showToast('Simulatore attivo. Premi Calibra o Avvia.', 'success');
     });
@@ -1271,6 +1388,7 @@
 
       parser.reset();
       resetSessionTimer();
+      state.chartsFrozen = true;
       state.lastStatus = 0;
       state.lastSample = null;
       state.lastTrendPushAt = 0;
@@ -1311,7 +1429,7 @@
         setDisconnectedStatus();
       } else {
         updateSystemStatus(0);
-        setVerdict('idle', 'In attesa', null);
+        setVerdict('idle', 'In attesa', null, 'Pronto');
       }
 
       showToast(opts.toastMessage || 'Sessione riavviata.', 'success');
@@ -1350,6 +1468,17 @@
         clearFlashUI();
       }
     });
+
+    if (els.simScenarioSelect) {
+      els.simScenarioSelect.addEventListener('change', function () {
+        var scenario = this.value;
+        syncScenarioButtons(scenario);
+        simulator.setScenario(scenario);
+        var selectedOption = this.options && this.selectedIndex >= 0 ? this.options[this.selectedIndex] : null;
+        var label = selectedOption ? selectedOption.textContent.trim() : scenario;
+        appendTerminal('SYS', 'Scenario simulatore: ' + label);
+      });
+    }
 
     for (var sIdx = 0; sIdx < els.simScenarioBtns.length; sIdx++) {
       els.simScenarioBtns[sIdx].addEventListener('click', function () {
@@ -1470,6 +1599,13 @@
         }
       } else {
         appendTerminal('TX', raw + ' (Simulatore)');
+      }
+    });
+
+    // Release Web Serial port cleanly on page reload/close so macOS doesn't keep it locked
+    global.addEventListener('pagehide', function () {
+      if (state.transport === 'serial') {
+        serialManager.disconnect('Pagina ricaricata o chiusa.');
       }
     });
 

@@ -198,6 +198,61 @@
       return this.connected;
     }
 
+    async _delay(ms) {
+      return new Promise(function (resolve) {
+        setTimeout(resolve, ms);
+      });
+    }
+
+    async _openPortWithRecovery(port, openOptions) {
+      if (port.readable || port.writable) {
+        try {
+          await port.close();
+        } catch (_closeErr) {
+          // Ignore close error on stale port handle
+        }
+        await this._delay(150);
+      }
+
+      try {
+        await port.open(openOptions);
+      } catch (firstErr) {
+        var msg = firstErr && firstErr.message ? firstErr.message : '';
+        var transient =
+          (firstErr && (firstErr.name === 'NetworkError' || firstErr.name === 'InvalidStateError')) ||
+          msg.indexOf('Failed to open serial port') !== -1;
+
+        if (!transient) {
+          throw firstErr;
+        }
+
+        await this._delay(250);
+        if (port.readable || port.writable) {
+          try {
+            await port.close();
+          } catch (_closeErr2) {
+            // Ignore retry close failure
+          }
+          await this._delay(100);
+        }
+
+        try {
+          await port.open(openOptions);
+        } catch (secondErr) {
+          var secondMsg = secondErr && secondErr.message ? secondErr.message : '';
+          if (
+            (secondErr && secondErr.name === 'NetworkError') ||
+            secondMsg.indexOf('Failed to open serial port') !== -1
+          ) {
+            throw new Error(
+              'Impossibile aprire la porta seriale: è già occupata da un\'altra scheda di Chrome, da MPLAB X o da un\'altra app. Chiudi eventuali altre schede TruthMeter/monitor seriali (o scollega e ricollega il cavo USB) e seleziona "Basys MX3 UART".'
+            );
+          }
+          throw secondErr;
+        }
+      }
+    }
+
     async connect(baudRate) {
       if (!SerialManager.isSupported()) {
         throw new Error('Web Serial API non supportata in questo browser.');
@@ -210,24 +265,31 @@
       this.baudRate = parsedBaud;
 
       var port = await global.navigator.serial.requestPort();
-      await port.open({
-        baudRate: parsedBaud,
-        dataBits: 8,
-        stopBits: 1,
-        parity: 'none',
-        flowControl: 'none'
-      });
+      try {
+        await this._openPortWithRecovery(port, {
+          baudRate: parsedBaud,
+          dataBits: 8,
+          stopBits: 1,
+          parity: 'none',
+          flowControl: 'none'
+        });
 
-      this.port = port;
-      this.connected = true;
-      this.disconnecting = false;
-      this.decoder = new TextDecoder('utf-8', { stream: true });
+        this.port = port;
+        this.connected = true;
+        this.disconnecting = false;
+        this.decoder = new TextDecoder('utf-8', { stream: true });
 
-      global.navigator.serial.addEventListener('disconnect', this._onHardwareDisconnect);
-      this.readLoopPromise = this._startReadLoop();
+        global.navigator.serial.addEventListener('disconnect', this._onHardwareDisconnect);
+        this.readLoopPromise = this._startReadLoop();
 
-      if (typeof this.options.onConnect === 'function') {
-        this.options.onConnect({ baudRate: parsedBaud, portInfo: port.getInfo ? port.getInfo() : {} });
+        if (typeof this.options.onConnect === 'function') {
+          this.options.onConnect({ baudRate: parsedBaud, portInfo: port.getInfo ? port.getInfo() : {} });
+        }
+      } catch (err) {
+        this.port = null;
+        this.connected = false;
+        this.disconnecting = false;
+        throw err;
       }
     }
 

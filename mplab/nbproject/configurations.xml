@@ -12,6 +12,7 @@
       <itemPath>src/SYS_Config.h</itemPath>
       <itemPath>src/TMR_Sampling.h</itemPath>
       <itemPath>src/UART_Serial.h</itemPath>
+      <itemPath>src/PMP_Lcd.h</itemPath>
     </logicalFolder>
     <logicalFolder name="ExternalFiles"
                    displayName="Important Files"
@@ -33,6 +34,7 @@
       <itemPath>src/SPI_Flash.c</itemPath>
       <itemPath>src/TMR_Sampling.c</itemPath>
       <itemPath>src/UART_Serial.c</itemPath>
+      <itemPath>src/PMP_Lcd.c</itemPath>
     </logicalFolder>
   </logicalFolder>
   <sourceRootList>

@@ -51,17 +51,17 @@ OBJECTDIR=build/${CND_CONF}/${IMAGE_TYPE}
 DISTDIR=dist/${CND_CONF}/${IMAGE_TYPE}
 
 # Source Files Quoted if spaced
-SOURCEFILES_QUOTED_IF_SPACED=src/ADC_Sensors.c src/GPIO_RgbLed.c src/I2C_Accel.c src/main.c src/PWM_Audio.c src/SPI_Flash.c src/TMR_Sampling.c src/UART_Serial.c
+SOURCEFILES_QUOTED_IF_SPACED=src/ADC_Sensors.c src/GPIO_RgbLed.c src/I2C_Accel.c src/main.c src/PWM_Audio.c src/SPI_Flash.c src/TMR_Sampling.c src/UART_Serial.c src/PMP_Lcd.c
 
 # Object Files Quoted if spaced
-OBJECTFILES_QUOTED_IF_SPACED=${OBJECTDIR}/src/ADC_Sensors.o ${OBJECTDIR}/src/GPIO_RgbLed.o ${OBJECTDIR}/src/I2C_Accel.o ${OBJECTDIR}/src/main.o ${OBJECTDIR}/src/PWM_Audio.o ${OBJECTDIR}/src/SPI_Flash.o ${OBJECTDIR}/src/TMR_Sampling.o ${OBJECTDIR}/src/UART_Serial.o
-POSSIBLE_DEPFILES=${OBJECTDIR}/src/ADC_Sensors.o.d ${OBJECTDIR}/src/GPIO_RgbLed.o.d ${OBJECTDIR}/src/I2C_Accel.o.d ${OBJECTDIR}/src/main.o.d ${OBJECTDIR}/src/PWM_Audio.o.d ${OBJECTDIR}/src/SPI_Flash.o.d ${OBJECTDIR}/src/TMR_Sampling.o.d ${OBJECTDIR}/src/UART_Serial.o.d
+OBJECTFILES_QUOTED_IF_SPACED=${OBJECTDIR}/src/ADC_Sensors.o ${OBJECTDIR}/src/GPIO_RgbLed.o ${OBJECTDIR}/src/I2C_Accel.o ${OBJECTDIR}/src/main.o ${OBJECTDIR}/src/PWM_Audio.o ${OBJECTDIR}/src/SPI_Flash.o ${OBJECTDIR}/src/TMR_Sampling.o ${OBJECTDIR}/src/UART_Serial.o ${OBJECTDIR}/src/PMP_Lcd.o
+POSSIBLE_DEPFILES=${OBJECTDIR}/src/ADC_Sensors.o.d ${OBJECTDIR}/src/GPIO_RgbLed.o.d ${OBJECTDIR}/src/I2C_Accel.o.d ${OBJECTDIR}/src/main.o.d ${OBJECTDIR}/src/PWM_Audio.o.d ${OBJECTDIR}/src/SPI_Flash.o.d ${OBJECTDIR}/src/TMR_Sampling.o.d ${OBJECTDIR}/src/UART_Serial.o.d ${OBJECTDIR}/src/PMP_Lcd.o.d
 
 # Object Files
-OBJECTFILES=${OBJECTDIR}/src/ADC_Sensors.o ${OBJECTDIR}/src/GPIO_RgbLed.o ${OBJECTDIR}/src/I2C_Accel.o ${OBJECTDIR}/src/main.o ${OBJECTDIR}/src/PWM_Audio.o ${OBJECTDIR}/src/SPI_Flash.o ${OBJECTDIR}/src/TMR_Sampling.o ${OBJECTDIR}/src/UART_Serial.o
+OBJECTFILES=${OBJECTDIR}/src/ADC_Sensors.o ${OBJECTDIR}/src/GPIO_RgbLed.o ${OBJECTDIR}/src/I2C_Accel.o ${OBJECTDIR}/src/main.o ${OBJECTDIR}/src/PWM_Audio.o ${OBJECTDIR}/src/SPI_Flash.o ${OBJECTDIR}/src/TMR_Sampling.o ${OBJECTDIR}/src/UART_Serial.o ${OBJECTDIR}/src/PMP_Lcd.o
 
 # Source Files
-SOURCEFILES=src/ADC_Sensors.c src/GPIO_RgbLed.c src/I2C_Accel.c src/main.c src/PWM_Audio.c src/SPI_Flash.c src/TMR_Sampling.c src/UART_Serial.c
+SOURCEFILES=src/ADC_Sensors.c src/GPIO_RgbLed.c src/I2C_Accel.c src/main.c src/PWM_Audio.c src/SPI_Flash.c src/TMR_Sampling.c src/UART_Serial.c src/PMP_Lcd.c
 
 
 
@@ -149,6 +149,12 @@ ${OBJECTDIR}/src/UART_Serial.o: src/UART_Serial.c  .generated_files/flags/defaul
 	@${RM} ${OBJECTDIR}/src/UART_Serial.o 
 	${MP_CC}  $(MP_EXTRA_CC_PRE) -g -D__DEBUG -D__MPLAB_DEBUGGER_PK3=1  -fframe-base-loclist  -x c -c -mprocessor=$(MP_PROCESSOR_OPTION)  -fno-common -MP -MMD -MF "${OBJECTDIR}/src/UART_Serial.o.d" -o ${OBJECTDIR}/src/UART_Serial.o src/UART_Serial.c    -DXPRJ_default=$(CND_CONF)    $(COMPARISON_BUILD)  -mdfp="${DFP_DIR}"  
 	
+${OBJECTDIR}/src/PMP_Lcd.o: src/PMP_Lcd.c  .generated_files/flags/default/83217c97fb709c866b393b4002c35c186dc8eefa .generated_files/flags/default/da39a3ee5e6b4b0d3255bfef95601890afd80709
+	@${MKDIR} "${OBJECTDIR}/src" 
+	@${RM} ${OBJECTDIR}/src/PMP_Lcd.o.d 
+	@${RM} ${OBJECTDIR}/src/PMP_Lcd.o 
+	${MP_CC}  $(MP_EXTRA_CC_PRE) -g -D__DEBUG -D__MPLAB_DEBUGGER_PK3=1  -fframe-base-loclist  -x c -c -mprocessor=$(MP_PROCESSOR_OPTION)  -fno-common -MP -MMD -MF "${OBJECTDIR}/src/PMP_Lcd.o.d" -o ${OBJECTDIR}/src/PMP_Lcd.o src/PMP_Lcd.c    -DXPRJ_default=$(CND_CONF)    $(COMPARISON_BUILD)  -mdfp="${DFP_DIR}"  
+	
 else
 ${OBJECTDIR}/src/ADC_Sensors.o: src/ADC_Sensors.c  .generated_files/flags/default/c8648dd9b69d19d3560ba16bfda28d1b39ffd16 .generated_files/flags/default/da39a3ee5e6b4b0d3255bfef95601890afd80709
 	@${MKDIR} "${OBJECTDIR}/src" 
@@ -197,6 +203,12 @@ ${OBJECTDIR}/src/UART_Serial.o: src/UART_Serial.c  .generated_files/flags/defaul
 	@${RM} ${OBJECTDIR}/src/UART_Serial.o.d 
 	@${RM} ${OBJECTDIR}/src/UART_Serial.o 
 	${MP_CC}  $(MP_EXTRA_CC_PRE)  -g -x c -c -mprocessor=$(MP_PROCESSOR_OPTION)  -fno-common -MP -MMD -MF "${OBJECTDIR}/src/UART_Serial.o.d" -o ${OBJECTDIR}/src/UART_Serial.o src/UART_Serial.c    -DXPRJ_default=$(CND_CONF)    $(COMPARISON_BUILD)  -mdfp="${DFP_DIR}"  
+	
+${OBJECTDIR}/src/PMP_Lcd.o: src/PMP_Lcd.c  .generated_files/flags/default/2fbd08c69f0ebf13aecf8b0204dde4570e016c1e .generated_files/flags/default/da39a3ee5e6b4b0d3255bfef95601890afd80709
+	@${MKDIR} "${OBJECTDIR}/src" 
+	@${RM} ${OBJECTDIR}/src/PMP_Lcd.o.d 
+	@${RM} ${OBJECTDIR}/src/PMP_Lcd.o 
+	${MP_CC}  $(MP_EXTRA_CC_PRE)  -g -x c -c -mprocessor=$(MP_PROCESSOR_OPTION)  -fno-common -MP -MMD -MF "${OBJECTDIR}/src/PMP_Lcd.o.d" -o ${OBJECTDIR}/src/PMP_Lcd.o src/PMP_Lcd.c    -DXPRJ_default=$(CND_CONF)    $(COMPARISON_BUILD)  -mdfp="${DFP_DIR}"  
 	
 endif
 
