@@ -712,13 +712,13 @@
         n: n
       };
 
-      // Status bands (STATO 1 = Motion amber, STATO 2 = Calibration blue)
+      // Status bands (STATE 1 = Calibration blue, STATE 4 = Motion amber; STATE 0/2/3 = none)
       for (var s = 0; s < n; s++) {
         var st = visible[s].status;
-        if (st === 1 || st === 2) {
+        if (st === 1 || st === 4) {
           var bx = startX + s * stepX - stepX * 0.5;
           var bw = Math.max(2, stepX + 0.5);
-          ctx.fillStyle = st === 1 ? 'rgba(245, 158, 11, 0.20)' : 'rgba(59, 130, 246, 0.18)';
+          ctx.fillStyle = st === 1 ? 'rgba(59, 130, 246, 0.18)' : 'rgba(245, 158, 11, 0.20)';
           ctx.fillRect(Math.max(padLeft, bx), padTop, bw, plotH);
         }
       }
@@ -733,7 +733,7 @@
         var px = startX + k * stepX;
         var norm = (visible[k].adc - yMin) / (yMax - yMin || 1);
         var py = padTop + plotH - norm * plotH;
-        coords.push({ x: px, y: py, red: Boolean(visible[k].overThreshold) });
+        coords.push({ x: px, y: py, red: Boolean(visible[k].overThreshold) || visible[k].status === 3 });
       }
 
       // Split into contiguous threshold runs so segments seamlessly change emerald <-> red
@@ -789,12 +789,12 @@
       // Refined current-point halo dot
       var lastPt = coords[coords.length - 1];
       var lastSample = visible[n - 1];
-      var dotColor = lastSample.status === 1
+      var dotColor = lastSample.status === 4
         ? '#fbbf24'
-        : (lastSample.overThreshold ? '#f87171' : '#6ee7b7');
-      var haloColor = lastSample.status === 1
+        : (lastSample.status === 1 ? '#60a5fa' : (lastSample.overThreshold || lastSample.status === 3 ? '#f87171' : '#6ee7b7'));
+      var haloColor = lastSample.status === 4
         ? 'rgba(251, 191, 36, 0.26)'
-        : (lastSample.overThreshold ? 'rgba(239, 68, 68, 0.30)' : 'rgba(52, 211, 153, 0.24)');
+        : (lastSample.status === 1 ? 'rgba(59, 130, 246, 0.26)' : (lastSample.overThreshold || lastSample.status === 3 ? 'rgba(239, 68, 68, 0.30)' : 'rgba(52, 211, 153, 0.24)'));
 
       ctx.beginPath();
       ctx.arc(lastPt.x, lastPt.y, 5.5, 0, Math.PI * 2);
@@ -828,9 +828,9 @@
           var visIdx = this.inspectIndex - sliceStart;
           var inspPt = coords[visIdx];
           var inspSample = visible[visIdx];
-          var inspDotColor = inspSample.status === 1
+          var inspDotColor = inspSample.status === 4
             ? '#fbbf24'
-            : (inspSample.overThreshold ? '#f87171' : '#34d399');
+            : (inspSample.status === 1 ? '#60a5fa' : (inspSample.overThreshold || inspSample.status === 3 ? '#f87171' : '#34d399'));
           var inspLines = [
             {
               text: (typeof inspSample.elapsedMs === 'number' ? formatElapsedTenths(inspSample.elapsedMs) + ' · ' : '') + '#' + (this.inspectIndex + 1),
@@ -849,12 +849,14 @@
               color: '#cbd5e1'
             });
           }
-          if (inspSample.status === 1) {
-            inspLines.push({ text: 'Artefatto motorio', color: '#fbbf24' });
-          } else if (inspSample.status === 2) {
+          if (inspSample.status === 4) {
+            inspLines.push({ text: 'Movimento', color: '#fbbf24' });
+          } else if (inspSample.status === 1) {
             inspLines.push({ text: 'Calibrazione', color: '#60a5fa' });
-          } else if (inspSample.overThreshold) {
-            inspLines.push({ text: 'Sopra soglia', color: '#f87171' });
+          } else if (inspSample.overThreshold || inspSample.status === 3) {
+            inspLines.push({ text: 'Stress / Bugia', color: '#f87171' });
+          } else if (inspSample.status === 2) {
+            inspLines.push({ text: 'Calma / Verità', color: '#34d399' });
           }
 
           drawInspectCallout(ctx, {
@@ -888,7 +890,7 @@
   }
 
   /**
-   * Static Replay Chart for SPI Flash Dump records (F,ADC,BPM,TEMP,STATO).
+   * Static Replay Chart for SPI Flash Dump records (ADC,BPM,TEMP,STATE).
    */
   class FlashChart {
     constructor(canvas, options) {
@@ -964,9 +966,11 @@
       var colW = Math.max(1, plotW / n);
       for (var i = 0; i < n; i++) {
         var st = this.records[i].status;
-        if (st === 1 || st === 2) {
+        if (st === 1 || st === 3 || st === 4) {
           var sx = padLeft + (i / n) * plotW;
-          ctx.fillStyle = st === 1 ? 'rgba(245, 158, 11, 0.20)' : 'rgba(59, 130, 246, 0.18)';
+          if (st === 1) ctx.fillStyle = 'rgba(59, 130, 246, 0.18)';
+          else if (st === 4) ctx.fillStyle = 'rgba(245, 158, 11, 0.20)';
+          else ctx.fillStyle = 'rgba(239, 68, 68, 0.18)';
           ctx.fillRect(sx, padTop, Math.max(1.5, colW), plotH);
         }
       }

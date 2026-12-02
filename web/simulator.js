@@ -3,9 +3,15 @@
 
   var TruthMeter = (global.TruthMeter = global.TruthMeter || {});
 
+  var STATE_IDLE = 0;
+  var STATE_CALIBRATING = 1;
+  var STATE_CALM = 2;
+  var STATE_STRESS = 3;
+  var STATE_MOTION = 4;
+
   /**
    * Software simulator for the Digilent Basys MX3 PIC32MX370F512L UART4 telemetry.
-   * Emits exact protocol strings into the same UARTParser pipeline used by Web Serial.
+   * Mirrors mplab/src/main.c protocol strings and state machine (0-4).
    */
   class Simulator {
     constructor(options) {
@@ -13,10 +19,9 @@
       this.active = false;
       this.streaming = false;
       this.scenario = 'normal'; // 'normal' | 'mild_stress' | 'stress_lie' | 'cold_temp' | 'motion' | 'calibration'
-      this.status = 3; // 0=OK, 1=Motion, 2=Calibration, 3=Idle
+      this.status = STATE_IDLE; // 0=Idle, 1=Calibrating, 2=Calm, 3=Stress, 4=Motion
       this.tickMs = 20; // 50 Hz sampling
       this.timerId = null;
-      this.calibrationTimerId = null;
       this.dumpTimerId = null;
 
       this.phase = 0;
@@ -25,6 +30,11 @@
       this._noiseState = 0;
       this.currentBpm = 72;
       this.currentTemp = 32.4;
+      this.baselineBpm = 72;
+      this.baselineTemp = 32.4;
+      this.calibTicks = 0;
+      this.calibBpmSum = 0;
+      this.calibTempSum = 0;
       this.flashBuffer = [];
       this._seedFlashBuffer();
     }
@@ -39,8 +49,11 @@
       }
       this.active = true;
       this.streaming = false;
-      this.status = 3;
+      this.status = STATE_IDLE;
       this.scenario = 'normal';
+      this.calibTicks = 0;
+      this.calibBpmSum = 0;
+      this.calibTempSum = 0;
       this._emit('SIM_READY BasysMX3 TruthMeter Simulator\n');
     }
 
@@ -54,13 +67,18 @@
       this._clearTimers();
       this.streaming = false;
       this.scenario = 'normal';
-      this.status = 3;
+      this.status = STATE_IDLE;
       this.phase = 0;
       this.tSec = 0;
       this._beatAmp = 1.0;
       this._noiseState = 0;
       this.currentBpm = 72;
       this.currentTemp = 32.4;
+      this.baselineBpm = 72;
+      this.baselineTemp = 32.4;
+      this.calibTicks = 0;
+      this.calibBpmSum = 0;
+      this.calibTempSum = 0;
     }
 
     setScenario(name) {
@@ -70,9 +88,9 @@
       }
       this.scenario = name;
       if (name === 'motion') {
-        this.status = 1;
+        this.status = STATE_MOTION;
       } else if (this.streaming) {
-        this.status = 0;
+        this.status = STATE_CALM;
       }
     }
 
@@ -83,65 +101,45 @@
 
       switch (char) {
         case 'S':
-          if (this.calibrationTimerId) {
-            clearTimeout(this.calibrationTimerId);
-            this.calibrationTimerId = null;
-          }
+          this.calibTicks = 0;
           if (this.scenario === 'calibration') {
             this.scenario = 'normal';
             if (typeof this.options.onScenarioAutoChange === 'function') {
               this.options.onScenarioAutoChange('normal');
             }
           }
+          this.flashBuffer = [];
           this.streaming = true;
-          this.status = this.scenario === 'motion' ? 1 : 0;
+          this.status = this.scenario === 'motion' ? STATE_MOTION : STATE_CALM;
           this._ensureTickLoop();
           break;
 
         case 'P':
           this.streaming = false;
+          this.calibTicks = 0;
           this._stopTickLoop();
-          if (this.calibrationTimerId) {
-            clearTimeout(this.calibrationTimerId);
-            this.calibrationTimerId = null;
-          }
           if (this.scenario === 'calibration') {
             this.scenario = 'normal';
             if (typeof this.options.onScenarioAutoChange === 'function') {
               this.options.onScenarioAutoChange('normal');
             }
           }
-          this.status = 3;
+          this.status = STATE_IDLE;
           this._emit(
-            this._formatLiveLine(512, Math.round(this.currentBpm), this.currentTemp, 3)
+            this._formatLiveLine(512, Math.round(this.currentBpm), this.currentTemp, STATE_IDLE)
           );
           break;
 
         case 'R':
           this.streaming = true;
           this.scenario = 'calibration';
-          this.status = 2;
+          this.status = STATE_CALIBRATING;
+          this.calibTicks = 0;
+          this.calibBpmSum = 0;
+          this.calibTempSum = 0;
           this.currentBpm = 72;
           this.currentTemp = 32.4;
           this._ensureTickLoop();
-          if (this.calibrationTimerId) {
-            clearTimeout(this.calibrationTimerId);
-          }
-          this.calibrationTimerId = setTimeout(() => {
-            this.calibrationTimerId = null;
-            if (this.active && this.streaming && this.scenario === 'calibration') {
-              this.streaming = false;
-              this._stopTickLoop();
-              this.scenario = 'normal';
-              this.status = 3;
-              this._emit(
-                this._formatLiveLine(512, Math.round(this.currentBpm), this.currentTemp, 3)
-              );
-              if (typeof this.options.onScenarioAutoChange === 'function') {
-                this.options.onScenarioAutoChange('normal');
-              }
-            }
-          }, 10000);
           break;
 
         case 'D':
@@ -176,10 +174,6 @@
 
     _clearTimers() {
       this._stopTickLoop();
-      if (this.calibrationTimerId !== null) {
-        clearTimeout(this.calibrationTimerId);
-        this.calibrationTimerId = null;
-      }
       if (this.dumpTimerId !== null) {
         clearTimeout(this.dumpTimerId);
         this.dumpTimerId = null;
@@ -196,38 +190,67 @@
 
       var targetBpm = 72;
       var targetTemp = 32.4;
-      var nextStatus = 0;
 
-      if (this.scenario === 'normal') {
+      if (this.scenario === 'calibration') {
+        targetBpm = 72 + Math.sin(this.tSec * 0.35) * 1.0;
+        targetTemp = 32.4 + Math.sin(this.tSec * 0.15) * 0.03;
+      } else if (this.scenario === 'normal') {
         targetBpm = 72 + Math.sin(this.tSec * 0.35) * 1.5;
         targetTemp = 32.4 + Math.sin(this.tSec * 0.15) * 0.04;
-        nextStatus = 0;
       } else if (this.scenario === 'mild_stress') {
         targetBpm = 79 + Math.sin(this.tSec * 0.55) * 1.5; // +7 BPM (lieve attivazione)
         targetTemp = 32.2 + Math.sin(this.tSec * 0.15) * 0.03; // -0.2 °C
-        nextStatus = 0;
       } else if (this.scenario === 'stress_lie') {
         targetBpm = 83 + Math.sin(this.tSec * 0.65) * 0.8; // +11 BPM entro 3–5 s rispetto alla baseline (72)
         targetTemp = 32.05; // -0.35 °C calo graduale rispetto alla baseline (32.4)
-        nextStatus = 0;
       } else if (this.scenario === 'cold_temp') {
         targetBpm = 73 + Math.sin(this.tSec * 0.35) * 1.0; // +1 BPM
         targetTemp = 31.9 + Math.sin(this.tSec * 0.15) * 0.03; // -0.5 °C calo termico isolato
-        nextStatus = 0;
       } else if (this.scenario === 'motion') {
         targetBpm = 84 + Math.sin(this.tSec * 1.3) * 6;
         targetTemp = 32.3;
-        nextStatus = 1;
-      } else if (this.scenario === 'calibration') {
-        targetBpm = 72;
-        targetTemp = 32.4;
-        nextStatus = 2;
       }
 
       var alphaBpm = this.scenario === 'stress_lie' ? 0.014 : 0.04;
       var alphaTemp = this.scenario === 'stress_lie' ? 0.012 : 0.025;
       this.currentBpm += (targetBpm - this.currentBpm) * alphaBpm;
       this.currentTemp += (targetTemp - this.currentTemp) * alphaTemp;
+
+      var bpmInt = Math.round(this.currentBpm);
+      var tempFixed = Number(this.currentTemp.toFixed(1));
+      var nextStatus = STATE_CALM;
+
+      if (this.scenario === 'calibration') {
+        this.calibBpmSum += this.currentBpm;
+        this.calibTempSum += this.currentTemp;
+        this.calibTicks += 1;
+
+        if (this.calibTicks >= 500) {
+          // 10 seconds at 50 Hz elapsed -> lock baseline and return to STATE_IDLE (0)
+          this.baselineBpm = this.calibBpmSum / 500;
+          this.baselineTemp = this.calibTempSum / 500;
+          this.streaming = false;
+          this.calibTicks = 0;
+          this._stopTickLoop();
+          this.scenario = 'normal';
+          nextStatus = STATE_IDLE;
+          if (typeof this.options.onScenarioAutoChange === 'function') {
+            this.options.onScenarioAutoChange('normal');
+          }
+        } else {
+          nextStatus = STATE_CALIBRATING;
+        }
+      } else if (this.scenario === 'motion') {
+        nextStatus = STATE_MOTION;
+      } else if (
+        this.currentBpm >= this.baselineBpm + 10 ||
+        this.currentTemp <= this.baselineTemp - 0.3
+      ) {
+        nextStatus = STATE_STRESS;
+      } else {
+        nextStatus = STATE_CALM;
+      }
+
       this.status = nextStatus;
 
       // Advance cardiac phase in radians [0..2PI] with natural beat-to-beat amplitude variation
@@ -239,11 +262,9 @@
       this.phase = nextPhase % (Math.PI * 2);
 
       var adc = this._synthesizePPG(this.phase, this.status, this.tSec, this.scenario);
-      var bpmInt = Math.round(this.currentBpm);
-      var tempFixed = Number(this.currentTemp.toFixed(1));
 
-      // Keep rolling simulated SPI Flash history (max 1200 records)
-      if (this.flashBuffer.length < 1200) {
+      // Keep rolling simulated SPI Flash history during live test states (max 1200 records)
+      if ((this.status === STATE_CALM || this.status === STATE_STRESS || this.status === STATE_MOTION) && this.flashBuffer.length < 1200) {
         this.flashBuffer.push({
           adc: adc,
           bpm: bpmInt,
@@ -281,7 +302,7 @@
       this._noiseState = (this._noiseState || 0) * 0.65 + (Math.random() - 0.5) * 9;
 
       var val = 430 + pulseWave + respWave + this._noiseState;
-      if (status === 1) {
+      if (status === STATE_MOTION) {
         // Motion artifact: baseline slip + irregular high-frequency optical burst
         val += Math.sin(tSec * 7.5) * 95 + Math.sin(tSec * 21) * 110 + (Math.random() - 0.5) * 130;
       }
@@ -298,20 +319,21 @@
       var phase = 0;
       for (var i = 0; i < total; i++) {
         var t = i * 0.02;
-        var st = 0;
+        var st = STATE_CALM;
         var bpm = 73;
         var temp = 32.5;
         if (i < 35) {
-          st = 2; // Initial calibration segment
+          st = STATE_CALIBRATING;
         } else if (i >= 90 && i < 115) {
-          st = 1; // Motion artifact segment
+          st = STATE_MOTION;
           bpm = 85;
         } else if (i >= 115) {
+          st = STATE_STRESS;
           bpm = 98;
           temp = 31.4;
         }
         phase = (phase + 0.02 * (bpm / 60) * Math.PI * 2) % (Math.PI * 2);
-        var adc = this._synthesizePPG(phase, st, t);
+        var adc = this._synthesizePPG(phase, st, t, 'normal');
         this.flashBuffer.push({
           adc: adc,
           bpm: bpm,
@@ -340,7 +362,7 @@
         var end = Math.min(snapshot.length, offset + batchSize);
         for (var i = offset; i < end; i++) {
           var rec = snapshot[i];
-          chunk += 'F,' + rec.adc + ',' + rec.bpm + ',' + rec.temp.toFixed(1) + ',' + rec.status + '\n';
+          chunk += rec.adc + ',' + rec.bpm + ',' + rec.temp.toFixed(1) + ',' + rec.status + '\n';
         }
         if (chunk) {
           this._emit(chunk);

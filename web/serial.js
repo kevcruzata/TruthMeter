@@ -7,8 +7,8 @@
 
   /**
    * Parses incoming ASCII UART lines from the Basys MX3 PIC32:
-   * - Live stream: ADC,BPM,TEMP,STATO\n
-   * - Flash dump:  FLASH_START ... F,ADC,BPM,TEMP,STATO ... FLASH_END
+   * - Live stream: ADC,BPM,TEMP,STATE\n  (STATE: 0=Idle, 1=Calibrating, 2=Calm, 3=Stress, 4=Motion)
+   * - Flash dump:  FLASH_START ... ADC,BPM,TEMP,STATE ... FLASH_END (or legacy F,ADC,BPM,TEMP,STATE)
    */
   class UARTParser {
     constructor(callbacks) {
@@ -77,9 +77,10 @@
           if (typeof this.callbacks.onFlashProgress === 'function') {
             this.callbacks.onFlashProgress(this.flashRecords.length, flashRecord);
           }
-          return;
+        } else if (typeof this.callbacks.onRawLine === 'function') {
+          this.callbacks.onRawLine(line);
         }
-        // Fall through if PIC32 interleaved a raw/diagnostic line during dump
+        return;
       }
 
       var sample = this._parseLiveLine(line);
@@ -122,14 +123,17 @@
 
     _parseFlashLine(line) {
       var parts = line.split(',');
-      if (parts.length !== 5 || parts[0].trim() !== 'F') {
+      var offset = 0;
+      if (parts.length === 5 && parts[0].trim() === 'F') {
+        offset = 1;
+      } else if (parts.length !== 4) {
         return null;
       }
 
-      var adc = Number(parts[1].trim());
-      var bpm = Number(parts[2].trim());
-      var temp = Number(parts[3].trim());
-      var status = Number(parts[4].trim());
+      var adc = Number(parts[offset].trim());
+      var bpm = Number(parts[offset + 1].trim());
+      var temp = Number(parts[offset + 2].trim());
+      var status = Number(parts[offset + 3].trim());
 
       if (!this._isValidFields(adc, bpm, temp, status)) {
         return null;
@@ -160,7 +164,7 @@
       if (bpm < 0 || bpm > 300) {
         return false;
       }
-      if (status < 0 || status > 3) {
+      if (status < 0 || status > 4) {
         return false;
       }
       return true;
