@@ -98,6 +98,7 @@
       landingScreen: document.getElementById('landing-screen'),
       appDashboard: document.getElementById('app-dashboard'),
       btnStartTesting: document.getElementById('btn-start-testing'),
+      btnBackStart: document.getElementById('btn-back-start'),
 
       baudSelect: document.getElementById('baud-select'),
       btnConnect: document.getElementById('btn-connect'),
@@ -320,6 +321,9 @@
         global.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
       document.body.classList.add('is-transitioning');
+      if (typeof global.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
+        global.dispatchEvent(new CustomEvent('truthmeter:enter-dashboard'));
+      }
       els.landingScreen.classList.add('landing-leaving');
       setTimeout(function () {
         if (typeof global.scrollTo === 'function') {
@@ -344,6 +348,26 @@
         }, reducedMotion ? 0 : 1350);
       }, reducedMotion ? 0 : 400);
     });
+
+    if (els.btnBackStart) {
+      els.btnBackStart.addEventListener('click', function (e) {
+        if (e && typeof e.preventDefault === 'function') {
+          e.preventDefault();
+        }
+        els.appDashboard.classList.remove('dashboard-entering');
+        hideFlexEl(els.appDashboard);
+        document.body.classList.remove('dashboard-active', 'is-transitioning');
+        els.landingScreen.classList.remove('landing-leaving');
+        showFlexEl(els.landingScreen);
+        if (typeof global.scrollTo === 'function') {
+          global.scrollTo(0, 0);
+        }
+        syncHeaderScroll();
+        if (typeof global.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
+          global.dispatchEvent(new CustomEvent('truthmeter:enter-startup'));
+        }
+      });
+    }
 
     // --- Section Collapse Manager ---
 
@@ -417,13 +441,12 @@
     // --- UI Helpers ---
 
     function showToast(message, variant) {
-      var borderTone = 'border-l-4 border-l-blue-500';
-      if (variant === 'success') borderTone = 'border-l-4 border-l-green-500';
-      else if (variant === 'warning') borderTone = 'border-l-4 border-l-amber-400';
-      else if (variant === 'error') borderTone = 'border-l-4 border-l-red-500';
+      var toneClass = '';
+      if (variant === 'success') toneClass = 'liquid-toast-success';
+      else if (variant === 'error' || variant === 'warning') toneClass = 'liquid-toast-danger';
 
       var toast = document.createElement('div');
-      toast.className = 'liquid-toast rounded-2xl px-4 py-3 text-sm font-medium text-slate-100 ' + borderTone;
+      toast.className = 'liquid-toast rounded-xl px-3 py-1.5 text-xs font-medium leading-snug text-white ' + toneClass;
       toast.textContent = message;
       els.toastContainer.appendChild(toast);
 

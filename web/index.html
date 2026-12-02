@@ -30,8 +30,10 @@
   <script src="app.js" defer></script>
 </head>
 <body class="min-h-screen font-sans text-slate-100 antialiased selection:bg-blue-500/30 selection:text-white">
-  <!-- Viewport-locked Neon 3D Tubes background & main-page dark overlay -->
-  <div id="page-bg" aria-hidden="true">
+  <!-- Static viewport-locked bg.jpg (always active on main page & offline fallback for startup) -->
+  <div id="page-bg" aria-hidden="true"></div>
+  <!-- Startup-only Neon 3D Tubes layer (fades out & disposes on entering dashboard) -->
+  <div id="startup-bg" aria-hidden="true">
     <canvas id="bg-tubes-canvas"></canvas>
   </div>
   <div id="main-bg-overlay" aria-hidden="true"></div>
@@ -92,11 +94,13 @@
         <!-- Left: Logo + Hardware Info (i) -->
         <div class="flex min-w-0 items-center text-left">
           <div class="relative inline-flex items-start">
-            <img
-              src="tm_title.svg"
-              alt="TruthMeter"
-              class="max-h-11 w-auto select-none object-contain drop-shadow-[0_10px_22px_rgba(0,0,0,0.75)] sm:max-h-14"
-            >
+            <a id="btn-back-start" href="#landing-screen" aria-label="Torna alla schermata iniziale" title="Torna alla schermata iniziale" class="inline-flex cursor-pointer items-center transition-opacity hover:opacity-90 focus-visible:outline-none">
+              <img
+                src="tm_title.svg"
+                alt="TruthMeter"
+                class="max-h-11 w-auto select-none object-contain drop-shadow-[0_10px_22px_rgba(0,0,0,0.75)] sm:max-h-14"
+              >
+            </a>
             <div class="info-trigger absolute -top-1 -right-6">
               <button type="button" class="info-icon-btn" aria-label="Specifiche hardware Basys MX3">
                 <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -402,14 +406,14 @@
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
-            <button id="cmd-dump" type="button" class="liquid-btn liquid-btn-info cmd-btn icon-tip inline-flex h-9 w-9 items-center justify-center rounded-full" data-cmd="D" data-tooltip="Scarica" aria-label="Scarica salvataggio" disabled>
+            <button id="cmd-dump" type="button" class="liquid-btn cmd-btn icon-tip inline-flex h-9 w-9 items-center justify-center rounded-full text-slate-100" data-cmd="D" data-tooltip="Scarica" aria-label="Scarica salvataggio" disabled>
               <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                 <polyline points="7 10 12 15 17 10"></polyline>
                 <line x1="12" y1="15" x2="12" y2="3"></line>
               </svg>
             </button>
-            <button id="cmd-erase" type="button" class="liquid-btn liquid-btn-danger cmd-btn icon-tip inline-flex h-9 w-9 items-center justify-center rounded-full" data-cmd="E" data-tooltip="Cancella" aria-label="Cancella salvataggio" disabled>
+            <button id="cmd-erase" type="button" class="liquid-btn cmd-btn icon-tip inline-flex h-9 w-9 items-center justify-center rounded-full text-slate-100" data-cmd="E" data-tooltip="Cancella" aria-label="Cancella salvataggio" disabled>
               <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <polyline points="3 6 5 6 21 6"></polyline>
                 <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
@@ -616,7 +620,7 @@
   </div>
 
   <!-- Floating Toast Container -->
-  <div id="toast-container" aria-live="polite" aria-atomic="true" class="fixed top-24 right-4 z-50 flex max-w-sm flex-col gap-2 sm:right-5"></div>
+  <div id="toast-container" aria-live="polite" aria-atomic="true" class="pointer-events-none fixed right-4 bottom-5 z-50 flex max-w-[260px] flex-col items-end gap-1.5 sm:right-5 sm:bottom-6"></div>
 
   <!-- Erase Confirmation Modal -->
   <div id="erase-modal" role="dialog" aria-modal="true" aria-labelledby="erase-modal-title" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 p-4 backdrop-blur-md">
@@ -643,32 +647,86 @@
     </div>
   </div>
 
-  <!-- Interactive Neon 3D Tubes Background (threejs-components, fallback to bg.jpg) -->
+  <!-- Startup-only Neon 3D Tubes Background (threejs-components, disposes when entering main dashboard & remounts on return to start) -->
   <script type="module">
-    (async function initTubesBackground() {
+    (function setupStartupTubesLifecycle() {
       var canvas = document.getElementById('bg-tubes-canvas');
-      var pageBg = document.getElementById('page-bg');
-      if (!canvas) return;
-      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        return;
+      var startupBg = document.getElementById('startup-bg');
+      if (!canvas || !startupBg) return;
+
+      var tubesApp = null;
+      var disposeTimer = null;
+      var mountEpoch = 0;
+
+      function isReducedMotion() {
+        return Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
       }
-      try {
-        var mod = await import('https://cdn.jsdelivr.net/npm/threejs-components@0.0.19/build/cursors/tubes1.min.js');
-        var TubesCursor = mod && mod.default;
-        if (typeof TubesCursor !== 'function') return;
-        TubesCursor(canvas, {
-          tubes: {
-            colors: ['#f967fb', '#53bc28', '#6958d5'],
-            lights: {
-              intensity: 200,
-              colors: ['#83f36e', '#fe8a2e', '#ff008a', '#60aed5']
-            }
+
+      function clearDisposeTimer() {
+        if (disposeTimer !== null) {
+          clearTimeout(disposeTimer);
+          disposeTimer = null;
+        }
+      }
+
+      function disposeTubesInstance() {
+        try {
+          if (tubesApp && typeof tubesApp.dispose === 'function') {
+            tubesApp.dispose();
           }
-        });
-        if (pageBg) pageBg.classList.add('has-tubes');
-      } catch (_err) {
-        // Keep CSS bg.jpg fallback cleanly if offline, file:// CORS-blocked, or WebGL unavailable
+        } catch (_disposeErr) {
+          // Ignore WebGL cleanup errors on teardown
+        }
+        tubesApp = null;
       }
+
+      async function mountStartupTubes() {
+        clearDisposeTimer();
+        var myEpoch = ++mountEpoch;
+        if (isReducedMotion() || document.body.classList.contains('dashboard-active')) {
+          return;
+        }
+        startupBg.classList.remove('hidden');
+        if (tubesApp) {
+          startupBg.classList.add('is-ready');
+          return;
+        }
+        try {
+          var mod = await import('https://cdn.jsdelivr.net/npm/threejs-components@0.0.19/build/cursors/tubes1.min.js');
+          var TubesCursor = mod && mod.default;
+          if (typeof TubesCursor !== 'function') return;
+          if (myEpoch !== mountEpoch || document.body.classList.contains('dashboard-active') || document.body.classList.contains('is-transitioning')) {
+            return;
+          }
+          tubesApp = TubesCursor(canvas, {
+            tubes: {
+              colors: ['#f967fb', '#53bc28', '#6958d5'],
+              lights: {
+                intensity: 200,
+                colors: ['#83f36e', '#fe8a2e', '#ff008a', '#60aed5']
+              }
+            }
+          });
+          startupBg.classList.add('is-ready');
+        } catch (_err) {
+          // Keep static CSS bg.jpg visible cleanly if offline, file:// CORS-blocked, or WebGL unavailable
+        }
+      }
+
+      function unmountStartupTubes() {
+        ++mountEpoch;
+        clearDisposeTimer();
+        disposeTimer = setTimeout(function () {
+          disposeTimer = null;
+          disposeTubesInstance();
+          startupBg.classList.remove('is-ready');
+          startupBg.classList.add('hidden');
+        }, isReducedMotion() ? 0 : 950);
+      }
+
+      window.addEventListener('truthmeter:enter-dashboard', unmountStartupTubes);
+      window.addEventListener('truthmeter:enter-startup', mountStartupTubes);
+      mountStartupTubes();
     })();
   </script>
 </body>
