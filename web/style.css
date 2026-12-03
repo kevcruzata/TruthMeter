@@ -968,6 +968,16 @@ body.is-transitioning {
 .term-err .term-tag { color: #ef4444; }
 
 /* Compact Borderless Toasts */
+.toast-container-offset {
+  bottom: calc(max(2rem, env(safe-area-inset-bottom)) + 7.75rem);
+}
+
+@media (min-width: 640px) {
+  .toast-container-offset {
+    bottom: calc(max(2rem, env(safe-area-inset-bottom)) + 5.25rem);
+  }
+}
+
 .liquid-toast {
   background: rgba(12, 20, 17, 0.82);
   border: none;
