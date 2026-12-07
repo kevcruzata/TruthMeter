@@ -8,6 +8,8 @@
  *         'D' = Download Flash Data, 'E' = Erase Flash
  */
 
+#include <stdint.h>
+#include <stdio.h>
 #include "ADC_Sensors.h"
 #include "GPIO_RgbLed.h"
 #include "I2C_Accel.h"
@@ -17,8 +19,6 @@
 #include "TMR_Sampling.h"
 #include "UART_Serial.h"
 #include "PMP_Lcd.h"
-#include <stdint.h>
-#include <stdio.h>
 
 // System states (matching Web UI badges)
 #define STATE_IDLE 0        // Waiting / Ready
@@ -91,21 +91,36 @@ static void ClearFlashStorage(void) {
 
 // Updates BPM using a simple threshold crossing on the B29 pulse signal
 static void UpdateBpm(uint16_t adc_pulse) {
-  ticks_since_beat++;
+    static uint16_t sig_max = 0;
+    static uint16_t sig_min = 1023;
+    static uint8_t  beat_detected = 0;
+    static uint16_t ticks_since_beat = 0;
 
-  // Detect rising edge above threshold (adjust 550 if needed for your sensor)
-  if (adc_pulse > 550 && !pulse_high && ticks_since_beat > 15) {
-    pulse_high = 1;
-    // 50 Hz = 3000 ticks per minute
-    uint16_t new_bpm = 3000 / ticks_since_beat;
-    if (new_bpm >= 45 && new_bpm <= 180) {
-      current_bpm =
-          (uint8_t)((current_bpm * 3 + new_bpm) / 4); // Smooth average
+    ticks_since_beat++;
+
+    // Slowly decay max and min so the envelope adapts to finger placement
+    if (sig_max > 0) sig_max--;
+    if (sig_min < 1023) sig_min++;
+
+    if (adc_pulse > sig_max) sig_max = adc_pulse;
+    if (adc_pulse < sig_min) sig_min = adc_pulse;
+
+    uint16_t amplitude = (sig_max > sig_min) ? (sig_max - sig_min) : 0;
+    uint16_t thresh_high = sig_min + (amplitude * 3) / 5; // 60% up
+    uint16_t thresh_low  = sig_min + (amplitude * 2) / 5; // 40% up
+
+    // Require at least 15 ADC counts of pulse swing and 300 ms refractory period (max 200 BPM)
+    if (amplitude >= 15 && adc_pulse > thresh_high && !beat_detected && ticks_since_beat >= 15) {
+        beat_detected = 1;
+
+        if (ticks_since_beat <= 100) { // Valid range: 30 to 200 BPM
+            uint16_t instant_bpm = 3000U / ticks_since_beat; // 60s / (ticks * 0.02s)
+            current_bpm = (uint16_t)((current_bpm * 3U + instant_bpm) / 4U); // Smooth average
+        }
+        ticks_since_beat = 0;
+    } else if (adc_pulse < thresh_low) {
+        beat_detected = 0;
     }
-    ticks_since_beat = 0;
-  } else if (adc_pulse < 500) {
-    pulse_high = 0;
-  }
 }
 
 // Handles single-character commands received from the Web UI
