@@ -171,25 +171,17 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-1.5">
-              <div class="liquid-pill flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-medium text-slate-200">
-                <label for="threshold-select" class="text-slate-400">Soglia</label>
-                <select id="threshold-select" aria-label="Seleziona soglia BPM per stress" class="liquid-select liquid-select-compact cursor-pointer bg-transparent font-semibold text-white outline-none">
-                  <option value="6">+6 BPM</option>
-                  <option value="8">+8 BPM</option>
-                  <option value="10" selected>+10 BPM</option>
-                  <option value="12">+12 BPM</option>
-                  <option value="15">+15 BPM</option>
-                </select>
-              </div>
-
-              <div class="liquid-pill flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-medium text-slate-200">
-                <label for="temp-threshold-select" class="text-slate-400">Soglia Temp</label>
-                <select id="temp-threshold-select" aria-label="Seleziona soglia calo temperatura per stress" class="liquid-select liquid-select-compact cursor-pointer bg-transparent font-semibold text-white outline-none">
-                  <option value="0.1">-0.1 °C</option>
-                  <option value="0.2">-0.2 °C</option>
-                  <option value="0.3" selected>-0.3 °C</option>
-                  <option value="0.5">-0.5 °C</option>
-                </select>
+              <!-- Soglie fisiologiche (sola lettura): valutate dal firmware PIC32, non modificabili dall'UI -->
+              <div id="fw-thresholds" class="flex flex-wrap items-center gap-1.5" title="Soglie gestite dal firmware PIC32 (main.c): il verdetto arriva dal campo STATE">
+                <span class="liquid-pill inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-medium text-slate-200">
+                  <span class="text-slate-400">Soglia BPM</span>
+                  <strong class="font-semibold text-white">+10 BPM</strong>
+                </span>
+                <span class="liquid-pill inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-medium text-slate-200">
+                  <span class="text-slate-400">Soglia Temp</span>
+                  <strong class="font-semibold text-white">-0.3 °C</strong>
+                </span>
+                <span class="text-[10px] font-medium italic text-slate-400">gestite dal board</span>
               </div>
             </div>
           </div>
@@ -209,10 +201,10 @@
                 </svg>
               </button>
               <div class="info-tooltip info-tooltip-right space-y-1.5" role="tooltip">
-                <p><strong class="text-white">Calcolo Stress (%):</strong> combina per il <strong>70%</strong> l'aumento dei battiti (ΔBPM / Soglia BPM × 70) e per il <strong>30%</strong> il calo di temperatura (ΔTemp / Soglia Temp × 30), limitato tra 0% e 100% (almeno 75% se la scheda segnala direttamente STATO 3).</p>
-                <p><strong class="text-white">Soglia BPM:</strong> aumento rispetto alla baseline mantenuto per almeno <strong>2 secondi</strong> consecutivi per attivare <em>Stress Rilevato / Bugia</em>.</p>
-                <p><strong class="text-white">Soglia Temp:</strong> calo della temperatura cutanea sotto la baseline per vasocostrizione da stress; se raggiunto, attiva il verdetto di stress.</p>
-                <p><strong class="text-white">Filtro artefatti:</strong> se l'accelerometro rileva movimento (&gt; 0.12 g, STATO 4), il calcolo viene sospeso per evitare falsi positivi.</p>
+                <p><strong class="text-white">Verdetto dal PIC32:</strong> il badge riflette esattamente il campo <code>STATE</code> della riga <code>ADC,BPM,TEMP,STATE</code>, lo stesso mostrato sull'LCD: 0 = PRONTO, 1 = CALIBRA, 2 = VERITA, 3 = BUGIA, 4 = MOTO.</p>
+                <p><strong class="text-white">Soglie (firmware):</strong> <strong>+10 BPM</strong> oppure <strong>-0.3 °C</strong> rispetto alla baseline, mantenuti per <strong>2 secondi</strong>, portano la scheda in <em>Bugia / Stress Rilevato</em>.</p>
+                <p><strong class="text-white">Stress (%):</strong> indicatore visivo della distanza dalle soglie (ΔBPM/10 × 70 + ΔTemp/0.3 × 30). Non decide il verdetto: al 100% solo quando la scheda invia STATE 3.</p>
+                <p><strong class="text-white">Filtro artefatti:</strong> se l'accelerometro rileva movimento (STATE 4 / MOTO), il verdetto viene sospeso per evitare falsi positivi.</p>
               </div>
             </div>
           </div>
@@ -312,9 +304,9 @@
               </label>
 
               <select id="ppg-window" aria-label="Finestra campioni oscilloscopio" class="liquid-pill liquid-select cursor-pointer rounded-full text-xs font-semibold text-slate-200 outline-none">
-                <option value="200">200 camp.</option>
+                <option value="200" selected>200 camp.</option>
                 <option value="400">400 camp.</option>
-                <option value="800" selected>800 camp.</option>
+                <option value="800">800 camp.</option>
               </select>
             </div>
           </div>
@@ -557,18 +549,18 @@
     <!-- Bottom Fixed Centered Slim Control Dock -->
     <div id="control-dock-shell" class="control-dock-shell">
       <div id="control-dock" aria-label="Controlli sessione" class="liquid-glass control-dock flex flex-wrap items-center justify-center gap-2 rounded-3xl px-4 py-3 sm:flex-nowrap sm:gap-3 sm:rounded-full sm:px-5 sm:py-2.5">
-        <button id="cmd-start" type="button" class="liquid-btn liquid-btn-success cmd-btn icon-tip inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full sm:h-12 sm:w-12" data-cmd="S" data-tooltip="Avvia" aria-label="Avvia" disabled>
-          <svg id="icon-play" class="h-5 w-5 sm:h-6 sm:w-6" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <button id="cmd-start" type="button" class="liquid-btn liquid-btn-success cmd-btn icon-tip inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full sm:h-14 sm:w-14" data-cmd="S" data-tooltip="Avvia" aria-label="Avvia" disabled>
+          <svg id="icon-play" class="h-6 w-6 sm:h-7 sm:w-7" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M7 5.14v14l11-7-11-7z"></path>
           </svg>
-          <svg id="icon-stop" class="hidden h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <svg id="icon-stop" class="hidden h-6 w-6 sm:h-7 sm:w-7" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <rect x="6" y="6" width="12" height="12" rx="2"></rect>
           </svg>
         </button>
 
         <span class="hidden h-6 w-px bg-white/15 sm:block" aria-hidden="true"></span>
 
-        <button id="cmd-baseline" type="button" class="liquid-btn liquid-btn-info cmd-btn inline-flex h-8 items-center gap-1 rounded-full px-3.5 text-xs font-semibold sm:h-9" data-cmd="R" title="Calibra baseline per 10 secondi e poi ferma il rilevamento" disabled>
+        <button id="cmd-baseline" type="button" class="liquid-btn liquid-btn-info cmd-btn inline-flex h-8 items-center gap-1 rounded-full px-3.5 text-xs font-semibold sm:h-9" data-cmd="R" title="Calibra la baseline per 10 secondi" disabled>
           <span>Calibra</span>
         </button>
 

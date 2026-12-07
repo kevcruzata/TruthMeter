@@ -5,11 +5,15 @@
 
   var DEFAULT_BAUD_RATE = 115200;
 
+  // Firmware (mplab/src/main.c) physiological thresholds — informational only, the PIC32 decides STATE
+  var FW_BPM_DELTA = 10;
+  var FW_TEMP_DROP = 0.3;
+
   // Exact PIC32 (mplab/src/main.c) state machine mapping (0-4)
   var STATUS_INFO = {
     0: {
-      label: 'In attesa',
-      sublabel: 'Pronto',
+      label: 'Pronto',
+      sublabel: 'In attesa',
       hint: 'Premi Calibra (10 s) oppure Avvia per iniziare il test.',
       pillClass: 'status-pill-idle',
       dotClass: 'bg-slate-400',
@@ -26,27 +30,27 @@
       tagClass: 'bg-blue-500/20 text-blue-300'
     },
     2: {
-      label: 'Calma',
-      sublabel: 'Verità',
-      hint: 'Test live attivo: segnale regolare entro le soglie.',
+      label: 'Verità',
+      sublabel: 'Calma',
+      hint: 'Test live attivo: la scheda segnala VERITA (entro le soglie).',
       pillClass: 'status-pill-ok',
       dotClass: 'bg-green-400 shadow-[0_0_8px_rgba(74,222,128,0.85)]',
       tagLabel: 'Calma',
       tagClass: 'bg-green-500/20 text-green-300'
     },
     3: {
-      label: 'Stress',
-      sublabel: 'Bugia',
-      hint: 'Test live attivo: rilevato stress fisiologico sopra soglia.',
+      label: 'Bugia',
+      sublabel: 'Stress Rilevato',
+      hint: 'Test live attivo: la scheda segnala BUGIA (+10 BPM o -0.3 °C per 2 s).',
       pillClass: 'status-pill-stress',
       dotClass: 'bg-red-400 shadow-[0_0_8px_rgba(248,113,113,0.9)]',
       tagLabel: 'Stress',
       tagClass: 'bg-red-500/20 text-red-300'
     },
     4: {
-      label: 'Movimento',
-      sublabel: '',
-      hint: 'Artefatto motorio (> 0.12 g sull\'accelerometro I2C): calcolo stress sospeso, tieni fermo il dito.',
+      label: '⚠ Misura disturbata',
+      sublabel: 'Movimento',
+      hint: 'Movimento rilevato dall\'accelerometro (MOTO): verdetto sospeso, tieni fermo il dito.',
       pillClass: 'status-pill-motion',
       dotClass: 'bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.85)]',
       tagLabel: 'Movimento',
@@ -115,7 +119,6 @@
       cmdButtons: Array.prototype.slice.call(document.querySelectorAll('.cmd-btn')),
       cmdStart: document.getElementById('cmd-start'),
       iconPlay: document.getElementById('icon-play'),
-      iconPause: document.getElementById('icon-pause'),
       iconStop: document.getElementById('icon-stop'),
       cmdStop: document.getElementById('cmd-stop'),
       cmdBaseline: document.getElementById('cmd-baseline'),
@@ -132,8 +135,6 @@
       verdictSublabel: document.getElementById('verdict-sublabel'),
       stressScoreLabel: document.getElementById('stress-score-label'),
       stressBarFill: document.getElementById('stress-bar-fill'),
-      thresholdSelect: document.getElementById('threshold-select'),
-      tempThresholdSelect: document.getElementById('temp-threshold-select'),
       sessionHint: document.getElementById('session-hint'),
 
       simStrip: document.getElementById('simulator-strip'),
@@ -209,7 +210,7 @@
     };
 
     var ppgChart = new TM.PPGChart(els.ppgCanvas, {
-      maxSamples: 800,
+      maxSamples: Number(els.ppgWindow && els.ppgWindow.value) || 200,
       maxHistory: 15000,
       autoScale: true,
       scrollbarEl: els.ppgScroll,
@@ -233,9 +234,6 @@
       lastTrendPushAt: 0,
       chartsFrozen: true,
       manualDisconnect: false,
-      lieBpmThreshold: 10,
-      lieTempThreshold: 0.3,
-      bpmOverThresholdSince: null,
       calibrationStopTimerId: null,
       calibrationCountdownId: null,
       calibrationStartedAt: null,
@@ -293,7 +291,7 @@
         parser.reset();
         updateConnectionUI();
         updateSystemStatus(0);
-        setVerdict('idle', 'In attesa', null, 'Pronto');
+        updateVerdict({ status: 0 });
         appendTerminal('SYS', 'Porta seriale aperta a ' + info.baudRate + ' baud (8N1).');
         showToast('Basys MX3 connessa (' + info.baudRate + ' baud).', 'success');
       },
@@ -536,75 +534,54 @@
       }
     }
 
-    function updateVerdict(sample, nowMs) {
-      var now = typeof nowMs === 'number' ? nowMs : Date.now();
+    function updateVerdict(sample) {
+      // Verdict mirrors EXCLUSIVELY the PIC32 STATE field (4th CSV column), same as the LCD.
       if (state.transport === 'none') {
-        state.bpmOverThresholdSince = null;
         setVerdict('idle', 'Disconnesso', null);
         return false;
       }
-      if (!sample || sample.status === 0) {
-        state.bpmOverThresholdSince = null;
-        if (state.baseline.locked) {
-          setVerdict('idle', 'Pronto', null, 'Baseline salvata');
-        } else {
-          setVerdict('idle', 'In attesa', null, 'Pronto');
-        }
-        return false;
-      }
-      if (sample.status === 1) {
-        state.bpmOverThresholdSince = null;
+      var st = sample ? sample.status : 0;
+
+      if (st === 1) {
+        // CALIBRA: verdict suspended
         var rem = getCalibrationRemainingSec();
-        setVerdict('cal', 'Calibrazione', null, rem !== null ? (rem + 's') : null);
+        setVerdict('cal', 'Calibrazione (10s)', null, rem !== null ? (rem + 's') : null);
         return false;
       }
-      if (sample.status === 4) {
-        state.bpmOverThresholdSince = null;
-        setVerdict('motion', 'Misura disturbata', null, 'ricalibra');
+      if (st === 2) {
+        // VERITA
+        setVerdict('truth', 'Verità', computeStressIndicator(sample, st), 'Calma');
         return false;
       }
+      if (st === 3) {
+        // BUGIA
+        setVerdict('lie', 'Bugia', 100, 'Stress Rilevato');
+        return true;
+      }
+      if (st === 4) {
+        // MOTO
+        setVerdict('motion', '⚠ Misura disturbata', null, 'Movimento');
+        return false;
+      }
+      // 0 = PRONTO (or unknown code)
+      setVerdict('idle', 'Pronto', null, state.baseline.locked ? 'Baseline salvata' : 'In attesa');
+      return false;
+    }
 
-      if (state.baseline.bpm === null || state.baseline.temp === null) {
-        state.bpmOverThresholdSince = null;
-        if (sample.status === 3) {
-          setVerdict('lie', 'Stress Rilevato', 100, 'Bugia');
-          return true;
-        }
-        if (sample.status === 2) {
-          setVerdict('truth', 'Calma', 0, 'Verità');
-          return false;
-        }
-        setVerdict('idle', 'In attesa', null);
-        return false;
+    // Display-only intensity (never decides the verdict). Uses the fixed firmware thresholds.
+    function computeStressIndicator(sample, st) {
+      if (!sample || state.baseline.bpm === null || state.baseline.temp === null) {
+        return 0;
       }
-
       var deltaBpm = Math.max(0, sample.bpm - state.baseline.bpm);
-      var deltaTempCalo = Math.round(Math.max(0, state.baseline.temp - sample.temp) * 1000) / 1000;
-      var bpmExceeded = deltaBpm >= state.lieBpmThreshold;
-      if (bpmExceeded) {
-        if (state.bpmOverThresholdSince === null) {
-          state.bpmOverThresholdSince = now;
-        }
-      } else {
-        state.bpmOverThresholdSince = null;
-      }
-
-      var bpmSustained = bpmExceeded && (now - state.bpmOverThresholdSince) >= 2000;
-      var tempExceeded = deltaTempCalo >= state.lieTempThreshold;
-      var rawStress = (deltaBpm / state.lieBpmThreshold) * 70 + (deltaTempCalo / state.lieTempThreshold) * 30;
-      var stressScore = Math.max(0, Math.min(100, Math.round(rawStress)));
-      var isLie = sample.status === 3 || bpmSustained || tempExceeded;
-
-      if (isLie) {
-        setVerdict('lie', 'Stress Rilevato', Math.max(stressScore, sample.status === 3 ? 75 : 0), 'Bugia');
-      } else {
-        setVerdict('truth', 'Calma', stressScore, 'Verità');
-      }
-      return sample.status === 3 || bpmExceeded || tempExceeded;
+      var deltaTemp = Math.max(0, state.baseline.temp - sample.temp);
+      var raw = (deltaBpm / FW_BPM_DELTA) * 70 + (deltaTemp / FW_TEMP_DROP) * 30;
+      var pct = Math.max(0, Math.min(100, Math.round(raw)));
+      // Only STATE 3 may show 100%: keep the meter consistent with the PIC32 verdict
+      return st === 3 ? 100 : Math.min(pct, 99);
     }
 
     function setDisconnectedStatus() {
-      state.bpmOverThresholdSince = null;
       if (els.statusPill) {
         els.statusPill.className = 'liquid-pill status-pill-idle inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold';
       }
@@ -736,14 +713,13 @@
 
     function syncPlayPauseButton() {
       var showStop = state.transport !== 'none' && state.session.running && !state.baseline.calibrating;
-      var stopIcon = els.iconStop || els.iconPause;
-      if (els.iconPlay && stopIcon) {
+      if (els.iconPlay && els.iconStop) {
         if (showStop) {
           els.iconPlay.classList.add('hidden');
-          stopIcon.classList.remove('hidden');
+          els.iconStop.classList.remove('hidden');
         } else {
           els.iconPlay.classList.remove('hidden');
-          stopIcon.classList.add('hidden');
+          els.iconStop.classList.add('hidden');
         }
       }
       if (showStop) {
@@ -930,7 +906,6 @@
     }
 
     function resetBaselineAccumulator() {
-      state.bpmOverThresholdSince = null;
       state.baseline.bpmSum = 0;
       state.baseline.tempSum = 0;
       state.baseline.count = 0;
@@ -974,11 +949,7 @@
       els.cmdMarkQuestion.disabled = true;
 
       updateSystemStatus(0);
-      if (state.baseline.locked) {
-        setVerdict('idle', 'Pronto', null, 'Baseline salvata');
-      } else {
-        setVerdict('idle', 'In attesa', null);
-      }
+      updateVerdict({ status: 0 });
       els.heartIcon.classList.remove('heart-beating');
       if (els.tempIcon) els.tempIcon.classList.remove('temp-animating');
       syncPlayPauseButton();
@@ -997,7 +968,7 @@
         var rem = getCalibrationRemainingSec();
         if (rem !== null) {
           updateSystemStatus(1);
-          setVerdict('cal', 'Calibrazione', null, rem + 's');
+          updateVerdict({ status: 1 });
         }
       }, 200);
 
@@ -1102,14 +1073,9 @@
       state.lastSample = sample;
 
       if (!shouldPlot) {
-        if (sample.status === 0) {
-          updateSystemStatus(0);
-          if (state.baseline.locked) {
-            setVerdict('idle', 'Pronto', null, 'Baseline salvata');
-          } else {
-            setVerdict('idle', 'In attesa', null, 'Pronto');
-          }
-        }
+        // Charts paused, but the badge still mirrors the PIC32 STATE (same as the LCD)
+        updateSystemStatus(sample.status);
+        updateVerdict(sample);
         els.heartIcon.classList.remove('heart-beating');
         if (els.tempIcon) els.tempIcon.classList.remove('temp-animating');
         return;
@@ -1305,7 +1271,7 @@
         resetBaselineAccumulator();
         startCalibrationCountdown();
         updateSystemStatus(1);
-        setVerdict('cal', 'Calibrazione', null, '10s');
+        updateVerdict({ status: 1 });
         syncPlayPauseButton();
       } else if (char === 'S') {
         state.chartsFrozen = false;
@@ -1320,11 +1286,7 @@
         els.heartIcon.classList.remove('heart-beating');
         if (els.tempIcon) els.tempIcon.classList.remove('temp-animating');
         updateSystemStatus(0);
-        if (state.baseline.locked) {
-          setVerdict('idle', 'Pronto', null, 'Baseline salvata');
-        } else {
-          setVerdict('idle', 'In attesa', null);
-        }
+        updateVerdict({ status: 0 });
       }
 
       if (state.transport === 'serial') {
@@ -1417,7 +1379,7 @@
         radius: 28,
         pad: 8,
         title: '2. Dock dei controlli',
-        desc: 'Da qui comandi la sessione: Play/Stop centrale per avviare o fermare, Calibra (10 s) per la baseline, Riavvia e Segna Domanda.'
+        desc: 'Da qui comandi la sessione: Play/Stop centrale per avviare o fermare, Calibra per la baseline, Riavvia e Segna Domanda.'
       },
       {
         getEl: function () { return els.dashboardMainBody; },
@@ -1652,7 +1614,7 @@
       syncScenarioButtons('normal');
       updateConnectionUI();
       updateSystemStatus(0);
-      setVerdict('idle', 'In attesa', null, 'Pronto');
+      updateVerdict({ status: 0 });
       appendTerminal('SYS', 'Simulatore attivato. Premi Calibra o Avvia per iniziare.');
       showToast('Simulatore attivo. Premi Calibra o Avvia.', 'success');
     });
@@ -1696,7 +1658,6 @@
       state.lastStatus = 0;
       state.lastSample = null;
       state.lastTrendPushAt = 0;
-      state.bpmOverThresholdSince = null;
       state.baseline = {
         bpm: null,
         temp: null,
@@ -1733,7 +1694,7 @@
         setDisconnectedStatus();
       } else {
         updateSystemStatus(0);
-        setVerdict('idle', 'In attesa', null, 'Pronto');
+        updateVerdict({ status: 0 });
       }
 
       showToast(opts.toastMessage || 'Sessione riavviata.', 'success');
@@ -1865,24 +1826,6 @@
       state.showBaseline = !state.showBaseline;
       this.setAttribute('aria-pressed', state.showBaseline ? 'true' : 'false');
       trendChart.setShowBaseline(state.showBaseline);
-    });
-
-    els.thresholdSelect.addEventListener('change', function () {
-      var val = Number(this.value) || 10;
-      state.lieBpmThreshold = val;
-      trendChart.setLieThreshold(val);
-      if (state.lastSample) {
-        updateVerdict(state.lastSample);
-      }
-    });
-
-    els.tempThresholdSelect.addEventListener('change', function () {
-      var val = Number(this.value) || 0.3;
-      state.lieTempThreshold = val;
-      trendChart.setLieTempThreshold(val);
-      if (state.lastSample) {
-        updateVerdict(state.lastSample);
-      }
     });
 
     if (els.btnExportSession) {

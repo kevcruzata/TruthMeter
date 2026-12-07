@@ -9,6 +9,13 @@
   var STATE_STRESS = 3;
   var STATE_MOTION = 4;
 
+  // Firmware thresholds (mplab/src/main.c): +10 BPM or -0.3 °C vs baseline, sustained for 2 s
+  var FW_BPM_DELTA = 10;
+  var FW_TEMP_DROP = 0.3;
+  var FW_SUSTAIN_TICKS = 100; // 2 s at 50 Hz
+  var FW_MARGIN_BPM = 1.6;
+  var FW_MARGIN_TEMP = 0.06;
+
   /**
    * Software simulator for the Digilent Basys MX3 PIC32MX370F512L UART4 telemetry.
    * Mirrors mplab/src/main.c protocol strings and state machine (0-4).
@@ -35,6 +42,7 @@
       this.calibTicks = 0;
       this.calibBpmSum = 0;
       this.calibTempSum = 0;
+      this.stressTicks = 0; // consecutive ticks over firmware thresholds (2 s = 100 ticks)
       this.flashBuffer = [];
       this._seedFlashBuffer();
     }
@@ -79,6 +87,7 @@
       this.calibTicks = 0;
       this.calibBpmSum = 0;
       this.calibTempSum = 0;
+      this.stressTicks = 0;
     }
 
     setScenario(name) {
@@ -87,6 +96,7 @@
         return;
       }
       this.scenario = name;
+      this.stressTicks = 0;
       if (name === 'motion') {
         this.status = STATE_MOTION;
       } else if (this.streaming) {
@@ -110,6 +120,7 @@
           }
           this.flashBuffer = [];
           this.streaming = true;
+          this.stressTicks = 0;
           this.status = this.scenario === 'motion' ? STATE_MOTION : STATE_CALM;
           this._ensureTickLoop();
           break;
@@ -188,27 +199,31 @@
       var dt = this.tickMs / 1000;
       this.tSec += dt;
 
-      var targetBpm = 72;
-      var targetTemp = 32.4;
+      var bBpm = this.baselineBpm;
+      var bTemp = this.baselineTemp;
+      var targetBpm = bBpm;
+      var targetTemp = bTemp;
 
       if (this.scenario === 'calibration') {
         targetBpm = 72 + Math.sin(this.tSec * 0.35) * 1.0;
         targetTemp = 32.4 + Math.sin(this.tSec * 0.15) * 0.03;
       } else if (this.scenario === 'normal') {
-        targetBpm = 72 + Math.sin(this.tSec * 0.35) * 1.5;
-        targetTemp = 32.4 + Math.sin(this.tSec * 0.15) * 0.04;
+        targetBpm = bBpm + Math.sin(this.tSec * 0.35) * 1.5;
+        targetTemp = bTemp + Math.sin(this.tSec * 0.15) * 0.04;
       } else if (this.scenario === 'mild_stress') {
-        targetBpm = 79 + Math.sin(this.tSec * 0.55) * 1.5; // +7 BPM (lieve attivazione)
-        targetTemp = 32.2 + Math.sin(this.tSec * 0.15) * 0.03; // -0.2 °C
+        targetBpm = bBpm + 7 + Math.sin(this.tSec * 0.55) * 1.5; // +7 BPM (sotto soglia)
+        targetTemp = bTemp - 0.2 + Math.sin(this.tSec * 0.15) * 0.03; // -0.2 °C (sotto soglia)
       } else if (this.scenario === 'stress_lie') {
-        targetBpm = 83 + Math.sin(this.tSec * 0.65) * 0.8; // +11 BPM entro 3–5 s rispetto alla baseline (72)
-        targetTemp = 32.05; // -0.35 °C calo graduale rispetto alla baseline (32.4)
+        // +10 BPM e calo graduale di -0.3 °C rispetto alla baseline, con un piccolo margine
+        // (FW_MARGIN_BPM / FW_MARGIN_TEMP) perché main.c usa confronti stretti: bpm > base + 10, temp < base - 0.3
+        targetBpm = bBpm + 10 + FW_MARGIN_BPM;
+        targetTemp = bTemp - 0.3 - FW_MARGIN_TEMP;
       } else if (this.scenario === 'cold_temp') {
-        targetBpm = 73 + Math.sin(this.tSec * 0.35) * 1.0; // +1 BPM
-        targetTemp = 31.9 + Math.sin(this.tSec * 0.15) * 0.03; // -0.5 °C calo termico isolato
+        targetBpm = bBpm + 1 + Math.sin(this.tSec * 0.35) * 1.0; // +1 BPM
+        targetTemp = bTemp - 0.5 + Math.sin(this.tSec * 0.15) * 0.03; // -0.5 °C calo termico isolato
       } else if (this.scenario === 'motion') {
-        targetBpm = 84 + Math.sin(this.tSec * 1.3) * 6;
-        targetTemp = 32.3;
+        targetBpm = bBpm + 12 + Math.sin(this.tSec * 1.3) * 6;
+        targetTemp = bTemp - 0.1;
       }
 
       var alphaBpm = this.scenario === 'stress_lie' ? 0.014 : 0.04;
@@ -241,14 +256,16 @@
           nextStatus = STATE_CALIBRATING;
         }
       } else if (this.scenario === 'motion') {
+        this.stressTicks = 0;
         nextStatus = STATE_MOTION;
-      } else if (
-        this.currentBpm >= this.baselineBpm + 10 ||
-        this.currentTemp <= this.baselineTemp - 0.3
-      ) {
-        nextStatus = STATE_STRESS;
       } else {
-        nextStatus = STATE_CALM;
+        // Same comparisons as main.c (on the transmitted integer BPM / 0.1 °C temperature),
+        // but the condition must hold for 2 s (100 ticks @ 50 Hz) before STATE_STRESS
+        var overThreshold =
+          bpmInt > this.baselineBpm + FW_BPM_DELTA ||
+          tempFixed < this.baselineTemp - FW_TEMP_DROP;
+        this.stressTicks = overThreshold ? this.stressTicks + 1 : 0;
+        nextStatus = this.stressTicks > FW_SUSTAIN_TICKS ? STATE_STRESS : STATE_CALM;
       }
 
       this.status = nextStatus;
