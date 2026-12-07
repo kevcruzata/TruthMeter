@@ -1,0 +1,24 @@
+{
+  "name": "truthmeter",
+  "version": "1.0.0",
+  "description": "Sistema Lie Detector basato su scheda **Digilent Basys MX3 (PIC32MX370F512L)** con interfaccia web locale (**Google Chrome** / **Microsoft Edge** via **Web Serial API** su macOS e Windows) e modalità **Simulatore** integrata.",
+  "main": "index.js",
+  "scripts": {
+    "build:bg": "npx -y esbuild src/asciify-bg.js --bundle --minify --format=iife --outfile=web/asciify-bg.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kevcruzata/TruthMeter.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/kevcruzata/TruthMeter/issues"
+  },
+  "homepage": "https://github.com/kevcruzata/TruthMeter#readme",
+  "dependencies": {
+    "asciify-engine": "^4.43.0"
+  }
+}

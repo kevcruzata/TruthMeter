@@ -48,7 +48,7 @@
       tagClass: 'bg-red-500/20 text-red-300'
     },
     4: {
-      label: '⚠ Misura disturbata',
+      label: 'Misura disturbata',
       sublabel: 'Movimento',
       hint: 'Movimento rilevato dall\'accelerometro (MOTO): verdetto sospeso, tieni fermo il dito.',
       pillClass: 'status-pill-motion',

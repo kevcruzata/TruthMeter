@@ -24,25 +24,21 @@
     }
   </script>
   <link rel="stylesheet" href="style.css">
+  <script src="asciify-bg.js" defer></script>
   <script src="serial.js" defer></script>
   <script src="chart.js" defer></script>
   <script src="simulator.js" defer></script>
   <script src="app.js" defer></script>
 </head>
-<body class="min-h-screen font-sans text-slate-100 antialiased selection:bg-blue-500/30 selection:text-white">
-  <!-- Static viewport-locked bg.jpg (always active on main page & offline fallback for startup) -->
+<body class="min-h-screen overflow-x-clip font-sans text-slate-100 antialiased selection:bg-blue-500/30 selection:text-white">
+  <!-- Asciify Estuary Background Host (mounted by asciify-bg.js, #08090a CSS fallback) -->
   <div id="page-bg" aria-hidden="true"></div>
-  <!-- Neon 3D Tubes layer floating over TruthMeter title SVGs (interactive on startup, compact on main header) -->
-  <div id="startup-bg" aria-hidden="true">
-    <canvas id="bg-tubes-canvas"></canvas>
-  </div>
-  <div id="main-bg-overlay" aria-hidden="true"></div>
 
-  <!-- Initial Landing / Start Screen (no z-index stacking context so Neon Tubes layer between logo and Start button) -->
+  <!-- Initial Landing / Start Screen -->
   <section id="landing-screen" class="relative flex min-h-screen flex-col items-center justify-between px-4 py-8">
     <div class="flex-1" aria-hidden="true"></div>
 
-    <div class="flex w-full max-w-3xl flex-col items-center justify-center text-center">
+    <div id="landing-hero-copy" class="flex w-full max-w-3xl flex-col items-center justify-center text-center">
       <img
         id="landing-title-svg"
         src="tm_title.svg"
@@ -72,7 +68,7 @@
   </section>
 
   <!-- Main Dashboard (hidden until Start Testing) -->
-  <div id="app-dashboard" class="relative z-10 mx-auto hidden min-h-screen w-full max-w-[1440px] flex-col px-4 pt-28 pb-28 sm:px-6 sm:pt-36 sm:pb-32">
+  <div id="app-dashboard" class="relative z-10 mx-auto hidden min-h-screen w-full max-w-[1440px] flex-col px-3 pt-24 pb-36 sm:px-6 sm:pt-36 sm:pb-32">
     <div class="my-auto flex w-full flex-col">
     <!-- Unsupported Browser Warning Banner -->
     <div id="browser-warning" role="alert" class="liquid-glass dash-anim-card mb-4 hidden items-center gap-3.5 rounded-3xl bg-amber-950/55 px-5 py-3.5 text-sm text-amber-100" style="--stagger-delay: 0.02s">
@@ -91,7 +87,7 @@
 
     <!-- Fixed Top Header (transparent at top, blurs & shrinks top padding smoothly while scrolling) -->
     <header id="main-header" class="main-header fixed top-0 right-0 left-0 z-40">
-      <div class="main-header-inner mx-auto flex w-full max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6">
+      <div class="main-header-inner mx-auto flex w-full max-w-[1440px] items-center justify-between gap-2 px-3 sm:gap-3 sm:px-6">
         <!-- Left: Clickable Logo + ? Help Modal Trigger -->
         <div class="flex min-w-0 items-center text-left">
           <div class="relative inline-flex items-start">
@@ -100,10 +96,10 @@
                 id="header-title-svg"
                 src="tm_title.svg"
                 alt="TruthMeter"
-                class="max-h-11 w-auto select-none object-contain drop-shadow-[0_10px_22px_rgba(0,0,0,0.75)] sm:max-h-14"
+                class="max-h-8 w-auto select-none object-contain drop-shadow-[0_10px_22px_rgba(0,0,0,0.75)] sm:max-h-14"
               >
             </a>
-            <button id="btn-help" type="button" class="info-icon-btn absolute -top-1 -right-6 cursor-pointer hover:bg-blue-500/25 hover:text-white" aria-label="Guida rapida TruthMeter" title="Guida rapida">
+            <button id="btn-help" type="button" class="info-icon-btn absolute -top-1 -right-5 cursor-pointer hover:bg-blue-500/25 hover:text-white sm:-right-6" aria-label="Guida rapida TruthMeter" title="Guida rapida">
               <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <circle cx="12" cy="12" r="10"></circle>
                 <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
@@ -114,7 +110,7 @@
         </div>
 
         <!-- Right: Hardware Specs (i) + Small Simulatore button + Large Connetti USB button (far right) -->
-        <div class="flex shrink-0 items-center gap-2 sm:gap-3">
+        <div class="flex shrink-0 items-center gap-1.5 sm:gap-3">
           <div class="info-trigger shrink-0">
             <button type="button" class="info-icon-btn" aria-label="Specifiche hardware Basys MX3">
               <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -123,15 +119,13 @@
                 <circle cx="12" cy="8" r="0.95" fill="currentColor" stroke="none"></circle>
               </svg>
             </button>
-            <div class="info-tooltip info-tooltip-right space-y-1.5" role="tooltip">
-              <p><strong class="text-white">Scheda di sviluppo:</strong> Digilent Basys MX3, gestisce acquisizione sensori e trasmissione dati USB-UART verso il PC.</p>
-              <p><strong class="text-white">Microcontrollore:</strong> Microchip PIC32MX370F512L, elabora segnali ADC/I²C e calcola BPM e temperatura.</p>
-              <p><strong class="text-white">Accelerometro integrato:</strong> NXP MMA8652FCR1 (3 assi, I²C), rileva i movimenti della mano per segnalare misure disturbate.</p>
-              <p><strong class="text-white">Comunicazione UART:</strong> 115200 baud (8N1, 50 Hz) via USB-Seriale.</p>
+            <div class="info-tooltip info-tooltip-right space-y-1" role="tooltip">
+              <p><strong class="text-white">Scheda:</strong> Digilent Basys MX3 (PIC32MX370F512L), acquisisce i sensori e invia i dati al PC via USB.</p>
+              <p><strong class="text-white">Sensori:</strong> B29 (battito), B31 (temperatura) e accelerometro MMA8652FCR1 (movimento mano).</p>
             </div>
           </div>
 
-          <button id="btn-simulator" type="button" aria-pressed="false" class="liquid-btn inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-semibold text-slate-100 sm:px-3.5 sm:text-xs">
+          <button id="btn-simulator" type="button" aria-pressed="false" class="liquid-btn inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-[11px] font-semibold text-slate-100 sm:gap-1.5 sm:px-3.5 sm:text-xs">
             <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
               <rect x="2" y="3" width="20" height="14" rx="2"></rect>
               <path d="M8 21h8m-4-4v4"></path>
@@ -139,8 +133,8 @@
             <span id="btn-simulator-label">Simulatore</span>
           </button>
 
-          <button id="btn-connect" type="button" class="liquid-btn liquid-btn-primary inline-flex items-center gap-2.5 rounded-full px-5 py-2.5 text-sm font-bold sm:px-8 sm:py-3.5 sm:text-base">
-            <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <button id="btn-connect" type="button" class="liquid-btn liquid-btn-primary inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-bold sm:gap-2.5 sm:px-8 sm:py-3.5 sm:text-base">
+            <svg class="h-4 w-4 shrink-0 sm:h-5 sm:w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
               <path d="M12 2v6m0 0l3-3m-3 3L9 5M5 10h14a2 2 0 0 1 2 2v3a7 7 0 0 1-7 7h-4a7 7 0 0 1-7-7v-3a2 2 0 0 1 2-2z"></path>
             </svg>
             <span id="btn-connect-label">Connetti USB</span>
@@ -200,11 +194,10 @@
                   <circle cx="12" cy="8" r="0.95" fill="currentColor" stroke="none"></circle>
                 </svg>
               </button>
-              <div class="info-tooltip info-tooltip-right space-y-1.5" role="tooltip">
-                <p><strong class="text-white">Verdetto dal PIC32:</strong> il badge riflette esattamente il campo <code>STATE</code> della riga <code>ADC,BPM,TEMP,STATE</code>, lo stesso mostrato sull'LCD: 0 = PRONTO, 1 = CALIBRA, 2 = VERITA, 3 = BUGIA, 4 = MOTO.</p>
-                <p><strong class="text-white">Soglie (firmware):</strong> <strong>+10 BPM</strong> oppure <strong>-0.3 °C</strong> rispetto alla baseline, mantenuti per <strong>2 secondi</strong>, portano la scheda in <em>Bugia / Stress Rilevato</em>.</p>
-                <p><strong class="text-white">Stress (%):</strong> indicatore visivo della distanza dalle soglie (ΔBPM/10 × 70 + ΔTemp/0.3 × 30). Non decide il verdetto: al 100% solo quando la scheda invia STATE 3.</p>
-                <p><strong class="text-white">Filtro artefatti:</strong> se l'accelerometro rileva movimento (STATE 4 / MOTO), il verdetto viene sospeso per evitare falsi positivi.</p>
+              <div class="info-tooltip info-tooltip-right space-y-1" role="tooltip">
+                <p><strong class="text-white">Verdetto:</strong> calcolato dalla scheda rispetto alla baseline.</p>
+                <p><strong class="text-white">Soglie:</strong> <strong>+10 BPM</strong> o <strong>-0.3 °C</strong> per 2 s indicano <em>Stress / Bugia</em>; lo <strong>Stress %</strong> ne mostra la vicinanza.</p>
+                <p><strong class="text-white">Movimento:</strong> l'accelerometro (MMA8652FCR1) sospende l'analisi se la mano si muove.</p>
               </div>
             </div>
           </div>
@@ -212,9 +205,9 @@
       </div>
 
       <!-- Right: Timer, Cuore & Temperatura beside Stato -->
-      <section id="vitals-section" aria-label="Parametri vitali" class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <section id="vitals-section" aria-label="Parametri vitali" class="grid grid-cols-2 gap-3 sm:grid-cols-3">
         <!-- 1. Timer Sessione -->
-        <article id="section-timer" data-section="timer" class="liquid-glass section-card dash-anim-card vital-card-timer relative flex flex-col items-center justify-center rounded-3xl px-3 py-3 sm:px-3.5 sm:py-3.5" style="--stagger-delay: 0.14s">
+        <article id="section-timer" data-section="timer" class="liquid-glass section-card dash-anim-card vital-card-timer relative col-span-2 flex flex-col items-center justify-center rounded-3xl px-3 py-3 sm:col-span-1 sm:px-3.5 sm:py-3.5" style="--stagger-delay: 0.14s">
           <div class="mx-auto flex items-center justify-center gap-2.5 sm:gap-3">
             <div id="timer-icon" class="flex shrink-0 items-center justify-center text-white/95 drop-shadow-[0_6px_14px_rgba(0,0,0,0.28)]" aria-hidden="true">
               <svg class="h-9 w-9 xl:h-10 xl:w-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -289,10 +282,9 @@
                     <circle cx="12" cy="8" r="0.95" fill="currentColor" stroke="none"></circle>
                   </svg>
                 </button>
-                <div class="info-tooltip space-y-1.5" role="tooltip">
-                  <p>Mostra in tempo reale l'onda ottica PPG grezza (ADC 0–1023) del battito sul dito.</p>
-                  <p><strong class="text-white">B29 (Heartbeat Sensor):</strong> cattura la forma dell'impulso cardiaco.</p>
-                  <p><strong class="text-white">MMA8652FCR1 (I²C):</strong> evidenzia artefatti dovuti al movimento della mano.</p>
+                <div class="info-tooltip space-y-1" role="tooltip">
+                  <p><strong class="text-white">Funzione:</strong> mostra in tempo reale l'onda del battito sul dito.</p>
+                  <p><strong class="text-white">Sensori:</strong> B29 (Heartbeat Sensor) per il polso e accelerometro MMA8652FCR1 per rilevare disturbi da movimento.</p>
                 </div>
               </div>
             </div>
@@ -311,7 +303,7 @@
             </div>
           </div>
 
-          <div class="liquid-inset h-52 w-full overflow-hidden rounded-2xl xl:h-60">
+          <div class="liquid-inset h-44 w-full overflow-hidden rounded-2xl sm:h-52 xl:h-60">
             <canvas id="ppg-canvas" class="block h-full w-full cursor-crosshair"></canvas>
           </div>
           <div class="flex h-6 items-center gap-2 px-1">
@@ -335,9 +327,9 @@
                     <circle cx="12" cy="8" r="0.95" fill="currentColor" stroke="none"></circle>
                   </svg>
                 </button>
-                <div class="info-tooltip space-y-1.5" role="tooltip">
-                  <p><strong class="text-white">B29 (Heartbeat Sensor):</strong> sensore ottico analogico che misura i BPM dal flusso sanguigno sul dito; un aumento rispetto alla baseline può indicare stress.</p>
-                  <p><strong class="text-white">B31 (NTC 10k):</strong> termistore analogico che misura la temperatura cutanea (°C); un lieve calo sotto la baseline riflette vasocostrizione da stress.</p>
+                <div class="info-tooltip space-y-1" role="tooltip">
+                  <p><strong class="text-white">Funzione:</strong> confronta BPM e temperatura cutanea con la baseline.</p>
+                  <p><strong class="text-white">Sensori:</strong> B29 (Heartbeat Sensor) per i BPM e B31 (termistore NTC) per la temperatura (°C).</p>
                 </div>
               </div>
               <div class="flex flex-wrap items-center gap-1.5 text-xs font-medium text-slate-200">
@@ -357,7 +349,7 @@
             </div>
           </div>
 
-          <div class="liquid-inset h-52 w-full overflow-hidden rounded-2xl xl:h-60">
+          <div class="liquid-inset h-44 w-full overflow-hidden rounded-2xl sm:h-52 xl:h-60">
             <canvas id="trend-canvas" class="block h-full w-full cursor-crosshair"></canvas>
           </div>
           <div class="flex h-6 items-center gap-2 px-1">
@@ -383,9 +375,9 @@
                   <circle cx="12" cy="8" r="0.95" fill="currentColor" stroke="none"></circle>
                 </svg>
               </button>
-              <div class="info-tooltip space-y-1.5" role="tooltip">
-                <p><strong class="text-white">Memoria Flash integrata:</strong> Spansion / Cypress S25FL132K (4 MB, interfaccia SPI).</p>
-                <p>Salva i campioni della sessione sulla scheda per scaricarli, rivederli nel grafico, esportarli in CSV o cancellarli.</p>
+              <div class="info-tooltip space-y-1" role="tooltip">
+                <p><strong class="text-white">Funzione:</strong> salva la sessione sulla scheda per scaricarla, rivederla o esportarla in CSV.</p>
+                <p><strong class="text-white">Memoria:</strong> Flash integrata S25FL132K (4 MB) sulla Basys MX3.</p>
               </div>
             </div>
             <span id="flash-status-badge" class="liquid-pill rounded-full px-3 py-1 text-xs font-semibold text-slate-300">Pronto</span>
@@ -420,18 +412,18 @@
         <div class="section-body-wrap">
           <div class="section-body-inner flex flex-col gap-4">
             <!-- Compact Summary Pills -->
-            <div class="grid grid-cols-3 gap-3">
-              <div class="liquid-inset rounded-2xl px-4 py-2.5">
+            <div class="grid grid-cols-3 gap-2 sm:gap-3">
+              <div class="liquid-inset rounded-2xl px-3 py-2 sm:px-4 sm:py-2.5">
                 <span class="block text-[11px] font-medium text-slate-400">Campioni</span>
-                <strong id="flash-count" class="tabular text-base font-bold text-white">0</strong>
+                <strong id="flash-count" class="tabular text-sm font-bold text-white sm:text-base">0</strong>
               </div>
-              <div class="liquid-inset rounded-2xl px-4 py-2.5">
+              <div class="liquid-inset rounded-2xl px-3 py-2 sm:px-4 sm:py-2.5">
                 <span class="block text-[11px] font-medium text-slate-400">BPM Medio</span>
-                <strong id="flash-bpm-avg" class="tabular text-base font-bold text-white">--</strong>
+                <strong id="flash-bpm-avg" class="tabular text-sm font-bold text-white sm:text-base">--</strong>
               </div>
-              <div class="liquid-inset rounded-2xl px-4 py-2.5">
+              <div class="liquid-inset rounded-2xl px-3 py-2 sm:px-4 sm:py-2.5">
                 <span class="block text-[11px] font-medium text-slate-400">Temp. Media</span>
-                <strong id="flash-temp-avg" class="tabular text-base font-bold text-white">-- °C</strong>
+                <strong id="flash-temp-avg" class="tabular text-sm font-bold text-white sm:text-base">-- °C</strong>
               </div>
             </div>
 
@@ -593,7 +585,7 @@
 
   <!-- Quick Help Guide Modal -->
   <div id="help-modal" role="dialog" aria-modal="true" aria-labelledby="help-modal-title" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 p-4 backdrop-blur-md">
-    <div class="liquid-glass w-full max-w-xl rounded-3xl p-6 shadow-2xl">
+    <div class="liquid-glass max-h-[88vh] w-full max-w-xl overflow-y-auto rounded-3xl p-5 shadow-2xl sm:p-6">
       <div class="mb-5 flex items-center justify-between gap-3">
         <div class="flex items-center gap-3">
           <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-blue-500/20 text-blue-300" aria-hidden="true">
@@ -747,137 +739,5 @@
     </div>
   </div>
 
-  <!-- Persistent Neon 3D Tubes (title-anchored on load, interactive on startup, compact over header title on main page) -->
-  <script type="module">
-    (async function initTitleTubes() {
-      var canvas = document.getElementById('bg-tubes-canvas');
-      var tubesLayer = document.getElementById('startup-bg');
-      var landingTitle = document.getElementById('landing-title-svg');
-      var headerTitle = document.getElementById('header-title-svg');
-      if (!canvas || !tubesLayer) return;
-
-      var reducedMotion =
-        window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (reducedMotion) return;
-
-      var pointerActive = false;
-      var pointerX = 0;
-      var pointerY = 0;
-
-      window.addEventListener('pointermove', function (ev) {
-        pointerActive = true;
-        pointerX = ev.clientX;
-        pointerY = ev.clientY;
-      }, { passive: true });
-
-      document.addEventListener('pointerleave', function () {
-        pointerActive = false;
-      });
-      window.addEventListener('blur', function () {
-        pointerActive = false;
-      });
-      window.addEventListener('truthmeter:enter-dashboard', function () {
-        pointerActive = false;
-      });
-      window.addEventListener('truthmeter:enter-startup', function () {
-        pointerActive = false;
-      });
-
-      try {
-        var mod = await import('https://cdn.jsdelivr.net/npm/threejs-components@0.0.19/build/cursors/tubes1.min.js');
-        var TubesCursor = mod && mod.default;
-        if (typeof TubesCursor !== 'function') return;
-
-        var tubesApp = TubesCursor(canvas, {
-          tubes: {
-            colors: ['#f967fb', '#53bc28', '#6958d5'],
-            lights: {
-              intensity: 200,
-              colors: ['#83f36e', '#fe8a2e', '#ff008a', '#60aed5']
-            }
-          }
-        });
-
-        var currentScale = document.body.classList.contains('dashboard-active') ? 0.34 : 1.0;
-        var currentIntensity = document.body.classList.contains('dashboard-active') ? 115 : 200;
-
-        if (tubesApp && tubesApp.three && tubesApp.tubes) {
-          tubesApp.three.onBeforeRender = function (e) {
-            var three = tubesApp.three;
-            var tubes = tubesApp.tubes;
-            if (!three || !three.size || !three.size.width || !three.size.height) return;
-
-            var isDash =
-              document.body.classList.contains('dashboard-active') ||
-              document.body.classList.contains('is-transitioning');
-
-            var targetScale = isDash ? 0.34 : 1.0;
-            var targetIntensity = isDash ? 115 : 200;
-            currentScale += (targetScale - currentScale) * 0.1;
-            currentIntensity += (targetIntensity - currentIntensity) * 0.1;
-
-            if (tubes.scale && typeof tubes.scale.setScalar === 'function') {
-              tubes.scale.setScalar(currentScale);
-            }
-            if (typeof tubes.setLightsIntensity === 'function') {
-              tubes.setLightsIntensity(currentIntensity);
-            }
-
-            var t = (e && typeof e.elapsed === 'number') ? e.elapsed : 0;
-            var sx = three.size.width * 0.5;
-            var sy = three.size.height * 0.5;
-
-            if (isDash && headerTitle) {
-              var hRect = headerTitle.getBoundingClientRect();
-              if (hRect.width > 0 && hRect.height > 0) {
-                var cx = hRect.left + hRect.width * 0.5;
-                var cy = hRect.top + hRect.height * 0.5;
-                var overHeaderTitle =
-                  pointerActive &&
-                  pointerX >= hRect.left - 24 &&
-                  pointerX <= hRect.right + 24 &&
-                  pointerY >= hRect.top - 16 &&
-                  pointerY <= hRect.bottom + 16;
-
-                if (overHeaderTitle) {
-                  sx = pointerX;
-                  sy = pointerY;
-                } else {
-                  sx = cx + Math.sin(t * 1.35) * (hRect.width * 0.22);
-                  sy = cy + Math.cos(t * 1.9) * (hRect.height * 0.14);
-                }
-              }
-            } else if (!isDash && pointerActive) {
-              sx = pointerX;
-              sy = pointerY;
-            } else if (landingTitle) {
-              var lRect = landingTitle.getBoundingClientRect();
-              if (lRect.width > 0 && lRect.height > 0) {
-                var lcx = lRect.left + lRect.width * 0.5;
-                var lcy = lRect.top + lRect.height * 0.5;
-                sx = lcx + Math.sin(t * 1.1) * (lRect.width * 0.18);
-                sy = lcy + Math.cos(t * 1.55) * (lRect.height * 0.10);
-              }
-            }
-
-            var pxToWorld = three.size.wWidth / three.size.width;
-            var wx = (sx - three.size.width * 0.5) * pxToWorld;
-            var wy = (three.size.height * 0.5 - sy) * pxToWorld;
-
-            if (tubes.target && typeof tubes.target.set === 'function') {
-              tubes.target.set(wx / currentScale, wy / currentScale, 0);
-            }
-            if (typeof tubes.update === 'function') {
-              tubes.update(e);
-            }
-          };
-        }
-
-        tubesLayer.classList.add('is-ready');
-      } catch (_err) {
-        // Keep static CSS bg.jpg visible cleanly if offline, file:// CORS-blocked, or WebGL unavailable
-      }
-    })();
-  </script>
 </body>
 </html>

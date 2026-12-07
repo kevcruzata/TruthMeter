@@ -4,10 +4,12 @@
     <open-files xmlns="http://www.netbeans.org/ns/projectui-open-files/2">
         <group>
             <file>file:/Users/kmacair/Documents/Microcontrollers/TruthMeter/mplab/src/SPI_Flash.c</file>
+            <file>file:/Users/kmacair/Documents/Microcontrollers/TruthMeter/mplab/src/I2C_Accel.c</file>
             <file>file:/Users/kmacair/Documents/Microcontrollers/TruthMeter/mplab/src/UART_Serial.c</file>
+            <file>file:/Users/kmacair/Documents/Microcontrollers/TruthMeter/mplab/src/ADC_Sensors.c</file>
             <file>file:/Users/kmacair/Documents/Microcontrollers/TruthMeter/mplab/src/main.c</file>
-            <file>file:/Users/kmacair/Documents/Microcontrollers/TruthMeter/mplab/src/PWM_Audio.c</file>
             <file>file:/Users/kmacair/Documents/Microcontrollers/TruthMeter/mplab/src/TMR_Sampling.c</file>
+            <file>file:/Users/kmacair/Documents/Microcontrollers/TruthMeter/mplab/src/GPIO_RgbLed.c</file>
         </group>
     </open-files>
 </project-private>
