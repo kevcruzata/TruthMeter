@@ -9,8 +9,8 @@
 #include <p32xxxx.h>
 #include <stdint.h>
 
-#define ADC_PIN_PULSE 16    // AN16 (RG6 / JA4)
-#define ADC_PIN_TEMP  17    // AN17 (RG7 / JA8)
+#define ADC_PIN_PULSE 3  // RB3 / AN3 (J4 Pin 8: AIN1 - Heartbeat B29)
+#define ADC_PIN_TEMP  5  // RB5 / AN5 (J4 Pin 2: BIN2 - NTC 10k B31)
 
 void ADC_Init(void);
 uint16_t ADC_ReadRaw(uint8_t channel);
