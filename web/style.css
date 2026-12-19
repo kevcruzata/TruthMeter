@@ -131,7 +131,11 @@ select option {
 }
 
 .liquid-btn:disabled {
-  opacity: 0.38;
+  background: linear-gradient(180deg, #252931 0%, #1a1d23 100%);
+  color: #6b7280;
+  box-shadow:
+    0 3px 8px -2px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
   cursor: not-allowed;
 }
 
@@ -197,7 +201,7 @@ select option {
 }
 
 .liquid-btn-sim-active {
-  background: linear-gradient(180deg, rgba(45, 109, 246, 0.34) 0%, rgba(29, 78, 216, 0.28) 100%);
+  background: linear-gradient(180deg, #182f60 0%, #122149 100%);
   color: #93c5fd;
 }
 
@@ -233,7 +237,16 @@ select option {
 .vital-card-temp .info-trigger:hover .info-icon-btn,
 .vital-card-temp .info-trigger:focus-within .info-icon-btn {
   color: #ffffff;
-  background: rgba(0, 0, 0, 0.24);
+}
+
+.vital-card-heart .info-trigger:hover .info-icon-btn,
+.vital-card-heart .info-trigger:focus-within .info-icon-btn {
+  background: #230b11;
+}
+
+.vital-card-temp .info-trigger:hover .info-icon-btn,
+.vital-card-temp .info-trigger:focus-within .info-icon-btn {
+  background: #230f08;
 }
 
 /* Instant On-Hover Pill Tooltips for Icon Buttons */
@@ -298,7 +311,7 @@ select option {
 }
 
 .sim-scenario-select {
-  background-color: rgba(37, 99, 235, 0.24);
+  background-color: #132346;
   color: #dbeafe;
   min-width: 126px;
   padding: 0 26px 0 12px;
@@ -308,7 +321,7 @@ select option {
 }
 
 .sim-scenario-select:hover:not(:disabled) {
-  background-color: rgba(37, 99, 235, 0.36);
+  background-color: #162d60;
   color: #ffffff;
 }
 
@@ -400,7 +413,7 @@ select option {
   height: 24px;
   border-radius: 9999px;
   color: rgba(203, 213, 225, 0.78);
-  background: rgba(255, 255, 255, 0.08);
+  background: #202226;
   border: none;
   cursor: help;
   touch-action: manipulation;
@@ -410,7 +423,7 @@ select option {
 .info-trigger:hover .info-icon-btn,
 .info-trigger:focus-within .info-icon-btn {
   color: #ffffff;
-  background: rgba(59, 130, 246, 0.30);
+  background: #1b3256;
   transform: scale(1.06);
 }
 
@@ -759,15 +772,28 @@ select option {
 
 #verdict-pill:not(.verdict-idle) .info-icon-btn {
   color: rgba(255, 255, 255, 0.94);
-  background: rgba(255, 255, 255, 0.26);
   border: none;
 }
+
+/* solid info button colors for each verdict state */
+#verdict-pill.verdict-truth .info-icon-btn { background: #4c6d5c; }
+#verdict-pill.verdict-lie .info-icon-btn { background: #835053; }
+#verdict-pill.verdict-motion .info-icon-btn { background: #82674b; }
+#verdict-pill.verdict-cal .info-icon-btn { background: #4f6281; }
 
 #verdict-pill:not(.verdict-idle) .info-trigger:hover .info-icon-btn,
 #verdict-pill:not(.verdict-idle) .info-trigger:focus-within .info-icon-btn {
   color: #ffffff;
-  background: rgba(0, 0, 0, 0.24);
 }
+
+#verdict-pill.verdict-truth .info-trigger:hover .info-icon-btn,
+#verdict-pill.verdict-truth .info-trigger:focus-within .info-icon-btn { background: #0a2c1b; }
+#verdict-pill.verdict-lie .info-trigger:hover .info-icon-btn,
+#verdict-pill.verdict-lie .info-trigger:focus-within .info-icon-btn { background: #430e11; }
+#verdict-pill.verdict-motion .info-trigger:hover .info-icon-btn,
+#verdict-pill.verdict-motion .info-trigger:focus-within .info-icon-btn { background: #412609; }
+#verdict-pill.verdict-cal .info-trigger:hover .info-icon-btn,
+#verdict-pill.verdict-cal .info-trigger:focus-within .info-icon-btn { background: #0e2141; }
 
 /* Subtle Shadow for Blue Start Testing Button */
 .liquid-btn.start-btn-subtle {
