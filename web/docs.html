@@ -29,21 +29,23 @@
   <style>
     .doc-section { scroll-margin-top: 96px; }
     /* cards stack on scroll: each one sticks and the next slides over it ('top' is set by the script) */
-    .doc-stack .doc-section { position: sticky; top: 24px; padding-top: 34px; }
+    .doc-stack .doc-section { position: sticky; top: 24px; padding-top: 44px; }
     .doc-stack .doc-section + .doc-section { margin-top: 48px; }
     .doc-stack-inner { position: relative; transform-origin: 50% 0; will-change: transform; }
     .doc-card { position: relative; z-index: 1; background: linear-gradient(180deg, #16191e 0%, #0d0f12 100%); }
     .doc-card > :first-child { margin-top: 0; }
+    /* each card fits the screen ('max-height' set by the script); longer content scrolls inside it */
+    .doc-card { overflow-y: auto; overscroll-behavior: auto; scrollbar-width: thin; scrollbar-color: #3a404b transparent; }
     /* section title: a coloured label tucked behind the card's top-left corner */
     .doc-tab {
-      position: absolute; z-index: 0; top: -30px; left: 20px;
-      padding: 8px 16px 28px; border-radius: 10px 10px 0 0;
+      position: absolute; z-index: 0; top: -40px; left: 20px;
+      padding: 10px 20px 34px; border-radius: 12px 12px 0 0;
       background: var(--tab); color: #0b0d10;
-      font-size: 15px; font-weight: 700; line-height: 1.2; letter-spacing: 0.01em;
+      font-size: 18px; font-weight: 700; line-height: 1.2; letter-spacing: 0.01em;
       transform: rotate(-2.5deg); transform-origin: 0 100%;
       box-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.7);
     }
-    @media (min-width: 640px) { .doc-tab { left: 28px; font-size: 16px; } }
+    @media (min-width: 640px) { .doc-tab { left: 28px; font-size: 21px; } }
     /* back-to-top: green pill */
     .to-top-green { background: linear-gradient(180deg, #17663a 0%, #0e4026 100%); color: #ffffff; box-shadow: 0 8px 18px -6px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -2px 3px rgba(0, 0, 0, 0.4); }
     .to-top-green:hover { background: linear-gradient(180deg, #1c7a46 0%, #114a2c 100%); }
@@ -543,12 +545,23 @@
       var still = window.matchMedia('(prefers-reduced-motion: reduce)');
       var queued = false;
 
+      var main = document.querySelector('.doc-stack');
+
       function setTops() {
+        var vh = window.innerHeight;
+        var last = sections[sections.length - 1];
         sections.forEach(function (sec, i) {
-          var base = 24 + i * 10;
-          var fit = window.innerHeight - sec.offsetHeight - 24;
-          sec.style.top = Math.min(base, fit) + 'px';
+          var top = 16 + i * 8;
+          var card = sec.querySelector('.doc-card');
+          // whole card always on screen: label room (44) above, 16 below
+          card.style.maxHeight = Math.max(240, vh - top - 44 - 16) + 'px';
+          sec.style.top = Math.min(top, vh - sec.offsetHeight - 16) + 'px';
         });
+        // room after the last card so it can reach the top of the stack too
+        main.style.paddingBottom = '0px';
+        var below = document.documentElement.scrollHeight - (main.getBoundingClientRect().bottom + window.scrollY);
+        var need = vh - parseFloat(last.style.top) - last.offsetHeight - below;
+        main.style.paddingBottom = Math.max(0, Math.ceil(need)) + 'px';
         update();
       }
 
@@ -574,8 +587,8 @@
       window.addEventListener('scroll', queue, { passive: true });
       window.addEventListener('resize', setTops);
       if ('ResizeObserver' in window) {
-        var ro = new ResizeObserver(setTops);
-        sections.forEach(function (sec) { ro.observe(sec); });
+        var ro = new ResizeObserver(function () { requestAnimationFrame(setTops); });
+        sections.forEach(function (sec) { ro.observe(sec.querySelector('.doc-card')); });
       }
       setTops();
     })();
