@@ -372,8 +372,10 @@
       </div>
       </div>
 
-      <!-- 5. Salvataggio (chiusa per default, mt-4 margin) -->
-      <article id="section-flash" data-section="flash" class="liquid-glass section-card dash-anim-card is-collapsed mt-4 flex flex-col rounded-3xl px-5 py-3.5" style="--stagger-delay: 0.40s">
+      <!-- Bottom row: Salvataggio & Terminale Seriale (side by side on large screens) -->
+      <div class="mt-4 grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
+      <!-- 5. Salvataggio (chiusa per default) -->
+      <article id="section-flash" data-section="flash" class="liquid-glass section-card dash-anim-card is-collapsed flex flex-col rounded-3xl px-5 py-3.5" style="--stagger-delay: 0.40s">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div class="flex flex-wrap items-center gap-2.5">
             <h2 class="text-base font-bold text-white sm:text-lg">Salvataggio</h2>
@@ -469,8 +471,8 @@
         </div>
       </article>
 
-      <!-- 6. Serial Terminal (chiuso per default, mt-4 margin) -->
-      <article id="section-terminal" data-section="terminal" class="liquid-glass section-card dash-anim-card is-collapsed mt-4 flex flex-col rounded-3xl px-5 py-3.5" style="--stagger-delay: 0.46s">
+      <!-- 6. Serial Terminal (chiuso per default) -->
+      <article id="section-terminal" data-section="terminal" class="liquid-glass section-card dash-anim-card is-collapsed flex flex-col rounded-3xl px-5 py-3.5" style="--stagger-delay: 0.46s">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <h2 class="text-base font-bold text-white sm:text-lg">Terminale Seriale</h2>
 
@@ -545,6 +547,7 @@
           </div>
         </div>
       </article>
+      </div>
     </main>
     </div>
 
