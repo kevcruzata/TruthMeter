@@ -28,17 +28,25 @@
   <script src="title3d.js" defer></script>
   <style>
     .doc-section { scroll-margin-top: 96px; }
-    /* selected section: a green pill with the same relief as the cards */
-    .doc-toc a { transition: color 0.2s ease, background 0.25s ease, box-shadow 0.25s ease; }
-    .doc-toc a[aria-current="true"] {
-      color: #ffffff;
-      background: linear-gradient(180deg, #17663a 0%, #0e4026 100%);
-      box-shadow:
-        0 8px 18px -6px rgba(0, 0, 0, 0.7),
-        0 2px 6px -1px rgba(0, 0, 0, 0.5),
-        inset 0 1px 0 rgba(255, 255, 255, 0.14),
-        inset 0 -2px 3px rgba(0, 0, 0, 0.4);
+    /* cards stack on scroll: each one sticks and the next slides over it ('top' is set by the script) */
+    .doc-stack .doc-section { position: sticky; top: 24px; padding-top: 34px; }
+    .doc-stack .doc-section + .doc-section { margin-top: 48px; }
+    .doc-stack-inner { position: relative; transform-origin: 50% 0; will-change: transform; }
+    .doc-card { position: relative; z-index: 1; background: linear-gradient(180deg, #16191e 0%, #0d0f12 100%); }
+    .doc-card > :first-child { margin-top: 0; }
+    /* section title: a coloured label tucked behind the card's top-left corner */
+    .doc-tab {
+      position: absolute; z-index: 0; top: -30px; left: 20px;
+      padding: 8px 16px 28px; border-radius: 10px 10px 0 0;
+      background: var(--tab); color: #0b0d10;
+      font-size: 15px; font-weight: 700; line-height: 1.2; letter-spacing: 0.01em;
+      transform: rotate(-2.5deg); transform-origin: 0 100%;
+      box-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.7);
     }
+    @media (min-width: 640px) { .doc-tab { left: 28px; font-size: 16px; } }
+    /* back-to-top: green pill */
+    .to-top-green { background: linear-gradient(180deg, #17663a 0%, #0e4026 100%); color: #ffffff; box-shadow: 0 8px 18px -6px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -2px 3px rgba(0, 0, 0, 0.4); }
+    .to-top-green:hover { background: linear-gradient(180deg, #1c7a46 0%, #114a2c 100%); }
     .doc-table th { font-weight: 600; color: #e2e8f0; text-align: left; }
     .doc-table td, .doc-table th { padding: 10px 12px; border-top: 1px solid #262a31; vertical-align: top; }
     .doc-table thead th { border-top: none; color: #94a3b8; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; }
@@ -101,26 +109,14 @@
       </div>
     </div>
 
-    <div class="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[220px_minmax(0,1fr)]">
-
-      <!-- Table of contents -->
-      <nav aria-label="Indice" class="doc-toc doc-anim hidden lg:block">
-        <ol class="sticky top-6 space-y-1 text-sm font-medium text-slate-400">
-          <li><a class="block rounded-full px-4 py-2 hover:text-white" href="#applicazione">1. Applicazione</a></li>
-          <li><a class="block rounded-full px-4 py-2 hover:text-white" href="#schema">2. Schema a blocchi</a></li>
-          <li><a class="block rounded-full px-4 py-2 hover:text-white" href="#pin">3. Periferiche e pin</a></li>
-          <li><a class="block rounded-full px-4 py-2 hover:text-white" href="#firmware">4. Firmware e protocollo</a></li>
-          <li><a class="block rounded-full px-4 py-2 hover:text-white" href="#guida">5. Guida all'utilizzo</a></li>
-          <li><a class="block rounded-full px-4 py-2 hover:text-white" href="#video">6. Video demo</a></li>
-          <li><a class="block rounded-full px-4 py-2 hover:text-white" href="#file">7. File del progetto</a></li>
-        </ol>
-      </nav>
-
-      <main class="min-w-0 space-y-8">
+    <div>
+      <main class="doc-stack min-w-0">
 
         <!-- 1. Application -->
-        <section id="applicazione" class="doc-section doc-anim liquid-glass rounded-3xl p-6 sm:p-8">
-          <h2 class="font-display text-xl font-bold text-white">1. L'applicazione</h2>
+        <section id="applicazione" class="doc-section doc-anim" style="--tab:#a3e635">
+          <div class="doc-stack-inner">
+          <h2 class="doc-tab font-display">1. L'applicazione</h2>
+          <div class="doc-card liquid-glass rounded-3xl p-6 sm:p-8">
           <div class="mt-4 max-w-[68ch] space-y-4 text-base leading-relaxed text-slate-300">
             <p>
               Sotto stress il cuore accelera e le mani si raffreddano. TruthMeter misura questi due segnali mentre la persona risponde
@@ -134,11 +130,15 @@
               <li><strong class="text-white">Salvataggio:</strong> durante il test i campioni vengono scritti nella Flash SPI e possono essere scaricati ed esportati in CSV.</li>
             </ol>
           </div>
+          </div>
+          </div>
         </section>
 
         <!-- 2. Block diagram -->
-        <section id="schema" class="doc-section doc-anim liquid-glass rounded-3xl p-6 sm:p-8">
-          <h2 class="font-display text-xl font-bold text-white">2. Schema a blocchi</h2>
+        <section id="schema" class="doc-section doc-anim" style="--tab:#38bdf8">
+          <div class="doc-stack-inner">
+          <h2 class="doc-tab font-display">2. Schema a blocchi</h2>
+          <div class="doc-card liquid-glass rounded-3xl p-6 sm:p-8">
           <p class="mt-3 max-w-[68ch] text-base leading-relaxed text-slate-300">
             A sinistra i sensori, al centro le periferiche del PIC32 usate dal firmware, a destra le uscite e il PC.
           </p>
@@ -284,11 +284,15 @@
             </svg>
           </div>
           <p class="mt-3 text-sm text-slate-400">Su schermi piccoli scorri lo schema in orizzontale. Linee tratteggiate: segnali interni al PIC32.</p>
+          </div>
+          </div>
         </section>
 
         <!-- 3. Pin map -->
-        <section id="pin" class="doc-section doc-anim liquid-glass rounded-3xl p-6 sm:p-8">
-          <h2 class="font-display text-xl font-bold text-white">3. Mappa delle periferiche e dei pin</h2>
+        <section id="pin" class="doc-section doc-anim" style="--tab:#f472b6">
+          <div class="doc-stack-inner">
+          <h2 class="doc-tab font-display">3. Mappa delle periferiche e dei pin</h2>
+          <div class="doc-card liquid-glass rounded-3xl p-6 sm:p-8">
           <p class="mt-3 max-w-[68ch] text-base leading-relaxed text-slate-300">
             Microcontrollore PIC32MX370F512L. Clock di sistema 80 MHz (quarzo 8 MHz con PLL), clock delle periferiche 20 MHz. Tutti i valori sono presi dal firmware in <code class="font-mono text-sm text-blue-200">mplab/src</code>.
           </p>
@@ -313,11 +317,15 @@
             </table>
           </div>
           <p class="mt-4 text-sm text-slate-400">Connettori dei sensori esterni sulla scheda: [da completare con il connettore e il numero di pin usati per B29 e B31].</p>
+          </div>
+          </div>
         </section>
 
         <!-- 4. Firmware -->
-        <section id="firmware" class="doc-section doc-anim liquid-glass rounded-3xl p-6 sm:p-8">
-          <h2 class="font-display text-xl font-bold text-white">4. Firmware e protocollo</h2>
+        <section id="firmware" class="doc-section doc-anim" style="--tab:#fbbf24">
+          <div class="doc-stack-inner">
+          <h2 class="doc-tab font-display">4. Firmware e protocollo</h2>
+          <div class="doc-card liquid-glass rounded-3xl p-6 sm:p-8">
 
           <h3 class="mt-6 text-base font-semibold text-white">Ciclo principale</h3>
           <p class="mt-2 max-w-[68ch] text-base leading-relaxed text-slate-300">
@@ -366,11 +374,15 @@
           <p class="mt-4 max-w-[68ch] text-base leading-relaxed text-slate-300">
             In Flash ogni campione occupa 4 byte (ADC alto, ADC basso, BPM, stato). Sono riservati 8 KB, cioè 1200 campioni = 24 s di test a 50 Hz.
           </p>
+          </div>
+          </div>
         </section>
 
         <!-- 5. User guide -->
-        <section id="guida" class="doc-section doc-anim liquid-glass rounded-3xl p-6 sm:p-8">
-          <h2 class="font-display text-xl font-bold text-white">5. Guida all'utilizzo</h2>
+        <section id="guida" class="doc-section doc-anim" style="--tab:#2dd4bf">
+          <div class="doc-stack-inner">
+          <h2 class="doc-tab font-display">5. Guida all'utilizzo</h2>
+          <div class="doc-card liquid-glass rounded-3xl p-6 sm:p-8">
           <p class="mt-3 max-w-[68ch] text-base leading-relaxed text-slate-300">
             Serve: PC Windows con Google Chrome o Microsoft Edge aggiornati, MPLAB X IDE con il compilatore XC32, la scheda Basys MX3, i sensori B29 e B31 e due cavi micro-USB.
           </p>
@@ -422,11 +434,15 @@
               <li>Temperatura a 0 °C: il B31 non è collegato.</li>
             </ul>
           </div>
+          </div>
+          </div>
         </section>
 
         <!-- 6. Demo video -->
-        <section id="video" class="doc-section doc-anim liquid-glass rounded-3xl p-6 sm:p-8">
-          <h2 class="font-display text-xl font-bold text-white">6. Video demo</h2>
+        <section id="video" class="doc-section doc-anim" style="--tab:#fb923c">
+          <div class="doc-stack-inner">
+          <h2 class="doc-tab font-display">6. Video demo</h2>
+          <div class="doc-card liquid-glass rounded-3xl p-6 sm:p-8">
           <!-- To add the video: replace the placeholder div with
                <video controls class="aspect-video w-full rounded-2xl" src="demo.mp4"></video>
                or set the link below to the download URL. -->
@@ -438,11 +454,15 @@
             <p class="max-w-sm px-4 text-sm text-slate-400">Calibrazione, test con domande, verdetto e download dei dati dalla Flash.</p>
           </div>
           <p class="mt-4 text-sm text-slate-400">Link per scaricare il video: [da inserire]</p>
+          </div>
+          </div>
         </section>
 
         <!-- 7. Files -->
-        <section id="file" class="doc-section doc-anim liquid-glass rounded-3xl p-6 sm:p-8">
-          <h2 class="font-display text-xl font-bold text-white">7. File del progetto</h2>
+        <section id="file" class="doc-section doc-anim" style="--tab:#c084fc">
+          <div class="doc-stack-inner">
+          <h2 class="doc-tab font-display">7. File del progetto</h2>
+          <div class="doc-card liquid-glass rounded-3xl p-6 sm:p-8">
           <div class="mt-5 grid gap-6 md:grid-cols-[3fr_2fr]">
             <div>
               <h3 class="text-base font-semibold text-white">Firmware: <span class="font-mono text-sm text-blue-200">mplab/src</span></h3>
@@ -472,19 +492,22 @@
               </ul>
             </div>
           </div>
+          </div>
+          </div>
         </section>
 
-        <footer class="doc-anim pt-4 text-center text-xs leading-relaxed font-medium text-slate-400">
+      </main>
+        <footer class="doc-anim mt-12 pt-4 text-center text-xs leading-relaxed font-medium text-slate-400">
           Progetto in ProMC 2026-2027<br>
           Voltjan Dollamaja | Kevin Cruzata | Natalia Cvetkov<br>
           Studenti I2A | SUPSI-DTI
         </footer>
-      </main>
     </div>
   </div>
 
-  <a href="#top" id="to-top" class="to-top liquid-btn fixed right-4 bottom-4 z-50 inline-flex h-11 w-11 items-center justify-center rounded-full text-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400 sm:right-6 sm:bottom-6" aria-label="Torna su" title="Torna su" tabindex="-1">
+  <a href="#top" id="to-top" class="to-top to-top-green fixed right-4 bottom-4 z-50 inline-flex h-11 items-center gap-2 rounded-full pr-5 pl-4 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-300 sm:right-6 sm:bottom-6" tabindex="-1">
     <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"></path><path d="m5 12 7-7 7 7"></path></svg>
+    Torna su
   </a>
 
   <script>
@@ -512,26 +535,36 @@
       items.forEach(function (el) { observer.observe(el); });
     })();
 
-    // highlight the section you are reading in the table of contents (first one by default)
+    // stack the cards: each sticks near the top; a tall card first scrolls to its end, then sticks.
+    // the card being covered shrinks and dims a little
     (function () {
-      var links = Array.prototype.slice.call(document.querySelectorAll('.doc-toc a'));
-      var sections = Array.prototype.slice.call(document.querySelectorAll('.doc-section'));
-      if (!links.length || !sections.length) return;
+      var sections = Array.prototype.slice.call(document.querySelectorAll('.doc-stack .doc-section'));
+      if (!sections.length) return;
+      var still = window.matchMedia('(prefers-reduced-motion: reduce)');
       var queued = false;
+
+      function setTops() {
+        sections.forEach(function (sec, i) {
+          var base = 24 + i * 10;
+          var fit = window.innerHeight - sec.offsetHeight - 24;
+          sec.style.top = Math.min(base, fit) + 'px';
+        });
+        update();
+      }
 
       function update() {
         queued = false;
-        var current = sections[0];
-        var line = window.innerHeight * 0.35;
-        sections.forEach(function (sec) {
-          if (sec.getBoundingClientRect().top <= line) current = sec;
-        });
-        // at the very bottom the last section is the one being read
-        if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) {
-          current = sections[sections.length - 1];
-        }
-        links.forEach(function (a) {
-          a.setAttribute('aria-current', a.getAttribute('href') === '#' + current.id ? 'true' : 'false');
+        sections.forEach(function (sec, i) {
+          var inner = sec.firstElementChild;
+          var next = sections[i + 1];
+          var p = 0;
+          if (next && !still.matches) {
+            var r = sec.getBoundingClientRect();
+            var nr = next.getBoundingClientRect();
+            p = Math.max(0, Math.min(1, (r.bottom - nr.top) / Math.max(1, r.height * 0.8)));
+          }
+          inner.style.transform = p ? 'scale(' + (1 - 0.05 * p).toFixed(4) + ')' : '';
+          inner.style.filter = p ? 'brightness(' + (1 - 0.4 * p).toFixed(3) + ')' : '';
         });
       }
 
@@ -539,9 +572,14 @@
         if (!queued) { queued = true; requestAnimationFrame(update); }
       }
       window.addEventListener('scroll', queue, { passive: true });
-      window.addEventListener('resize', queue);
-      update();
+      window.addEventListener('resize', setTops);
+      if ('ResizeObserver' in window) {
+        var ro = new ResizeObserver(setTops);
+        sections.forEach(function (sec) { ro.observe(sec); });
+      }
+      setTops();
     })();
+
     // back-to-top button: appear after one screen of scrolling
     (function () {
       var btn = document.getElementById('to-top');
