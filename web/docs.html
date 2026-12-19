@@ -55,6 +55,10 @@
     .anim-ready header.doc-anim.is-in {
       animation: header-drop-in 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
+    /* back-to-top button: shows after scrolling down */
+    .to-top { opacity: 0; transform: translateY(12px); pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease, background 0.18s ease; }
+    .to-top.is-visible { opacity: 1; transform: none; pointer-events: auto; }
+    @media (prefers-reduced-motion: reduce) { .to-top { transition: none; } }
   </style>
   <script>
     // turn the slide-in on only with motion allowed
@@ -76,10 +80,14 @@
       </a>
       <div class="flex min-w-0 flex-col items-end gap-3 text-right">
         <img src="tm_title.svg" alt="TruthMeter" data-logo3d class="h-16 w-auto select-none sm:h-24">
-        <p class="text-sm leading-relaxed text-slate-300">
-          <span class="block font-semibold text-white">Gruppo 8</span>
-          <span class="block sm:inline">Voltjan Dollamaja</span><span class="hidden sm:inline"> | </span><span class="block sm:inline">Kevin Cruzata</span><span class="hidden sm:inline"> | </span><span class="block sm:inline">Natalia Cvetkov</span>
-        </p>
+        <div class="text-right">
+          <p class="font-display text-lg leading-tight font-bold text-white sm:text-xl">Gruppo 8</p>
+          <ul class="mt-1.5 space-y-0.5 text-sm leading-snug text-slate-300">
+            <li>Voltjan Dollamaja</li>
+            <li>Kevin Cruzata</li>
+            <li>Natalia Cvetkov</li>
+          </ul>
+        </div>
       </div>
     </header>
 
@@ -475,6 +483,10 @@
     </div>
   </div>
 
+  <a href="#top" id="to-top" class="to-top liquid-btn fixed right-4 bottom-4 z-50 inline-flex h-11 w-11 items-center justify-center rounded-full text-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400 sm:right-6 sm:bottom-6" aria-label="Torna su" title="Torna su" tabindex="-1">
+    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"></path><path d="m5 12 7-7 7 7"></path></svg>
+  </a>
+
   <script>
     // slide each block in when it first comes into view; the first ones on screen go one after another
     (function () {
@@ -528,6 +540,23 @@
       }
       window.addEventListener('scroll', queue, { passive: true });
       window.addEventListener('resize', queue);
+      update();
+    })();
+    // back-to-top button: appear after one screen of scrolling
+    (function () {
+      var btn = document.getElementById('to-top');
+      if (!btn) return;
+      function update() {
+        var show = window.scrollY > window.innerHeight * 0.6;
+        btn.classList.toggle('is-visible', show);
+        btn.tabIndex = show ? 0 : -1;
+      }
+      btn.addEventListener('click', function (e) {
+        e.preventDefault();
+        window.scrollTo({ top: 0 });
+        btn.blur();
+      });
+      window.addEventListener('scroll', update, { passive: true });
       update();
     })();
   </script>
