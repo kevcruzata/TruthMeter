@@ -29,13 +29,14 @@
   <style>
     .doc-section { scroll-margin-top: 96px; }
     /* cards stack on scroll: each one sticks and the next slides over it ('top' is set by the script) */
-    .doc-stack .doc-section { position: sticky; top: 24px; padding-top: 44px; }
+    .doc-stack .doc-section { padding-top: 44px; }
+    .doc-stack.is-stacked .doc-section { position: sticky; top: 24px; }
     .doc-stack .doc-section + .doc-section { margin-top: 48px; }
     .doc-stack-inner { position: relative; transform-origin: 50% 0; will-change: transform; }
     .doc-card { position: relative; z-index: 1; background: linear-gradient(180deg, #16191e 0%, #0d0f12 100%); }
     .doc-card > :first-child { margin-top: 0; }
     /* each card fits the screen ('max-height' set by the script); longer content scrolls inside it */
-    .doc-card { overflow-y: auto; overscroll-behavior: auto; scrollbar-width: thin; scrollbar-color: #3a404b transparent; }
+    .is-stacked .doc-card { overflow-y: auto; overscroll-behavior: auto; scrollbar-width: thin; scrollbar-color: #3a404b transparent; }
     /* section title: a coloured label tucked behind the card's top-left corner */
     .doc-tab {
       position: absolute; z-index: 0; top: -40px; left: 20px;
@@ -499,10 +500,13 @@
         </section>
 
       </main>
-        <footer class="doc-anim mt-12 pt-4 text-center text-xs leading-relaxed font-medium text-slate-400">
-          Progetto in ProMC 2026-2027<br>
-          Voltjan Dollamaja | Kevin Cruzata | Natalia Cvetkov<br>
-          Studenti I2A | SUPSI-DTI
+        <footer id="doc-end" class="doc-anim mt-16 flex flex-col items-center justify-center gap-5 pb-20 text-center">
+          <img src="tm_title.svg" alt="TruthMeter" data-logo3d class="h-20 w-auto select-none sm:h-28">
+          <p class="text-base leading-relaxed font-medium text-slate-300 sm:text-lg">
+            Progetto in ProMC 2026-2027<br>
+            <span class="whitespace-nowrap">Voltjan Dollamaja</span> | <span class="whitespace-nowrap">Kevin Cruzata</span> | <span class="whitespace-nowrap">Natalia Cvetkov</span><br>
+            Studenti I2A | SUPSI-DTI
+          </p>
         </footer>
     </div>
   </div>
@@ -546,10 +550,25 @@
       var queued = false;
 
       var main = document.querySelector('.doc-stack');
+      var end = document.getElementById('doc-end');
+      var wide = window.matchMedia('(min-width: 640px)'); // phones: plain cards, no stacking
 
       function setTops() {
         var vh = window.innerHeight;
         var last = sections[sections.length - 1];
+        var stacked = wide.matches;
+        main.classList.toggle('is-stacked', stacked);
+        if (!stacked) {
+          sections.forEach(function (sec) {
+            sec.style.top = '';
+            sec.querySelector('.doc-card').style.maxHeight = '';
+            sec.firstElementChild.style.transform = '';
+            sec.firstElementChild.style.filter = '';
+          });
+          main.style.paddingBottom = '';
+          end.style.minHeight = '';
+          return;
+        }
         sections.forEach(function (sec, i) {
           var top = 16 + i * 8;
           var card = sec.querySelector('.doc-card');
@@ -557,6 +576,8 @@
           card.style.maxHeight = Math.max(240, vh - top - 44 - 16) + 'px';
           sec.style.top = Math.min(top, vh - sec.offsetHeight - 16) + 'px';
         });
+        // the closing block fills the space under the last card once it reaches the top
+        end.style.minHeight = Math.max(0, vh - parseFloat(last.style.top) - last.offsetHeight - 64) + 'px';
         // room after the last card so it can reach the top of the stack too
         main.style.paddingBottom = '0px';
         var below = document.documentElement.scrollHeight - (main.getBoundingClientRect().bottom + window.scrollY);
@@ -567,6 +588,7 @@
 
       function update() {
         queued = false;
+        if (!wide.matches) return;
         sections.forEach(function (sec, i) {
           var inner = sec.firstElementChild;
           var next = sections[i + 1];
