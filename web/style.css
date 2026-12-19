@@ -366,6 +366,33 @@ select option {
   }
 }
 
+/* Flat icon buttons inside Salvataggio and Terminale Seriale (same look as the flat pills) */
+#section-flash .liquid-btn:not(.liquid-btn-primary),
+#section-terminal .liquid-btn:not(.liquid-btn-primary),
+#section-flash .section-collapse-btn,
+#section-terminal .section-collapse-btn {
+  background: #1c1f25;
+  box-shadow: none;
+  filter: none;
+}
+
+#section-flash .liquid-btn:not(.liquid-btn-primary):hover:not(:disabled),
+#section-terminal .liquid-btn:not(.liquid-btn-primary):hover:not(:disabled),
+#section-flash .section-collapse-btn:hover,
+#section-terminal .section-collapse-btn:hover {
+  background: #262a32;
+  box-shadow: none;
+  filter: none;
+  transform: none;
+}
+
+#section-flash .liquid-btn:not(.liquid-btn-primary):active:not(:disabled),
+#section-terminal .liquid-btn:not(.liquid-btn-primary):active:not(:disabled) {
+  background: #1a1d22;
+  box-shadow: none;
+  transform: scale(0.97);
+}
+
 /* Terminal command legend: slides and fades open/closed (Chrome/Edge; others just open) */
 #cmd-legend {
   interpolate-size: allow-keywords;
