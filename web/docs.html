@@ -563,8 +563,8 @@
           end.style.minHeight = '';
           return;
         }
-        // every sticky box but the last reaches the same bottom line (vh - 16), so the whole stack
-        // lets go at once: when the last card is fully on screen, all cards scroll up together
+        // every sticky box reaches the same bottom line (vh - 16), so the whole stack lets go at once:
+        // when the last card reaches the top of the stack, all cards scroll up together
         sections.forEach(function (sec, i) {
           var top = 16 + i * 8;
           var card = sec.querySelector('.doc-card');
@@ -574,14 +574,13 @@
           sec.style.minHeight = '';
           sec.style.marginTop = '';
         });
-        // the last card is not stretched: the stack lets go when its real bottom reaches the line
+        // the last card is stretched too: it climbs to the top of the stack, then all cards leave together
         sections.forEach(function (sec, i) {
           var next = sections[i + 1];
-          if (!next) return;
           var top = 16 + i * 8;
           var extra = Math.max(0, vh - top - 16 - sec.offsetHeight);
           sec.style.minHeight = (sec.offsetHeight + extra) + 'px';
-          next.style.marginTop = (48 - extra) + 'px'; // pulled up, so the gap between cards stays 48
+          if (next) next.style.marginTop = (48 - extra) + 'px'; // pulled up, so the gap between cards stays 48
         });
         // closing block fills one screen, so logo and credits end up in the middle
         end.style.minHeight = vh + 'px';
