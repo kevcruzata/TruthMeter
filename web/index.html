@@ -49,7 +49,7 @@
       >
       <p class="font-display relative z-10 mt-2 text-sm font-medium tracking-[0.18em] text-slate-200/90 uppercase sm:text-base">Macchina della verità</p>
 
-      <div class="relative z-[43] mt-6 flex items-center justify-center">
+      <div class="relative z-[43] mt-6 flex flex-col items-center justify-center gap-3">
         <button
           id="btn-start-testing"
           type="button"
@@ -57,29 +57,23 @@
         >
           <span>Inizia il test</span>
         </button>
+        <a
+          id="btn-docs"
+          href="docs.html"
+          class="liquid-btn relative inline-flex h-9 items-center justify-center gap-1.5 rounded-full px-4 text-xs font-semibold text-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400"
+        >
+          <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="8" y1="13" x2="16" y2="13"></line>
+            <line x1="8" y1="17" x2="13" y2="17"></line>
+          </svg>
+          Documentazione
+        </a>
       </div>
     </div>
 
-    <div class="relative z-10 flex flex-1 flex-col items-center justify-end gap-5 pt-8">
-      <a
-        id="btn-docs"
-        href="docs.html"
-        class="liquid-btn relative inline-flex h-9 items-center justify-center gap-1.5 rounded-full px-4 text-xs font-semibold text-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400"
-      >
-        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-          <polyline points="14 2 14 8 20 8"></polyline>
-          <line x1="8" y1="13" x2="16" y2="13"></line>
-          <line x1="8" y1="17" x2="13" y2="17"></line>
-        </svg>
-        Documentazione
-      </a>
-      <footer class="text-center text-xs leading-relaxed font-medium text-slate-300/80">
-        Progetto in ProMC 2026-2027<br>
-        Voltjan Dollamaja | Kevin Cruzata | Natalia Cvetkov<br>
-        Studenti I2A | SUPSI-DTI
-      </footer>
-    </div>
+    <div class="flex-1" aria-hidden="true"></div>
   </section>
 
   <!-- Main Dashboard (hidden until Start Testing) -->
