@@ -1,4 +1,4 @@
-/* Elegant Dark Obsidian Design System over Asciify Estuary Background */
+/* Elegant Dark Obsidian Design System over Asciify Swell Background */
 
 :root {
   --glass-bg: linear-gradient(180deg, rgba(22, 25, 30, 0.92) 0%, rgba(13, 15, 18, 0.95) 100%);
@@ -16,7 +16,7 @@ body {
   color-scheme: dark;
 }
 
-/* Viewport-pinned Asciify Estuary Background Host (with #08090a fallback) */
+/* Viewport-pinned Asciify Swell Background Host (with #08090a fallback) */
 #page-bg {
   position: fixed;
   inset: 0;

@@ -19,6 +19,6 @@
   },
   "homepage": "https://github.com/kevcruzata/TruthMeter#readme",
   "dependencies": {
-    "asciify-engine": "^4.43.0"
+    "asciify-engine": "^5.1.36"
   }
 }

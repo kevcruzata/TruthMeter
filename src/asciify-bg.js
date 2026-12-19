@@ -1,6 +1,6 @@
-import { background, estuary } from 'asciify-engine/kit';
+import { background, swell } from 'asciify-engine/kit';
 
-(function initTruthMeterEstuary() {
+(function initTruthMeterSwell() {
   let bg = null;
   let hostEl = null;
   const INTERACTIVE_SELECTOR = 'button, a, input, select, summary, textarea, label';
@@ -45,17 +45,20 @@ import { background, estuary } from 'asciify-engine/kit';
     try {
       const clearTarget = document.getElementById('landing-hero-copy') || false;
 
+      // Swell, as picked on asciify.org/backgrounds: thermal-prism ink, dots, lantern hover, ring on click
       bg = background(hostEl, {
-        preset: estuary,
+        preset: swell,
         clear: clearTarget,
-        palette: { dark: '#8f8d86', light: '#8f8d86' },
+        palette: 'thermal-prism',
         speed: 1,
         cellSize: 10,
-        opacity: 1,
+        opacity: 0.6,
         dither: 0,
-        cursor: 'lantern',
-        mark: 'glyph',
+        cursor: 'lantern', // swell's own default is 'trail'
+        tap: 'ring',
+        mark: 'dot',
         texture: 'letters',
+        finish: 'plain',
         cpuFallback: true,
       });
 
