@@ -2,38 +2,38 @@
 
 volatile uint8_t tmr_ready_20ms = 0;
 
-// Starts Timer1 to trigger an interrupt every 20 ms (50 Hz)
+// start Timer1 with an interrupt every 20 ms
 void TMR_Init50Hz(void)
 {
     T1CON = 0;
-    T1CONbits.TCKPS = 2;    // 1:64 prescaler (20 MHz / 64 = 312,500 Hz)
+    T1CONbits.TCKPS = 2;    // prescaler 1:64, 20 MHz / 64 = 312500 Hz
     TMR1 = 0;
-    PR1 = 6250 - 1;         // 312,500 Hz * 0.020 s = 6,250 ticks
+    PR1 = 6250 - 1;         // 312500 * 0.02 s = 6250 ticks
 
-    IPC1bits.T1IP = 4;      // Interrupt priority 4
+    IPC1bits.T1IP = 4;      // priority 4
     IPC1bits.T1IS = 0;
-    IFS0bits.T1IF = 0;      // Clear flag
-    IEC0bits.T1IE = 1;      // Enable Timer1 interrupt
+    IFS0bits.T1IF = 0;      // clear flag
+    IEC0bits.T1IE = 1;      // enable interrupt
 
     T1CONbits.ON = 1;
 }
 
-// Timer1 ISR: runs automatically every 20 ms
+// Timer1 interrupt, runs every 20 ms
 void __attribute__((interrupt(IPL4SOFT), vector(_TIMER_1_VECTOR))) Timer1_ISR(void)
 {
     tmr_ready_20ms = 1;
-    IFS0bits.T1IF = 0;      // Always clear interrupt flag
+    IFS0bits.T1IF = 0;      // must clear the flag
 }
 
-// Waits for a given number of microseconds using the CPU Core Timer (SYSCLK / 2 = 40 MHz)
+// wait 'us' microseconds (core timer runs at 40 MHz)
 void TMR_DelayUs(unsigned int us)
 {
     unsigned int start = _CP0_GET_COUNT();
-    unsigned int wait = us * 40U;
+    unsigned int wait = us * 40U; // 40 ticks = 1 us
     while ((_CP0_GET_COUNT() - start) < wait);
 }
 
-// Waits for a given number of milliseconds
+// wait 'ms' milliseconds
 void TMR_DelayMs(unsigned int ms)
 {
     while (ms--) {

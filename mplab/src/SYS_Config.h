@@ -1,10 +1,6 @@
-/*
- * SYS_Config.h - System Clock & Microcontroller Configuration Bits
- * Board: Digilent Basys MX3 (PIC32MX370F512L)
- *
- * NOTE: Include this file ONLY ONCE in main.c.
- * Clocks: SYSCLK = 80 MHz, PBCLK = 20 MHz (FPBDIV = DIV_4)
- */
+// SYS_Config.h - clock and config bits for the Basys MX3 (PIC32MX370F512L)
+// include this only in main.c!
+// CPU clock = 80 MHz, peripheral clock = 20 MHz
 
 #ifndef SYS_CONFIG_H
 #define SYS_CONFIG_H
@@ -12,34 +8,34 @@
 #include <p32xxxx.h>
 
 // DEVCFG3
-#pragma config FSRSSEL = PRIORITY_7     // Shadow register set priority
-#pragma config PMDL1WAY = OFF           // Allow multiple peripheral disable changes
-#pragma config IOL1WAY = OFF            // Allow multiple pin remapping (PPS) changes
+#pragma config FSRSSEL = PRIORITY_7     // shadow registers priority
+#pragma config PMDL1WAY = OFF           // can change peripheral disable more than once
+#pragma config IOL1WAY = OFF            // can change pin mapping more than once
 
-// DEVCFG2: 8 MHz crystal / 2 * 20 / 1 = 80 MHz CPU clock
-#pragma config FPLLIDIV = DIV_2         // Input divider: 8 MHz / 2 = 4 MHz
-#pragma config FPLLMUL = MUL_20         // Multiplier: 4 MHz * 20 = 80 MHz
-#pragma config FPLLODIV = DIV_1         // Output divider: 80 MHz
+// DEVCFG2: 8 MHz / 2 * 20 / 1 = 80 MHz
+#pragma config FPLLIDIV = DIV_2         // 8 MHz / 2 = 4 MHz
+#pragma config FPLLMUL = MUL_20         // 4 MHz * 20 = 80 MHz
+#pragma config FPLLODIV = DIV_1         // stays 80 MHz
 
 // DEVCFG1
-#pragma config FNOSC = PRIPLL           // Use primary crystal with PLL
-#pragma config FSOSCEN = OFF            // Secondary oscillator off
-#pragma config IESO = OFF               // Internal/external switch-over off
-#pragma config POSCMOD = XT             // External crystal mode
-#pragma config OSCIOFNC = OFF           // CLKO output off
-#pragma config FPBDIV = DIV_4           // Peripheral clock = 80 MHz / 4 = 20 MHz
-#pragma config FCKSM = CSDCMD           // Clock switching disabled
-#pragma config WDTPS = PS1048576        // Watchdog timer postscaler
-#pragma config WINDIS = OFF             // Watchdog window off
-#pragma config FWDTEN = OFF             // Watchdog timer disabled
+#pragma config FNOSC = PRIPLL           // use crystal + PLL
+#pragma config FSOSCEN = OFF            // no secondary oscillator
+#pragma config IESO = OFF
+#pragma config POSCMOD = XT             // crystal mode
+#pragma config OSCIOFNC = OFF
+#pragma config FPBDIV = DIV_4           // peripheral clock = 80 / 4 = 20 MHz
+#pragma config FCKSM = CSDCMD
+#pragma config WDTPS = PS1048576
+#pragma config WINDIS = OFF
+#pragma config FWDTEN = OFF             // watchdog off
 
 // DEVCFG0
-#pragma config DEBUG = OFF              // Background debugger off
-#pragma config JTAGEN = OFF             // JTAG off (frees RA0, RA1, RA4, RA5)
-#pragma config ICESEL = ICS_PGx1        // Debugger pins PGEC1/PGED1
-#pragma config PWP = OFF                // Program flash write protect off
-#pragma config BWP = OFF                // Boot flash write protect off
-#pragma config CP = OFF                 // Code protect off
+#pragma config DEBUG = OFF
+#pragma config JTAGEN = OFF             // JTAG off so we can use RA0, RA1, RA4, RA5
+#pragma config ICESEL = ICS_PGx1        // debugger pins
+#pragma config PWP = OFF
+#pragma config BWP = OFF
+#pragma config CP = OFF
 
 #define SYSCLK_HZ 80000000UL
 #define PBCLK_HZ  20000000UL

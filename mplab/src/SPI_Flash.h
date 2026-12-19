@@ -1,7 +1,5 @@
-/*
- * SPI_Flash.h - Onboard 4 MB SPI Flash Driver (S25FL132K)
- * Pins: RF2 (SDO1), RF7 (SDI1), RF6 (SCK1), RF8 (CS)
- */
+// SPI_Flash.h - 4 MB flash memory on the board (S25FL132K) using SPI1
+// SDO = RF2, SDI = RF7, SCK = RF6, CS = RF8
 
 #ifndef SPI_FLASH_H
 #define SPI_FLASH_H
@@ -9,8 +7,8 @@
 #include <p32xxxx.h>
 #include <stdint.h>
 
-#define FLASH_CS  LATFbits.LATF8
-#define FLASH_TCS TRISFbits.TRISF8
+#define FLASH_CS  LATFbits.LATF8   // chip select pin (0 = selected)
+#define FLASH_TCS TRISFbits.TRISF8 // direction of the CS pin
 
 void SPI_FlashInit(void);
 uint8_t SPI_ReadDeviceID(void);

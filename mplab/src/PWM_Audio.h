@@ -1,7 +1,4 @@
-/*
- * PWM_Audio.h - Onboard Speaker Driver (OC1 + Timer3)
- * Pin: RB14 (A_OUT)
- */
+// PWM_Audio.h - speaker on the board (OC1 + Timer3), pin RB14
 
 #ifndef PWM_AUDIO_H
 #define PWM_AUDIO_H

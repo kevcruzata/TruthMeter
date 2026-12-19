@@ -1,7 +1,5 @@
-/*
- * GPIO_RgbLed.h - Onboard RGB LED (LD8) Driver
- * Pins: RD2 (Red), RD12 (Green), RD3 (Blue)
- */
+// GPIO_RgbLed.h - the RGB led on the board (LD8)
+// red = RD2, green = RD12, blue = RD3
 
 #ifndef GPIO_RGBLED_H
 #define GPIO_RGBLED_H

@@ -1,3 +1,5 @@
+// PMP_Lcd.h - the 2x16 LCD on the board, driven with the PMP
+
 #ifndef PMP_LCD_H
 #define PMP_LCD_H
 

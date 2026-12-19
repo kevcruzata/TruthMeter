@@ -1,7 +1,5 @@
-/*
- * UART_Serial.h - USB-UART4 Communication (115200 baud)
- * Pins: RF12 (TX), RF13 (RX)
- */
+// UART_Serial.h - USB serial with UART4 (115200 baud)
+// TX = RF12, RX = RF13
 
 #ifndef UART_SERIAL_H
 #define UART_SERIAL_H

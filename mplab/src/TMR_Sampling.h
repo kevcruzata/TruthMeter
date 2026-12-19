@@ -1,6 +1,4 @@
-/*
- * TMR_Sampling.h - 50 Hz (20 ms) Hardware Timer & Simple Delays
- */
+// TMR_Sampling.h - 20 ms timer (50 Hz) and simple delays
 
 #ifndef TMR_SAMPLING_H
 #define TMR_SAMPLING_H
@@ -8,7 +6,7 @@
 #include <p32xxxx.h>
 #include <stdint.h>
 
-// Set to 1 every 20 ms by the Timer1 interrupt
+// becomes 1 every 20 ms (set in the Timer1 interrupt)
 extern volatile uint8_t tmr_ready_20ms;
 
 void TMR_Init50Hz(void);

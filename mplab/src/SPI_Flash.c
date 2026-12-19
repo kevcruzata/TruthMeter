@@ -1,44 +1,44 @@
 #include "SPI_Flash.h"
 
-// Sends one byte over SPI1 and returns the received byte
+// send one byte and get one byte back
 static uint8_t SPI_Transfer(uint8_t data)
 {
     while (!SPI1STATbits.SPITBE);
     SPI1BUF = data;
-    while (!SPI1STATbits.SPIRBF);
+    while (!SPI1STATbits.SPIRBF); // wait for the answer
     return (uint8_t)SPI1BUF;
 }
 
-// Sets up SPI1 in Master Mode 0 at 1.25 MHz (PBCLK = 20 MHz)
+// set up SPI1 as master at 1.25 MHz
 void SPI_FlashInit(void)
 {
-    TRISFbits.TRISF2 = 0;   // SDO1 output
-    TRISFbits.TRISF7 = 1;   // SDI1 input
-    TRISFbits.TRISF6 = 0;   // SCK1 output
+    TRISFbits.TRISF2 = 0;   // SDO output
+    TRISFbits.TRISF7 = 1;   // SDI input
+    TRISFbits.TRISF6 = 0;   // SCK output
 
-    RPF2R = 0x08;           // Map RF2 -> SDO1
-    SDI1R = 0x0F;           // Map SDI1 -> RF7
+    RPF2R = 0x08;           // RF2 = SDO1
+    SDI1R = 0x0F;           // SDI1 = RF7
 
     FLASH_TCS = 0;          // CS output
-    FLASH_CS  = 1;          // Deselect chip
+    FLASH_CS  = 1;          // chip not selected
 
-    SPI1CON = 0x8120;       // SPI1 ON, 8-bit Master, CKE=1, CKP=0
-    SPI1BRG = 7;            // 20 MHz / (2 * (7 + 1)) = 1.25 MHz
+    SPI1CON = 0x8120;       // SPI on, master, 8-bit, mode 0
+    SPI1BRG = 7;            // 20 MHz / 16 = 1.25 MHz
 }
 
-// Waits until the Flash finishes its previous write or erase (WIP bit == 0)
+// wait until the flash is done writing or erasing
 void SPI_WaitUntilReady(void)
 {
     uint8_t status;
     do {
         FLASH_CS = 0;
-        SPI_Transfer(0x05);         // Read Status Register-1
+        SPI_Transfer(0x05);         // read status
         status = SPI_Transfer(0x00);
         FLASH_CS = 1;
-    } while (status & 0x01);        // Bit 0 = Write In Progress (WIP)
+    } while (status & 0x01);        // bit 0 = still busy
 }
 
-// Reads the Flash chip ID (should return 0x15 if working)
+// read the chip ID (0x15 means it works)
 uint8_t SPI_ReadDeviceID(void)
 {
     uint8_t id;
@@ -52,17 +52,17 @@ uint8_t SPI_ReadDeviceID(void)
     return id;
 }
 
-// Erases one 4 KB sector (fast, ~50 ms). Required before rewriting memory.
+// erase 4 KB at 'address' (must erase before writing again)
 void SPI_EraseSector4K(uint32_t address)
 {
     SPI_WaitUntilReady();
 
     FLASH_CS = 0;
-    SPI_Transfer(0x06);             // Write Enable
+    SPI_Transfer(0x06);             // write enable
     FLASH_CS = 1;
 
     FLASH_CS = 0;
-    SPI_Transfer(0x20);             // 4 KB Sector Erase
+    SPI_Transfer(0x20);             // sector erase
     SPI_Transfer((address >> 16) & 0xFF);
     SPI_Transfer((address >> 8) & 0xFF);
     SPI_Transfer(address & 0xFF);
@@ -71,33 +71,33 @@ void SPI_EraseSector4K(uint32_t address)
     SPI_WaitUntilReady();
 }
 
-// Erases the entire 4 MB Flash chip (takes several seconds)
+// erase the whole chip (slow, a few seconds)
 void SPI_EraseAll(void)
 {
     SPI_WaitUntilReady();
 
     FLASH_CS = 0;
-    SPI_Transfer(0x06);             // Write Enable
+    SPI_Transfer(0x06);             // write enable
     FLASH_CS = 1;
 
     FLASH_CS = 0;
-    SPI_Transfer(0x60);             // Full Chip Erase
+    SPI_Transfer(0x60);             // chip erase
     FLASH_CS = 1;
 
     SPI_WaitUntilReady();
 }
 
-// Writes a single byte to a 24-bit Flash address
+// write one byte at 'address'
 void SPI_WriteByte(uint32_t address, uint8_t value)
 {
     SPI_WaitUntilReady();
 
     FLASH_CS = 0;
-    SPI_Transfer(0x06);             // Write Enable
+    SPI_Transfer(0x06);             // write enable
     FLASH_CS = 1;
 
     FLASH_CS = 0;
-    SPI_Transfer(0x02);             // Page Program
+    SPI_Transfer(0x02);             // page program
     SPI_Transfer((address >> 16) & 0xFF);
     SPI_Transfer((address >> 8) & 0xFF);
     SPI_Transfer(address & 0xFF);
@@ -105,18 +105,18 @@ void SPI_WriteByte(uint32_t address, uint8_t value)
     FLASH_CS = 1;
 }
 
-// Writes up to 256 bytes inside a single Flash page
+// write many bytes (max 256, must stay in one page)
 void SPI_WritePage(uint32_t address, const uint8_t *data, uint16_t length)
 {
     uint16_t i;
     SPI_WaitUntilReady();
 
     FLASH_CS = 0;
-    SPI_Transfer(0x06);             // Write Enable
+    SPI_Transfer(0x06);             // write enable
     FLASH_CS = 1;
 
     FLASH_CS = 0;
-    SPI_Transfer(0x02);             // Page Program
+    SPI_Transfer(0x02);             // page program
     SPI_Transfer((address >> 16) & 0xFF);
     SPI_Transfer((address >> 8) & 0xFF);
     SPI_Transfer(address & 0xFF);
@@ -126,14 +126,14 @@ void SPI_WritePage(uint32_t address, const uint8_t *data, uint16_t length)
     FLASH_CS = 1;
 }
 
-// Reads one byte from a 24-bit Flash address
+// read one byte at 'address'
 uint8_t SPI_ReadByte(uint32_t address)
 {
     uint8_t value;
     SPI_WaitUntilReady();
 
     FLASH_CS = 0;
-    SPI_Transfer(0x03);             // Read Data
+    SPI_Transfer(0x03);             // read
     SPI_Transfer((address >> 16) & 0xFF);
     SPI_Transfer((address >> 8) & 0xFF);
     SPI_Transfer(address & 0xFF);
