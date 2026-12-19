@@ -72,34 +72,6 @@
     .to-top { opacity: 0; transform: translateY(12px); pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease, background 0.18s ease; }
     .to-top.is-visible { opacity: 1; transform: none; pointer-events: auto; }
     @media (prefers-reduced-motion: reduce) { .to-top { transition: none; } }
-    /* section 1: step list + live preview */
-    .step-btn { display: flex; gap: 12px; width: 100%; text-align: left; padding: 10px 12px; margin: 0 -12px; width: calc(100% + 24px); border-radius: 14px; color: inherit; transition: background-color 0.18s ease; }
-    .step-btn:hover { background: #16191e; }
-    .step-btn[aria-pressed="true"] { background: #1c1f25; }
-    .step-btn:focus-visible { outline: 2px solid #60a5fa; outline-offset: 2px; }
-    .step-num { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; margin-top: 1px; border-radius: 999px; background: #262a32; color: #cbd5e1; font-size: 12px; font-weight: 700; transition: background-color 0.18s ease, color 0.18s ease; }
-    .step-btn[aria-pressed="true"] .step-num { background: var(--tab, #a3e635); color: #0b0d10; }
-    .step-panes { display: grid; }
-    .step-pane { grid-area: 1 / 1; opacity: 0; visibility: hidden; transform: translateY(6px); transition: opacity 0.22s ease, transform 0.22s ease, visibility 0s linear 0.22s; }
-    .step-pane.is-active { opacity: 1; visibility: visible; transform: none; transition: opacity 0.22s ease, transform 0.22s ease; }
-    .is-active .pv-progress { animation: pv-fill 4.5s linear both; }
-    .is-active .pv-line { stroke-dasharray: 400; animation: pv-draw 1.6s ease-out both; }
-    .is-active .pv-axis { animation: pv-jiggle 0.9s ease-in-out infinite alternate; }
-    .pv-axis { width: var(--w); }
-    .is-active .pv-led { animation: pv-blink 1.2s ease-in-out infinite; }
-    .is-active .pv-wave { animation: pv-blink 1.2s ease-in-out infinite; }
-    .is-active .pv-wave-2 { animation-delay: 0.2s; }
-    .is-active .pv-row { animation: pv-row-in 0.4s ease-out both; }
-    @keyframes pv-fill { from { width: 0; } to { width: 100%; } }
-    @keyframes pv-draw { from { stroke-dashoffset: 400; } to { stroke-dashoffset: 0; } }
-    @keyframes pv-jiggle { from { width: calc(var(--w) * 0.55); } to { width: var(--w); } }
-    @keyframes pv-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
-    @keyframes pv-row-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
-    @media (prefers-reduced-motion: reduce) {
-      .step-pane, .step-pane.is-active { transition: none; transform: none; }
-      .is-active .pv-progress, .is-active .pv-line, .is-active .pv-axis, .is-active .pv-led, .is-active .pv-wave, .is-active .pv-row { animation: none; }
-      .pv-progress { width: 100%; }
-    }
   </style>
   <script>
     // turn the slide-in on only with motion allowed
@@ -142,96 +114,18 @@
           <div class="doc-stack-inner">
           <h2 class="doc-tab font-display">1. L'applicazione</h2>
           <div class="doc-card liquid-glass rounded-3xl p-6 sm:p-8">
-          <div class="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,380px)] lg:gap-10">
-            <div class="max-w-[68ch] space-y-4 text-base leading-[1.45] text-slate-300">
-              <p>
-                Sotto stress il cuore accelera e le mani si raffreddano. TruthMeter misura questi due segnali mentre la persona risponde
-                alle domande e li confronta con i suoi valori a riposo.
-              </p>
-              <ol class="step-list space-y-1" aria-label="Passi del test">
-                <li><button type="button" class="step-btn" data-step="0" aria-controls="step-preview" aria-pressed="true"><span class="step-num">1</span><span><strong class="text-white">Calibrazione (10 s):</strong> la scheda fa la media di BPM e temperatura e la salva come <em>baseline</em>.</span></button></li>
-                <li><button type="button" class="step-btn" data-step="1" aria-controls="step-preview" aria-pressed="false"><span class="step-num">2</span><span><strong class="text-white">Test:</strong> ogni 20 ms legge i sensori. Se i BPM superano la baseline di più di 10 o la temperatura scende di più di 0,3 °C, lo stato diventa <strong class="text-red-300">Bugia / Stress</strong>, altrimenti <strong class="text-green-300">Verità / Calmo</strong>.</span></button></li>
-                <li><button type="button" class="step-btn" data-step="2" aria-controls="step-preview" aria-pressed="false"><span class="step-num">3</span><span><strong class="text-white">Movimento:</strong> se l'accelerometro rileva che la scheda si muove, la misura non è affidabile e lo stato diventa <strong class="text-amber-300">Movimento</strong>.</span></button></li>
-                <li><button type="button" class="step-btn" data-step="3" aria-controls="step-preview" aria-pressed="false"><span class="step-num">4</span><span><strong class="text-white">Feedback:</strong> LED RGB, display LCD e altoparlante mostrano lo stato sulla scheda; la web app mostra grafici, verdetto e marcatori delle domande.</span></button></li>
-                <li><button type="button" class="step-btn" data-step="4" aria-controls="step-preview" aria-pressed="false"><span class="step-num">5</span><span><strong class="text-white">Salvataggio:</strong> durante il test i campioni vengono scritti nella Flash SPI e possono essere scaricati ed esportati in CSV.</span></button></li>
-              </ol>
-            </div>
-
-            <!-- Step preview: a small mock of what happens in the selected step -->
-            <div id="step-preview" class="step-preview self-start rounded-2xl bg-[#0d0f12] p-5" aria-live="polite">
-              <div class="mb-4 flex items-center justify-between text-xs font-semibold tracking-[0.12em] text-slate-400 uppercase">
-                <span>Anteprima</span><span id="step-count" class="tabular-nums">1 di 5</span>
-              </div>
-              <div class="step-panes">
-                <!-- 1. Calibration -->
-                <div class="step-pane is-active" data-pane="0">
-                  <div class="flex items-center justify-between">
-                    <span class="inline-flex items-center gap-2 font-semibold text-white"><span class="h-2.5 w-2.5 rounded-full bg-blue-400"></span>Calibrazione</span>
-                    <span class="font-mono text-sm text-slate-400">10 s</span>
-                  </div>
-                  <div class="mt-4 h-2 overflow-hidden rounded-full bg-[#1c1f25]"><div class="pv-progress h-full rounded-full bg-blue-400"></div></div>
-                  <p class="mt-2 text-xs text-slate-400">500 campioni a 50 Hz</p>
-                  <div class="mt-5 grid grid-cols-2 gap-3">
-                    <div class="rounded-xl bg-[#16191e] p-3"><div class="text-xs text-slate-400">BPM baseline</div><div class="mt-1 text-2xl font-bold text-white tabular-nums">72</div></div>
-                    <div class="rounded-xl bg-[#16191e] p-3"><div class="text-xs text-slate-400">Temp. baseline</div><div class="mt-1 text-2xl font-bold text-white tabular-nums">33,1 °C</div></div>
-                  </div>
-                </div>
-                <!-- 2. Test -->
-                <div class="step-pane" data-pane="1">
-                  <svg viewBox="0 0 300 120" class="h-auto w-full" role="img" aria-label="Grafico BPM che supera la soglia">
-                    <line x1="0" y1="70" x2="300" y2="70" stroke="#64748b" stroke-dasharray="4 4" stroke-width="1"/>
-                    <text x="296" y="64" fill="#94a3b8" font-size="10" text-anchor="end">baseline + 10</text>
-                    <polyline class="pv-line" fill="none" stroke="#f87171" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"
-                      points="0,96 25,94 50,97 75,92 100,95 125,90 150,86 175,78 200,64 225,52 250,46 275,42 300,44"/>
-                  </svg>
-                  <div class="mt-4 flex items-center justify-between gap-3">
-                    <span class="rounded-full bg-[#3b1416] px-3 py-1.5 text-sm font-semibold text-red-300">Bugia / Stress</span>
-                    <span class="font-mono text-xs text-slate-400">BPM 86 &gt; 72 + 10</span>
-                  </div>
-                  <p class="mt-3 text-xs text-slate-400">Sotto la soglia lo stato resta <span class="font-semibold text-green-300">Verità / Calmo</span>.</p>
-                </div>
-                <!-- 3. Motion -->
-                <div class="step-pane" data-pane="2">
-                  <div class="space-y-3">
-                    <div class="flex items-center gap-3"><span class="w-4 font-mono text-xs text-slate-400">X</span><div class="h-2 flex-1 overflow-hidden rounded-full bg-[#1c1f25]"><div class="pv-axis h-full rounded-full bg-amber-300" style="--w:62%"></div></div></div>
-                    <div class="flex items-center gap-3"><span class="w-4 font-mono text-xs text-slate-400">Y</span><div class="h-2 flex-1 overflow-hidden rounded-full bg-[#1c1f25]"><div class="pv-axis h-full rounded-full bg-amber-300" style="--w:38%;animation-delay:-0.2s"></div></div></div>
-                    <div class="flex items-center gap-3"><span class="w-4 font-mono text-xs text-slate-400">Z</span><div class="h-2 flex-1 overflow-hidden rounded-full bg-[#1c1f25]"><div class="pv-axis h-full rounded-full bg-amber-300" style="--w:80%;animation-delay:-0.4s"></div></div></div>
-                  </div>
-                  <div class="mt-5 flex items-center justify-between gap-3">
-                    <span class="rounded-full bg-[#3a2a0b] px-3 py-1.5 text-sm font-semibold text-amber-300">Movimento</span>
-                    <span class="font-mono text-xs text-slate-400">ΔX+ΔY+ΔZ &gt; 150</span>
-                  </div>
-                  <p class="mt-3 text-xs text-slate-400">Il movimento ha la priorità sugli altri stati.</p>
-                </div>
-                <!-- 4. Feedback -->
-                <div class="step-pane" data-pane="3">
-                  <div class="rounded-lg bg-[#6f8f2a] p-1.5"><div class="rounded bg-[#a9c94a] px-3 py-2 font-mono text-[15px] leading-tight font-semibold text-[#1d2a07]"><div class="whitespace-pre">Stato: BUGIA</div><div class="whitespace-pre">BPM: 86 T:32.7C</div></div></div>
-                  <div class="mt-4 grid grid-cols-2 gap-3">
-                    <div class="flex items-center gap-3 rounded-xl bg-[#16191e] p-3"><span class="pv-led h-4 w-4 rounded-full bg-red-500"></span><span class="text-sm text-slate-300">LED RGB rosso</span></div>
-                    <div class="flex items-center gap-3 rounded-xl bg-[#16191e] p-3">
-                      <svg class="h-5 w-5 text-slate-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path class="pv-wave" d="M15.5 8.5a5 5 0 0 1 0 7"/><path class="pv-wave pv-wave-2" d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
-                      <span class="text-sm text-slate-300">Beep</span>
-                    </div>
-                  </div>
-                  <p class="mt-3 text-xs text-slate-400">Nella web app: grafici, verdetto e marcatori delle domande.</p>
-                </div>
-                <!-- 5. Saving -->
-                <div class="step-pane" data-pane="4">
-                  <table class="w-full text-left font-mono text-xs text-slate-300">
-                    <thead class="text-slate-400"><tr><th class="pb-2 font-medium">#</th><th class="pb-2 font-medium">ADC</th><th class="pb-2 font-medium">BPM</th><th class="pb-2 font-medium">Stato</th></tr></thead>
-                    <tbody>
-                      <tr class="pv-row border-t border-[#262a31]"><td class="py-1.5">1</td><td>512</td><td>74</td><td class="text-green-300">2</td></tr>
-                      <tr class="pv-row border-t border-[#262a31]" style="animation-delay:0.15s"><td class="py-1.5">2</td><td>538</td><td>79</td><td class="text-green-300">2</td></tr>
-                      <tr class="pv-row border-t border-[#262a31]" style="animation-delay:0.3s"><td class="py-1.5">3</td><td>601</td><td>86</td><td class="text-red-300">3</td></tr>
-                    </tbody>
-                  </table>
-                  <div class="mt-4 flex items-center justify-between gap-3">
-                    <span class="text-xs text-slate-400">4 byte per campione, max 1200</span>
-                    <span class="rounded-full bg-[#1c1f25] px-3 py-1.5 text-sm font-semibold text-slate-200">Esporta CSV</span>
-                  </div>
-                </div>
-              </div>
-            </div>
+          <div class="mt-4 max-w-[68ch] space-y-4 text-base leading-[1.45] text-slate-300">
+            <p>
+              Sotto stress il cuore accelera e le mani si raffreddano. TruthMeter misura questi due segnali mentre la persona risponde
+              alle domande e li confronta con i suoi valori a riposo.
+            </p>
+            <ol class="list-decimal space-y-2 pl-5">
+              <li><strong class="text-white">Calibrazione (10 s):</strong> la scheda fa la media di BPM e temperatura e la salva come <em>baseline</em>.</li>
+              <li><strong class="text-white">Test:</strong> ogni 20 ms legge i sensori. Se i BPM superano la baseline di più di 10 o la temperatura scende di più di 0,3 °C, lo stato diventa <strong class="text-red-300">Bugia / Stress</strong>, altrimenti <strong class="text-green-300">Verità / Calmo</strong>.</li>
+              <li><strong class="text-white">Movimento:</strong> se l'accelerometro rileva che la scheda si muove, la misura non è affidabile e lo stato diventa <strong class="text-amber-300">Movimento</strong>.</li>
+              <li><strong class="text-white">Feedback:</strong> LED RGB, display LCD e altoparlante mostrano lo stato sulla scheda; la web app mostra grafici, verdetto e marcatori delle domande.</li>
+              <li><strong class="text-white">Salvataggio:</strong> durante il test i campioni vengono scritti nella Flash SPI e possono essere scaricati ed esportati in CSV.</li>
+            </ol>
           </div>
           </div>
           </div>
@@ -727,38 +621,6 @@
         sections.forEach(function (sec) { ro.observe(sec.querySelector('.doc-card')); });
       }
       setTops();
-    })();
-
-    // section 1: pick a step to preview it; cycles on its own until the user picks one
-    (function () {
-      var btns = Array.prototype.slice.call(document.querySelectorAll('.step-btn'));
-      var panes = Array.prototype.slice.call(document.querySelectorAll('.step-pane'));
-      var count = document.getElementById('step-count');
-      if (!btns.length) return;
-      var current = 0, timer = null, visible = false;
-      var still = window.matchMedia('(prefers-reduced-motion: reduce)');
-
-      function show(i) {
-        current = i;
-        btns.forEach(function (b, j) { b.setAttribute('aria-pressed', j === i ? 'true' : 'false'); });
-        panes.forEach(function (p, j) { p.classList.toggle('is-active', j === i); });
-        count.textContent = (i + 1) + ' di ' + panes.length;
-      }
-      function stop() { clearInterval(timer); timer = null; }
-      function start() {
-        if (timer || still.matches || !visible) return;
-        timer = setInterval(function () { show((current + 1) % panes.length); }, 5000);
-      }
-      btns.forEach(function (b, i) {
-        b.addEventListener('click', function () { stop(); btns.picked = true; show(i); });
-      });
-      if ('IntersectionObserver' in window) {
-        new IntersectionObserver(function (entries) {
-          visible = entries[0].isIntersecting;
-          if (visible && !btns.picked) start(); else stop();
-        }, { threshold: 0.3 }).observe(document.getElementById('step-preview'));
-      }
-      show(0);
     })();
 
     // back-to-top button: appear after one screen of scrolling
