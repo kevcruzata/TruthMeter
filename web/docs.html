@@ -556,6 +556,7 @@
           sections.forEach(function (sec) {
             sec.style.top = '';
             sec.querySelector('.doc-card').style.maxHeight = '';
+            sec.querySelector('.doc-card').style.minHeight = '';
             sec.firstElementChild.style.transform = '';
             sec.firstElementChild.style.filter = '';
           });
@@ -570,6 +571,8 @@
           var card = sec.querySelector('.doc-card');
           // whole card always on screen: label room (44) above, 16 below
           card.style.maxHeight = Math.max(240, vh - top - 44 - 16) + 'px';
+          // the last card is as tall as the screen allows, so it hides every card behind it
+          card.style.minHeight = i === sections.length - 1 ? card.style.maxHeight : '';
           sec.style.top = top + 'px';
           sec.style.minHeight = '';
           sec.style.marginTop = '';
