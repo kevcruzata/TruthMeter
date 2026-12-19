@@ -30,7 +30,9 @@
     .doc-section { scroll-margin-top: 96px; }
     /* cards stack on scroll: each one sticks and the next slides over it ('top' is set by the script) */
     .doc-stack .doc-section { padding-top: 44px; }
-    .doc-stack.is-stacked .doc-section { position: sticky; top: 24px; }
+    .doc-stack.is-stacked .doc-section { position: sticky; top: 24px; pointer-events: none; }
+    .doc-stack.is-stacked .doc-stack-inner { pointer-events: auto; }
+    .doc-stack.is-stacked { display: flow-root; }
     .doc-stack .doc-section + .doc-section { margin-top: 48px; }
     .doc-stack-inner { position: relative; transform-origin: 50% 0; will-change: transform; }
     .doc-card { position: relative; z-index: 1; background: linear-gradient(180deg, #16191e 0%, #0d0f12 100%); }
@@ -492,7 +494,7 @@
         </section>
 
       </main>
-        <footer id="doc-end" class="doc-anim mt-16 flex flex-col items-center justify-center gap-5 pb-20 text-center">
+        <footer id="doc-end" class="doc-anim mt-16 flex flex-col items-center justify-center gap-5 pb-20 text-center sm:pb-0">
           <img src="tm_title.svg" alt="TruthMeter" data-logo3d class="h-20 w-auto select-none sm:h-28">
           <p class="text-base leading-relaxed font-medium text-slate-300 sm:text-lg">
             Progetto in ProMC 2026-2027<br>
@@ -547,7 +549,6 @@
 
       function setTops() {
         var vh = window.innerHeight;
-        var last = sections[sections.length - 1];
         var stacked = wide.matches;
         main.classList.toggle('is-stacked', stacked);
         if (!stacked) {
@@ -557,24 +558,32 @@
             sec.firstElementChild.style.transform = '';
             sec.firstElementChild.style.filter = '';
           });
-          main.style.paddingBottom = '';
+          sections.forEach(function (sec) { sec.style.minHeight = ''; sec.style.marginTop = ''; });
           end.style.minHeight = '';
           return;
         }
+        // every sticky box but the last reaches the same bottom line (vh - 16), so the whole stack
+        // lets go at once: when the last card is fully on screen, all cards scroll up together
         sections.forEach(function (sec, i) {
           var top = 16 + i * 8;
           var card = sec.querySelector('.doc-card');
           // whole card always on screen: label room (44) above, 16 below
           card.style.maxHeight = Math.max(240, vh - top - 44 - 16) + 'px';
-          sec.style.top = Math.min(top, vh - sec.offsetHeight - 16) + 'px';
+          sec.style.top = top + 'px';
+          sec.style.minHeight = '';
+          sec.style.marginTop = '';
         });
-        // the closing block fills the space under the last card once it reaches the top
-        end.style.minHeight = Math.max(0, vh - parseFloat(last.style.top) - last.offsetHeight - 64) + 'px';
-        // room after the last card so it can reach the top of the stack too
-        main.style.paddingBottom = '0px';
-        var below = document.documentElement.scrollHeight - (main.getBoundingClientRect().bottom + window.scrollY);
-        var need = vh - parseFloat(last.style.top) - last.offsetHeight - below;
-        main.style.paddingBottom = Math.max(0, Math.ceil(need)) + 'px';
+        // the last card is not stretched: the stack lets go when its real bottom reaches the line
+        sections.forEach(function (sec, i) {
+          var next = sections[i + 1];
+          if (!next) return;
+          var top = 16 + i * 8;
+          var extra = Math.max(0, vh - top - 16 - sec.offsetHeight);
+          sec.style.minHeight = (sec.offsetHeight + extra) + 'px';
+          next.style.marginTop = (48 - extra) + 'px'; // pulled up, so the gap between cards stays 48
+        });
+        // closing block fills one screen, so logo and credits end up in the middle
+        end.style.minHeight = vh + 'px';
         update();
       }
 
@@ -586,8 +595,8 @@
           var next = sections[i + 1];
           var p = 0;
           if (next && !still.matches) {
-            var r = sec.getBoundingClientRect();
-            var nr = next.getBoundingClientRect();
+            var r = sec.firstElementChild.getBoundingClientRect();
+            var nr = next.firstElementChild.getBoundingClientRect();
             p = Math.max(0, Math.min(1, (r.bottom - nr.top) / Math.max(1, r.height * 0.8)));
           }
           inner.style.transform = p ? 'scale(' + (1 - 0.05 * p).toFixed(4) + ')' : '';
