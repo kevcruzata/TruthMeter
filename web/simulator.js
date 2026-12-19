@@ -17,7 +17,7 @@
   var FW_MARGIN_TEMP = 0.06;
 
   /**
-   * Software simulator for the Digilent Basys MX3 PIC32MX370F512L UART4 telemetry.
+   * Software simulator for the Digilent Basys MX3 UART4 telemetry.
    * Mirrors mplab/src/main.c protocol strings and state machine (0-4).
    */
   class Simulator {

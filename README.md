@@ -1,6 +1,6 @@
 # TruthMeter — Lie Detector (Basys MX3)
 
-Sistema Lie Detector basato su scheda **Digilent Basys MX3 (PIC32MX370F512L)** con interfaccia web locale (**Google Chrome** / **Microsoft Edge** via **Web Serial API** su macOS e Windows) e modalità **Simulatore** integrata.
+Sistema Lie Detector basato su scheda **Digilent Basys MX3** con interfaccia web locale (**Google Chrome** / **Microsoft Edge** via **Web Serial API** su macOS e Windows) e modalità **Simulatore** integrata.
 
 Progetti in ProMC 2026-2027 di Voltjan Dollamaja | Kevin Cruzata | Natalia Cvetkov | Studenti I2A | SUPSI-DTI.
 
