@@ -66,13 +66,24 @@ h3,
 }
 
 /* Dark Pill Containers & Legends */
+/* Flat pills inside cards (no gradient, no shadow) */
 .liquid-pill {
-  background: linear-gradient(180deg, rgba(30, 34, 40, 0.92) 0%, rgba(20, 23, 28, 0.95) 100%);
+  background: #1c1f25;
   border: none;
-  box-shadow:
-    0 3px 8px rgba(0, 0, 0, 0.45),
-    inset 0 1px 0 rgba(255, 255, 255, 0.10),
-    inset 0 -1px 2px rgba(0, 0, 0, 0.42);
+  box-shadow: none;
+}
+
+/* clickable pills still answer the pointer */
+label.liquid-pill,
+button.liquid-pill,
+select.liquid-pill {
+  transition: background-color 0.18s ease;
+}
+
+label.liquid-pill:hover,
+button.liquid-pill:hover:not(:disabled),
+select.liquid-pill:not(.sim-scenario-select):hover:not(:disabled) {
+  background-color: #262a32;
 }
 
 select option {
@@ -352,6 +363,32 @@ select option {
     height: auto;
     flex: 1 1 0;      /* takes what is left, gives space back to the legend */
     min-height: 96px;
+  }
+}
+
+/* Terminal command legend: slides and fades open/closed (Chrome/Edge; others just open) */
+#cmd-legend {
+  interpolate-size: allow-keywords;
+}
+
+#cmd-legend::details-content {
+  block-size: 0;
+  opacity: 0;
+  overflow: hidden;
+  transition:
+    block-size 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.2s ease,
+    content-visibility 0.24s allow-discrete;
+}
+
+#cmd-legend[open]::details-content {
+  block-size: auto;
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #cmd-legend::details-content {
+    transition: none;
   }
 }
 
