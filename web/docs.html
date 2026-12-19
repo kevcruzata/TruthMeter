@@ -28,7 +28,17 @@
   <script src="title3d.js" defer></script>
   <style>
     .doc-section { scroll-margin-top: 96px; }
-    .doc-toc a[aria-current="true"] { color: #ffffff; background: #1b3256; }
+    /* selected section: a green pill with the same relief as the cards */
+    .doc-toc a { transition: color 0.2s ease, background 0.25s ease, box-shadow 0.25s ease; }
+    .doc-toc a[aria-current="true"] {
+      color: #ffffff;
+      background: linear-gradient(180deg, #17663a 0%, #0e4026 100%);
+      box-shadow:
+        0 8px 18px -6px rgba(0, 0, 0, 0.7),
+        0 2px 6px -1px rgba(0, 0, 0, 0.5),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14),
+        inset 0 -2px 3px rgba(0, 0, 0, 0.4);
+    }
     .doc-table th { font-weight: 600; color: #e2e8f0; text-align: left; }
     .doc-table td, .doc-table th { padding: 10px 12px; border-top: 1px solid #262a31; vertical-align: top; }
     .doc-table thead th { border-top: none; color: #94a3b8; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; }
@@ -36,7 +46,22 @@
     .doc-link:hover { color: #ffffff; text-decoration-color: #93c5fd; }
     @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto !important; } }
     html { scroll-behavior: smooth; }
+
+    /* slide-in: same keyframes as the dashboard (style.css); hidden only when the script below is running */
+    .anim-ready .doc-anim { opacity: 0; }
+    .anim-ready .doc-anim.is-in {
+      animation: card-cascade-down 0.72s cubic-bezier(0.22, 1, 0.36, 1) var(--stagger-delay, 0s) both;
+    }
+    .anim-ready header.doc-anim.is-in {
+      animation: header-drop-in 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
   </style>
+  <script>
+    // turn the slide-in on only with motion allowed
+    if (!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+      document.documentElement.classList.add('anim-ready');
+    }
+  </script>
 </head>
 <body class="min-h-screen overflow-x-clip font-sans text-slate-100 antialiased selection:bg-blue-500/30 selection:text-white">
   <div id="page-bg" aria-hidden="true"></div>
@@ -44,44 +69,49 @@
   <div class="relative z-10 mx-auto w-full max-w-[1200px] px-4 pt-6 pb-16 sm:px-6">
 
     <!-- Top bar -->
-    <header class="mb-10 flex flex-wrap items-center justify-between gap-3">
-      <a href="index.html" class="liquid-btn inline-flex min-h-[44px] items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400">
+    <header class="doc-anim mb-10 flex items-start justify-between gap-4">
+      <a href="index.html" class="liquid-btn inline-flex shrink-0 whitespace-nowrap min-h-[44px] items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400">
         <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>
         Torna all'inizio
       </a>
-      <img src="tm_title.svg" alt="TruthMeter" data-logo3d class="h-16 w-auto select-none sm:h-24">
+      <div data-bg-clear class="flex min-w-0 flex-col items-end gap-3 text-right">
+        <img src="tm_title.svg" alt="TruthMeter" data-logo3d class="h-16 w-auto select-none sm:h-24">
+        <p class="text-sm leading-relaxed text-slate-300">
+          <span class="block font-semibold text-white">Gruppo 8</span>
+          <span class="block sm:inline">Voltjan Dollamaja</span><span class="hidden sm:inline"> | </span><span class="block sm:inline">Kevin Cruzata</span><span class="hidden sm:inline"> | </span><span class="block sm:inline">Natalia Cvetkov</span>
+        </p>
+      </div>
     </header>
 
     <!-- Title -->
-    <div class="mb-10 max-w-3xl">
-      <p class="font-display text-xs font-semibold tracking-[0.18em] text-blue-300 uppercase">Rapporto di progetto | ProMC 2026-2027</p>
-      <h1 class="font-display mt-3 text-3xl leading-tight font-bold text-white sm:text-4xl">Documentazione TruthMeter</h1>
-      <p class="mt-4 text-base leading-relaxed text-slate-300">
+    <div data-bg-clear class="doc-anim mb-10 max-w-3xl">
+      <h1 class="font-display text-3xl leading-tight font-bold text-white sm:text-4xl">Documentazione</h1>
+      <p class="font-display mt-2 text-xs font-semibold tracking-[0.18em] text-blue-300 uppercase">Rapporto di progetto | ProMC 2026-2027</p>
+      <p class="mt-5 text-base leading-relaxed text-slate-300">
         Macchina della verità su Digilent Basys MX3: la scheda misura battito, temperatura della pelle e movimento,
         decide se la persona è calma o sotto stress e invia tutto a un'interfaccia web sul PC.
       </p>
-      <p class="mt-3 text-sm text-slate-400">Gruppo [numero da inserire] | Voltjan Dollamaja | Kevin Cruzata | Natalia Cvetkov</p>
     </div>
 
     <div class="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[220px_minmax(0,1fr)]">
 
       <!-- Table of contents -->
-      <nav aria-label="Indice" class="doc-toc hidden lg:block">
-        <ol class="sticky top-6 space-y-1 text-sm font-medium text-slate-400">
-          <li><a class="block rounded-xl px-3 py-2 transition-colors hover:text-white" href="#applicazione">1. Applicazione</a></li>
-          <li><a class="block rounded-xl px-3 py-2 transition-colors hover:text-white" href="#schema">2. Schema a blocchi</a></li>
-          <li><a class="block rounded-xl px-3 py-2 transition-colors hover:text-white" href="#pin">3. Periferiche e pin</a></li>
-          <li><a class="block rounded-xl px-3 py-2 transition-colors hover:text-white" href="#firmware">4. Firmware e protocollo</a></li>
-          <li><a class="block rounded-xl px-3 py-2 transition-colors hover:text-white" href="#guida">5. Guida all'utilizzo</a></li>
-          <li><a class="block rounded-xl px-3 py-2 transition-colors hover:text-white" href="#video">6. Video demo</a></li>
-          <li><a class="block rounded-xl px-3 py-2 transition-colors hover:text-white" href="#file">7. File del progetto</a></li>
+      <nav aria-label="Indice" class="doc-toc doc-anim hidden lg:block">
+        <ol data-bg-clear class="sticky top-6 space-y-1 text-sm font-medium text-slate-400">
+          <li><a class="block rounded-full px-4 py-2 hover:text-white" href="#applicazione">1. Applicazione</a></li>
+          <li><a class="block rounded-full px-4 py-2 hover:text-white" href="#schema">2. Schema a blocchi</a></li>
+          <li><a class="block rounded-full px-4 py-2 hover:text-white" href="#pin">3. Periferiche e pin</a></li>
+          <li><a class="block rounded-full px-4 py-2 hover:text-white" href="#firmware">4. Firmware e protocollo</a></li>
+          <li><a class="block rounded-full px-4 py-2 hover:text-white" href="#guida">5. Guida all'utilizzo</a></li>
+          <li><a class="block rounded-full px-4 py-2 hover:text-white" href="#video">6. Video demo</a></li>
+          <li><a class="block rounded-full px-4 py-2 hover:text-white" href="#file">7. File del progetto</a></li>
         </ol>
       </nav>
 
       <main class="min-w-0 space-y-8">
 
         <!-- 1. Application -->
-        <section id="applicazione" class="doc-section liquid-glass rounded-3xl p-6 sm:p-8">
+        <section id="applicazione" class="doc-section doc-anim liquid-glass rounded-3xl p-6 sm:p-8">
           <h2 class="font-display text-xl font-bold text-white">1. L'applicazione</h2>
           <div class="mt-4 max-w-[68ch] space-y-4 text-base leading-relaxed text-slate-300">
             <p>
@@ -99,7 +129,7 @@
         </section>
 
         <!-- 2. Block diagram -->
-        <section id="schema" class="doc-section liquid-glass rounded-3xl p-6 sm:p-8">
+        <section id="schema" class="doc-section doc-anim liquid-glass rounded-3xl p-6 sm:p-8">
           <h2 class="font-display text-xl font-bold text-white">2. Schema a blocchi</h2>
           <p class="mt-3 max-w-[68ch] text-base leading-relaxed text-slate-300">
             A sinistra i sensori, al centro le periferiche del PIC32 usate dal firmware, a destra le uscite e il PC.
@@ -249,7 +279,7 @@
         </section>
 
         <!-- 3. Pin map -->
-        <section id="pin" class="doc-section liquid-glass rounded-3xl p-6 sm:p-8">
+        <section id="pin" class="doc-section doc-anim liquid-glass rounded-3xl p-6 sm:p-8">
           <h2 class="font-display text-xl font-bold text-white">3. Mappa delle periferiche e dei pin</h2>
           <p class="mt-3 max-w-[68ch] text-base leading-relaxed text-slate-300">
             Microcontrollore PIC32MX370F512L. Clock di sistema 80 MHz (quarzo 8 MHz con PLL), clock delle periferiche 20 MHz. Tutti i valori sono presi dal firmware in <code class="font-mono text-sm text-blue-200">mplab/src</code>.
@@ -278,7 +308,7 @@
         </section>
 
         <!-- 4. Firmware -->
-        <section id="firmware" class="doc-section liquid-glass rounded-3xl p-6 sm:p-8">
+        <section id="firmware" class="doc-section doc-anim liquid-glass rounded-3xl p-6 sm:p-8">
           <h2 class="font-display text-xl font-bold text-white">4. Firmware e protocollo</h2>
 
           <h3 class="mt-6 text-base font-semibold text-white">Ciclo principale</h3>
@@ -331,7 +361,7 @@
         </section>
 
         <!-- 5. User guide -->
-        <section id="guida" class="doc-section liquid-glass rounded-3xl p-6 sm:p-8">
+        <section id="guida" class="doc-section doc-anim liquid-glass rounded-3xl p-6 sm:p-8">
           <h2 class="font-display text-xl font-bold text-white">5. Guida all'utilizzo</h2>
           <p class="mt-3 max-w-[68ch] text-base leading-relaxed text-slate-300">
             Serve: PC Windows con Google Chrome o Microsoft Edge aggiornati, MPLAB X IDE con il compilatore XC32, la scheda Basys MX3, i sensori B29 e B31 e due cavi micro-USB.
@@ -387,7 +417,7 @@
         </section>
 
         <!-- 6. Demo video -->
-        <section id="video" class="doc-section liquid-glass rounded-3xl p-6 sm:p-8">
+        <section id="video" class="doc-section doc-anim liquid-glass rounded-3xl p-6 sm:p-8">
           <h2 class="font-display text-xl font-bold text-white">6. Video demo</h2>
           <!-- To add the video: replace the placeholder div with
                <video controls class="aspect-video w-full rounded-2xl" src="demo.mp4"></video>
@@ -403,7 +433,7 @@
         </section>
 
         <!-- 7. Files -->
-        <section id="file" class="doc-section liquid-glass rounded-3xl p-6 sm:p-8">
+        <section id="file" class="doc-section doc-anim liquid-glass rounded-3xl p-6 sm:p-8">
           <h2 class="font-display text-xl font-bold text-white">7. File del progetto</h2>
           <div class="mt-5 grid gap-6 md:grid-cols-[3fr_2fr]">
             <div>
@@ -436,7 +466,7 @@
           </div>
         </section>
 
-        <footer class="pt-4 text-center text-xs leading-relaxed font-medium text-slate-400">
+        <footer data-bg-clear class="doc-anim pt-4 text-center text-xs leading-relaxed font-medium text-slate-400">
           Progetto in ProMC 2026-2027<br>
           Voltjan Dollamaja | Kevin Cruzata | Natalia Cvetkov<br>
           Studenti I2A | SUPSI-DTI
@@ -446,19 +476,59 @@
   </div>
 
   <script>
-    // highlight the section you are reading in the table of contents
+    // slide each block in when it first comes into view; the first ones on screen go one after another
     (function () {
-      var links = document.querySelectorAll('.doc-toc a');
-      if (!('IntersectionObserver' in window) || !links.length) return;
+      var items = document.querySelectorAll('.doc-anim');
+      if (!document.documentElement.classList.contains('anim-ready')) return;
+      if (!('IntersectionObserver' in window)) {
+        items.forEach(function (el) { el.classList.add('is-in'); });
+        return;
+      }
+      var firstBatch = true;
       var observer = new IntersectionObserver(function (entries) {
+        var i = 0;
         entries.forEach(function (entry) {
           if (!entry.isIntersecting) return;
-          links.forEach(function (a) {
-            a.setAttribute('aria-current', a.getAttribute('href') === '#' + entry.target.id ? 'true' : 'false');
-          });
+          var el = entry.target;
+          el.style.setProperty('--stagger-delay', (firstBatch ? i * 0.08 : 0) + 's');
+          el.classList.add('is-in');
+          observer.unobserve(el);
+          i++;
         });
-      }, { rootMargin: '-30% 0px -60% 0px' });
-      document.querySelectorAll('.doc-section').forEach(function (s) { observer.observe(s); });
+        firstBatch = false;
+      }, { threshold: 0, rootMargin: '0px 0px -6% 0px' }); // any part on screen (the contents column is very tall)
+      items.forEach(function (el) { observer.observe(el); });
+    })();
+
+    // highlight the section you are reading in the table of contents (first one by default)
+    (function () {
+      var links = Array.prototype.slice.call(document.querySelectorAll('.doc-toc a'));
+      var sections = Array.prototype.slice.call(document.querySelectorAll('.doc-section'));
+      if (!links.length || !sections.length) return;
+      var queued = false;
+
+      function update() {
+        queued = false;
+        var current = sections[0];
+        var line = window.innerHeight * 0.35;
+        sections.forEach(function (sec) {
+          if (sec.getBoundingClientRect().top <= line) current = sec;
+        });
+        // at the very bottom the last section is the one being read
+        if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) {
+          current = sections[sections.length - 1];
+        }
+        links.forEach(function (a) {
+          a.setAttribute('aria-current', a.getAttribute('href') === '#' + current.id ? 'true' : 'false');
+        });
+      }
+
+      function queue() {
+        if (!queued) { queued = true; requestAnimationFrame(update); }
+      }
+      window.addEventListener('scroll', queue, { passive: true });
+      window.addEventListener('resize', queue);
+      update();
     })();
   </script>
 </body>
