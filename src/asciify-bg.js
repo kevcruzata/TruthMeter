@@ -54,7 +54,7 @@ import { background, swell } from 'asciify-engine/kit';
         cellSize: 10,
         opacity: 0.6,
         dither: 0,
-        cursor: 'lantern', // swell's own default is 'trail'
+        cursor: 'ripple', // ripples where the pointer moves, then settle (no glow or tail following it)
         tap: 'ring',
         mark: 'dot',
         texture: 'letters',
