@@ -831,28 +831,27 @@ select option {
   }
 }
 
-/* 3D landing title (title3d.js draws it on a canvas over the hidden img) */
+/* 3D logos (title3d.js draws each one on a canvas over its hidden img) */
 .title3d-wrap {
   position: relative;
   z-index: 10;
-  width: fit-content;
-  margin: 0 auto;
+  display: inline-block;
+  line-height: 0;
+  vertical-align: middle;
 }
 
-.title3d-wrap.is-3d #landing-title-svg {
+.title3d-wrap.is-3d img {
   opacity: 0;           /* still there for layout and alt text */
   animation: none;
   cursor: grab;
 }
 
-.title3d-wrap.is-3d #landing-title-svg:active {
+.title3d-wrap.is-3d img:active {
   cursor: grabbing;
 }
 
 .title3d-canvas {
-  position: absolute;
-  top: -48px;
-  left: -48px;
+  position: absolute;   /* left/top set by title3d.js */
   pointer-events: none;
   will-change: transform;
   transform-origin: center center;
