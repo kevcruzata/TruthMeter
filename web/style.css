@@ -831,6 +831,33 @@ select option {
   }
 }
 
+/* 3D landing title (title3d.js draws it on a canvas over the hidden img) */
+.title3d-wrap {
+  position: relative;
+  z-index: 10;
+  width: fit-content;
+  margin: 0 auto;
+}
+
+.title3d-wrap.is-3d #landing-title-svg {
+  opacity: 0;           /* still there for layout and alt text */
+  animation: none;
+  cursor: grab;
+}
+
+.title3d-wrap.is-3d #landing-title-svg:active {
+  cursor: grabbing;
+}
+
+.title3d-canvas {
+  position: absolute;
+  top: -48px;
+  left: -48px;
+  pointer-events: none;
+  will-change: transform;
+  transform-origin: center center;
+}
+
 /* Smooth Startup Slide-Down (No Fade, Fixed Background) & Main Card Cascade-Down */
 body.is-transitioning {
   overflow: hidden;
