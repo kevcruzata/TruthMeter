@@ -336,6 +336,25 @@ select option {
   text-decoration: line-through;
 }
 
+/* Salvataggio + Terminale side by side: with both open they get the same height,
+   and the terminal log shrinks (not the card) when the command legend opens */
+@media (min-width: 1024px) {
+  .bottom-row:has(> #section-flash:not(.is-collapsed)):has(> #section-terminal:not(.is-collapsed)) {
+    align-items: stretch;
+  }
+
+  .bottom-row:has(> #section-flash:not(.is-collapsed)) #section-terminal:not(.is-collapsed) .section-body-wrap {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  .bottom-row:has(> #section-flash:not(.is-collapsed)) #section-terminal:not(.is-collapsed) #serial-terminal {
+    height: auto;
+    flex: 1 1 0;      /* takes what is left, gives space back to the legend */
+    min-height: 96px;
+  }
+}
+
 /* Section Cards & Smooth Collapse Transitions */
 .section-card {
   box-shadow: var(--glass-shadow);
