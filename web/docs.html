@@ -556,7 +556,6 @@
           sections.forEach(function (sec) {
             sec.style.top = '';
             sec.querySelector('.doc-card').style.maxHeight = '';
-            sec.querySelector('.doc-card').style.minHeight = '';
             sec.firstElementChild.style.transform = '';
             sec.firstElementChild.style.filter = '';
           });
@@ -571,17 +570,22 @@
           var card = sec.querySelector('.doc-card');
           // whole card always on screen: label room (44) above, 16 below
           card.style.maxHeight = Math.max(240, vh - top - 44 - 16) + 'px';
-          // the last card is as tall as the screen allows, so it hides every card behind it
-          card.style.minHeight = i === sections.length - 1 ? card.style.maxHeight : '';
           sec.style.top = top + 'px';
           sec.style.minHeight = '';
           sec.style.marginTop = '';
         });
-        // the last card is stretched too: it climbs to the top of the stack, then all cards leave together
+        // the last card stops low, only lifted enough that its label tucks under the card above
+        // (no strip of older cards between them); then all cards leave together
         sections.forEach(function (sec, i) {
           var next = sections[i + 1];
           var top = 16 + i * 8;
           var extra = Math.max(0, vh - top - 16 - sec.offsetHeight);
+          if (!next && i > 0) {
+            var prev = sections[i - 1];
+            var prevBottom = 16 + (i - 1) * 8 + prev.querySelector('.doc-stack-inner').offsetHeight;
+            var stopTop = vh - 16 - sec.offsetHeight; // where the last card stops without a lift
+            extra = Math.min(extra, Math.max(0, stopTop - (prevBottom - 72)));
+          }
           sec.style.minHeight = (sec.offsetHeight + extra) + 'px';
           if (next) next.style.marginTop = (48 - extra) + 'px'; // pulled up, so the gap between cards stays 48
         });
