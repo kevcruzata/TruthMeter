@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TruthMeter: Documentazione</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    if (window.tailwind) {
+      window.tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'Helvetica', 'Arial', 'sans-serif'],
+              poppins: ['Poppins', 'Inter', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'Helvetica', 'Arial', 'sans-serif'],
+              mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
+            }
+          }
+        }
+      };
+    }
+  </script>
+  <link rel="stylesheet" href="style.css">
+  <script src="asciify-bg.js" defer></script>
+  <style>
+    .doc-section { scroll-margin-top: 96px; }
+    .doc-toc a[aria-current="true"] { color: #ffffff; background: #1b3256; }
+    .doc-table th { font-weight: 600; color: #e2e8f0; text-align: left; }
+    .doc-table td, .doc-table th { padding: 10px 12px; border-top: 1px solid #262a31; vertical-align: top; }
+    .doc-table thead th { border-top: none; color: #94a3b8; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; }
+    .doc-link { text-decoration: underline; text-decoration-color: #3b4252; text-underline-offset: 3px; transition: text-decoration-color 0.2s ease, color 0.2s ease; }
+    .doc-link:hover { color: #ffffff; text-decoration-color: #93c5fd; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto !important; } }
+    html { scroll-behavior: smooth; }
+  </style>
+</head>
+<body class="min-h-screen overflow-x-clip font-sans text-slate-100 antialiased selection:bg-blue-500/30 selection:text-white">
+  <div id="page-bg" aria-hidden="true"></div>
+
+  <div class="relative z-10 mx-auto w-full max-w-[1200px] px-4 pt-6 pb-16 sm:px-6">
+
+    <!-- Top bar -->
+    <header class="mb-10 flex flex-wrap items-center justify-between gap-3">
+      <a href="index.html" class="liquid-btn inline-flex min-h-[44px] items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400">
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>
+        Torna all'inizio
+      </a>
+      <img src="tm_title.svg" alt="TruthMeter" class="h-10 w-auto select-none sm:h-12">
+    </header>
+
+    <!-- Title -->
+    <div class="mb-10 max-w-3xl">
+      <p class="font-poppins text-xs font-semibold tracking-[0.18em] text-blue-300 uppercase">Rapporto di progetto | ProMC 2026-2027</p>
+      <h1 class="font-poppins mt-3 text-3xl leading-tight font-bold text-white sm:text-4xl">Documentazione TruthMeter</h1>
+      <p class="mt-4 text-base leading-relaxed text-slate-300">
+        Macchina della verità su Digilent Basys MX3 (PIC32MX370F512L): la scheda misura battito, temperatura della pelle e movimento,
+        decide se la persona è calma o sotto stress e invia tutto a un'interfaccia web sul PC.
+      </p>
+      <p class="mt-3 text-sm text-slate-400">Gruppo [numero da inserire] | Voltjan Dollamaja | Kevin Cruzata | Natalia Cvetkov</p>
+    </div>
+
+    <div class="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[220px_minmax(0,1fr)]">
+
+      <!-- Table of contents -->
+      <nav aria-label="Indice" class="doc-toc hidden lg:block">
+        <ol class="sticky top-6 space-y-1 text-sm font-medium text-slate-400">
+          <li><a class="block rounded-xl px-3 py-2 transition-colors hover:text-white" href="#applicazione">1. Applicazione</a></li>
+          <li><a class="block rounded-xl px-3 py-2 transition-colors hover:text-white" href="#schema">2. Schema a blocchi</a></li>
+          <li><a class="block rounded-xl px-3 py-2 transition-colors hover:text-white" href="#pin">3. Periferiche e pin</a></li>
+          <li><a class="block rounded-xl px-3 py-2 transition-colors hover:text-white" href="#firmware">4. Firmware e protocollo</a></li>
+          <li><a class="block rounded-xl px-3 py-2 transition-colors hover:text-white" href="#guida">5. Guida all'utilizzo</a></li>
+          <li><a class="block rounded-xl px-3 py-2 transition-colors hover:text-white" href="#video">6. Video demo</a></li>
+          <li><a class="block rounded-xl px-3 py-2 transition-colors hover:text-white" href="#file">7. File del progetto</a></li>
+        </ol>
+      </nav>
+
+      <main class="min-w-0 space-y-8">
+
+        <!-- 1. Application -->
+        <section id="applicazione" class="doc-section liquid-glass rounded-3xl p-6 sm:p-8">
+          <h2 class="font-poppins text-xl font-bold text-white">1. L'applicazione</h2>
+          <div class="mt-4 max-w-[68ch] space-y-4 text-base leading-relaxed text-slate-300">
+            <p>
+              Sotto stress il cuore accelera e le mani si raffreddano. TruthMeter misura questi due segnali mentre la persona risponde
+              alle domande e li confronta con i suoi valori a riposo.
+            </p>
+            <ol class="list-decimal space-y-2 pl-5">
+              <li><strong class="text-white">Calibrazione (10 s):</strong> la scheda fa la media di BPM e temperatura e la salva come <em>baseline</em>.</li>
+              <li><strong class="text-white">Test:</strong> ogni 20 ms legge i sensori. Se i BPM superano la baseline di più di 10 o la temperatura scende di più di 0,3 °C, lo stato diventa <strong class="text-red-300">Bugia / Stress</strong>, altrimenti <strong class="text-green-300">Verità / Calmo</strong>.</li>
+              <li><strong class="text-white">Movimento:</strong> se l'accelerometro rileva che la scheda si muove, la misura non è affidabile e lo stato diventa <strong class="text-amber-300">Movimento</strong>.</li>
+              <li><strong class="text-white">Feedback:</strong> LED RGB, display LCD e altoparlante mostrano lo stato sulla scheda; la web app mostra grafici, verdetto e marcatori delle domande.</li>
+              <li><strong class="text-white">Salvataggio:</strong> durante il test i campioni vengono scritti nella Flash SPI e possono essere scaricati ed esportati in CSV.</li>
+            </ol>
+          </div>
+        </section>
+
+        <!-- 2. Block diagram -->
+        <section id="schema" class="doc-section liquid-glass rounded-3xl p-6 sm:p-8">
+          <h2 class="font-poppins text-xl font-bold text-white">2. Schema a blocchi</h2>
+          <p class="mt-3 max-w-[68ch] text-base leading-relaxed text-slate-300">
+            A sinistra i sensori, al centro le periferiche del PIC32 usate dal firmware, a destra le uscite e il PC.
+          </p>
+
+          <div class="mt-6 overflow-x-auto rounded-2xl bg-[#0d0f12] p-3">
+            <svg viewBox="0 0 960 560" class="block h-auto w-full min-w-[760px]" role="img" aria-labelledby="schema-title schema-desc" font-family="Inter, 'Segoe UI', sans-serif">
+              <title id="schema-title">Schema a blocchi del sistema TruthMeter</title>
+              <desc id="schema-desc">Sensore battito B29 e sensore temperatura B31 entrano nell'ADC1, l'accelerometro MMA8652FC comunica via I2C1. Nel PIC32 Timer1 dà il ritmo a 50 Hz. UART4 comunica con la web app sul PC, SPI1 con la Flash S25FL132K, PMP pilota l'LCD, OC1 con Timer3 l'altoparlante, GPIO il LED RGB.</desc>
+              <defs>
+                <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M0 0 10 5 0 10z" fill="#7c8799"></path>
+                </marker>
+              </defs>
+
+              <!-- column labels -->
+              <g font-size="11" font-weight="600" fill="#7c8799" letter-spacing="1.2">
+                <text x="104" y="62" text-anchor="middle">SENSORI</text>
+                <text x="856" y="62" text-anchor="middle">USCITE E PC</text>
+              </g>
+
+              <!-- MCU -->
+              <rect x="296" y="16" width="368" height="528" rx="20" fill="#121418" stroke="#2d6df6" stroke-width="1.5"></rect>
+              <text x="480" y="44" text-anchor="middle" font-size="16" font-weight="700" fill="#ffffff">PIC32MX370F512L</text>
+              <text x="480" y="62" text-anchor="middle" font-size="11" fill="#94a3b8">SYSCLK 80 MHz | PBCLK 20 MHz</text>
+
+              <!-- left outer: sensors -->
+              <g font-size="12">
+                <rect x="16" y="80" width="176" height="56" rx="12" fill="#1a1d23" stroke="#2a2e36"></rect>
+                <text x="104" y="104" text-anchor="middle" font-weight="600" fill="#f1f5f9">Sensore battito</text>
+                <text x="104" y="121" text-anchor="middle" font-size="11" fill="#94a3b8">B29 (ottico, PPG)</text>
+
+                <rect x="16" y="160" width="176" height="56" rx="12" fill="#1a1d23" stroke="#2a2e36"></rect>
+                <text x="104" y="184" text-anchor="middle" font-weight="600" fill="#f1f5f9">Sensore temperatura</text>
+                <text x="104" y="201" text-anchor="middle" font-size="11" fill="#94a3b8">B31 (NTC 10 kΩ)</text>
+
+                <rect x="16" y="240" width="176" height="56" rx="12" fill="#1a1d23" stroke="#2a2e36"></rect>
+                <text x="104" y="264" text-anchor="middle" font-weight="600" fill="#f1f5f9">Accelerometro</text>
+                <text x="104" y="281" text-anchor="middle" font-size="11" fill="#94a3b8">MMA8652FC (su scheda)</text>
+              </g>
+
+              <!-- inner left: peripherals -->
+              <g font-size="12">
+                <rect x="316" y="80" width="128" height="136" rx="12" fill="#1a2440" stroke="#2f4a85"></rect>
+                <text x="380" y="140" text-anchor="middle" font-weight="700" fill="#dbeafe">ADC1</text>
+                <text x="380" y="157" text-anchor="middle" font-size="11" fill="#93c5fd">10 bit, manuale</text>
+
+                <rect x="316" y="240" width="128" height="56" rx="12" fill="#1a2440" stroke="#2f4a85"></rect>
+                <text x="380" y="264" text-anchor="middle" font-weight="700" fill="#dbeafe">I2C1</text>
+                <text x="380" y="281" text-anchor="middle" font-size="11" fill="#93c5fd">100 kHz</text>
+
+                <rect x="316" y="320" width="128" height="56" rx="12" fill="#1a2440" stroke="#2f4a85"></rect>
+                <text x="380" y="344" text-anchor="middle" font-weight="700" fill="#dbeafe">Timer1</text>
+                <text x="380" y="361" text-anchor="middle" font-size="11" fill="#93c5fd">IRQ ogni 20 ms</text>
+
+                <rect x="316" y="400" width="128" height="56" rx="12" fill="#1a2440" stroke="#2f4a85"></rect>
+                <text x="380" y="424" text-anchor="middle" font-weight="700" fill="#dbeafe">Core Timer</text>
+                <text x="380" y="441" text-anchor="middle" font-size="11" fill="#93c5fd">ritardi µs / ms</text>
+              </g>
+
+              <!-- inner right: peripherals -->
+              <g font-size="12">
+                <rect x="516" y="80" width="128" height="56" rx="12" fill="#1a2440" stroke="#2f4a85"></rect>
+                <text x="580" y="104" text-anchor="middle" font-weight="700" fill="#dbeafe">UART4</text>
+                <text x="580" y="121" text-anchor="middle" font-size="11" fill="#93c5fd">115200 8N1, IRQ RX</text>
+
+                <rect x="516" y="160" width="128" height="56" rx="12" fill="#1a2440" stroke="#2f4a85"></rect>
+                <text x="580" y="184" text-anchor="middle" font-weight="700" fill="#dbeafe">SPI1</text>
+                <text x="580" y="201" text-anchor="middle" font-size="11" fill="#93c5fd">master, 1,25 MHz</text>
+
+                <rect x="516" y="240" width="128" height="56" rx="12" fill="#1a2440" stroke="#2f4a85"></rect>
+                <text x="580" y="264" text-anchor="middle" font-weight="700" fill="#dbeafe">PMP</text>
+                <text x="580" y="281" text-anchor="middle" font-size="11" fill="#93c5fd">master mode 1, 8 bit</text>
+
+                <rect x="516" y="320" width="128" height="56" rx="12" fill="#1a2440" stroke="#2f4a85"></rect>
+                <text x="580" y="344" text-anchor="middle" font-weight="700" fill="#dbeafe">OC1 + Timer3</text>
+                <text x="580" y="361" text-anchor="middle" font-size="11" fill="#93c5fd">PWM 50 %</text>
+
+                <rect x="516" y="400" width="128" height="56" rx="12" fill="#1a2440" stroke="#2f4a85"></rect>
+                <text x="580" y="424" text-anchor="middle" font-weight="700" fill="#dbeafe">GPIO</text>
+                <text x="580" y="441" text-anchor="middle" font-size="11" fill="#93c5fd">porta D, uscite</text>
+              </g>
+
+              <!-- state machine -->
+              <rect x="316" y="476" width="328" height="52" rx="12" fill="#1a1d23" stroke="#2a2e36"></rect>
+              <text x="480" y="498" text-anchor="middle" font-size="12" font-weight="700" fill="#f1f5f9">main.c: macchina a stati (50 Hz)</text>
+              <text x="480" y="515" text-anchor="middle" font-size="11" fill="#94a3b8">Pronto | Calibrazione | Verità | Bugia | Movimento</text>
+
+              <!-- right outer: outputs -->
+              <g font-size="12">
+                <rect x="768" y="80" width="176" height="56" rx="12" fill="#1a1d23" stroke="#2a2e36"></rect>
+                <text x="856" y="104" text-anchor="middle" font-weight="600" fill="#f1f5f9">PC: web app</text>
+                <text x="856" y="121" text-anchor="middle" font-size="11" fill="#94a3b8">Chrome / Edge, Web Serial</text>
+
+                <rect x="768" y="160" width="176" height="56" rx="12" fill="#1a1d23" stroke="#2a2e36"></rect>
+                <text x="856" y="184" text-anchor="middle" font-weight="600" fill="#f1f5f9">Flash SPI 4 MB</text>
+                <text x="856" y="201" text-anchor="middle" font-size="11" fill="#94a3b8">S25FL132K</text>
+
+                <rect x="768" y="240" width="176" height="56" rx="12" fill="#1a1d23" stroke="#2a2e36"></rect>
+                <text x="856" y="264" text-anchor="middle" font-weight="600" fill="#f1f5f9">Display LCD 2×16</text>
+                <text x="856" y="281" text-anchor="middle" font-size="11" fill="#94a3b8">stato, BPM, temperatura</text>
+
+                <rect x="768" y="320" width="176" height="56" rx="12" fill="#1a1d23" stroke="#2a2e36"></rect>
+                <text x="856" y="344" text-anchor="middle" font-weight="600" fill="#f1f5f9">Altoparlante</text>
+                <text x="856" y="361" text-anchor="middle" font-size="11" fill="#94a3b8">beep di conferma</text>
+
+                <rect x="768" y="400" width="176" height="56" rx="12" fill="#1a1d23" stroke="#2a2e36"></rect>
+                <text x="856" y="424" text-anchor="middle" font-weight="600" fill="#f1f5f9">LED RGB LD8</text>
+                <text x="856" y="441" text-anchor="middle" font-size="11" fill="#94a3b8">colore dello stato</text>
+              </g>
+
+              <!-- connections -->
+              <g stroke="#7c8799" stroke-width="1.5" fill="none">
+                <line x1="192" y1="108" x2="314" y2="108" marker-end="url(#arr)"></line>
+                <line x1="192" y1="188" x2="314" y2="188" marker-end="url(#arr)"></line>
+                <line x1="194" y1="268" x2="314" y2="268" marker-start="url(#arr)" marker-end="url(#arr)"></line>
+                <line x1="380" y1="376" x2="380" y2="398" marker-end="url(#arr)" stroke-dasharray="3 3"></line>
+                <line x1="444" y1="348" x2="480" y2="348" stroke-dasharray="3 3"></line>
+                <line x1="480" y1="348" x2="480" y2="474" marker-end="url(#arr)" stroke-dasharray="3 3"></line>
+
+                <line x1="646" y1="108" x2="766" y2="108" marker-start="url(#arr)" marker-end="url(#arr)"></line>
+                <line x1="646" y1="188" x2="766" y2="188" marker-start="url(#arr)" marker-end="url(#arr)"></line>
+                <line x1="644" y1="268" x2="766" y2="268" marker-end="url(#arr)"></line>
+                <line x1="644" y1="348" x2="766" y2="348" marker-end="url(#arr)"></line>
+                <line x1="644" y1="428" x2="766" y2="428" marker-end="url(#arr)"></line>
+              </g>
+
+              <!-- pin labels -->
+              <g font-size="10.5" fill="#cbd5e1" font-family="ui-monospace, Consolas, monospace" text-anchor="middle">
+                <text x="254" y="100">RB3 / AN3</text>
+                <text x="254" y="180">RB5 / AN5</text>
+                <text x="254" y="260">SCL1 RG2</text>
+                <text x="254" y="284">SDA1 RG3</text>
+
+                <text x="706" y="100">TX RF12</text>
+                <text x="706" y="124">RX RF13</text>
+                <text x="706" y="180">RF2 RF7 RF6</text>
+                <text x="706" y="204">CS RF8</text>
+                <text x="706" y="260">RE0–RE7</text>
+                <text x="706" y="284">RB15 RD4 RD5</text>
+                <text x="706" y="340">RB14</text>
+                <text x="706" y="420">RD2 RD12 RD3</text>
+              </g>
+            </svg>
+          </div>
+          <p class="mt-3 text-sm text-slate-400">Su schermi piccoli scorri lo schema in orizzontale. Linee tratteggiate: segnali interni al PIC32.</p>
+        </section>
+
+        <!-- 3. Pin map -->
+        <section id="pin" class="doc-section liquid-glass rounded-3xl p-6 sm:p-8">
+          <h2 class="font-poppins text-xl font-bold text-white">3. Mappa delle periferiche e dei pin</h2>
+          <p class="mt-3 max-w-[68ch] text-base leading-relaxed text-slate-300">
+            Clock di sistema 80 MHz (quarzo 8 MHz con PLL), clock delle periferiche 20 MHz. Tutti i valori sono presi dal firmware in <code class="font-mono text-sm text-blue-200">mplab/src</code>.
+          </p>
+
+          <div class="mt-6 overflow-x-auto">
+            <table class="doc-table w-full min-w-[680px] text-sm text-slate-300 tabular-nums">
+              <thead>
+                <tr><th>Dispositivo</th><th>Periferica PIC32</th><th>Pin</th><th>Impostazioni</th><th>File</th></tr>
+              </thead>
+              <tbody>
+                <tr><th>Sensore battito B29</th><td>ADC1, canale AN3</td><td class="font-mono whitespace-nowrap">RB3</td><td>Ingresso analogico, 10 bit, campionamento manuale</td><td class="font-mono text-xs">ADC_Sensors</td></tr>
+                <tr><th>Sensore temperatura B31 (NTC 10 kΩ)</th><td>ADC1, canale AN5</td><td class="font-mono whitespace-nowrap">RB5</td><td>Formula Beta (B = 3950, 10 kΩ a 25 °C)</td><td class="font-mono text-xs">ADC_Sensors</td></tr>
+                <tr><th>Accelerometro MMA8652FC</th><td>I2C1</td><td class="font-mono whitespace-nowrap">RG2 SCL1<br>RG3 SDA1</td><td>Indirizzo 0x1D, 100 kHz, movimento se la variazione X+Y+Z supera 150</td><td class="font-mono text-xs">I2C_Accel</td></tr>
+                <tr><th>USB-UART verso il PC</th><td>UART4</td><td class="font-mono whitespace-nowrap">RF12 TX<br>RF13 RX</td><td>115200 baud, 8N1, interrupt RX (priorità 3), buffer 64 byte</td><td class="font-mono text-xs">UART_Serial</td></tr>
+                <tr><th>Flash SPI S25FL132K</th><td>SPI1</td><td class="font-mono whitespace-nowrap">RF2 SDO1<br>RF7 SDI1<br>RF6 SCK1<br>RF8 CS</td><td>Master, modo 0, 8 bit, 1,25 MHz</td><td class="font-mono text-xs">SPI_Flash</td></tr>
+                <tr><th>Display LCD 2×16</th><td>PMP</td><td class="font-mono whitespace-nowrap">RE0–RE7 dati<br>RB15 RS (PMA0)<br>RD4 WR, RD5 RD</td><td>Master mode 1, bus 8 bit, attese massime</td><td class="font-mono text-xs">PMP_Lcd</td></tr>
+                <tr><th>Altoparlante</th><td>OC1 + Timer3</td><td class="font-mono whitespace-nowrap">RB14</td><td>PWM, duty 50 %, prescaler 1:8</td><td class="font-mono text-xs">PWM_Audio</td></tr>
+                <tr><th>LED RGB LD8</th><td>GPIO</td><td class="font-mono">RD2 rosso<br>RD12 verde<br>RD3 blu</td><td>Uscite digitali, acceso/spento</td><td class="font-mono text-xs">GPIO_RgbLed</td></tr>
+                <tr><th>Campionamento</th><td>Timer1</td><td class="font-mono">interno</td><td>Prescaler 1:64, PR1 = 6249, interrupt ogni 20 ms (priorità 4)</td><td class="font-mono text-xs">TMR_Sampling</td></tr>
+                <tr><th>Ritardi</th><td>Core Timer</td><td class="font-mono">interno</td><td>40 MHz, attese attive in µs e ms</td><td class="font-mono text-xs">TMR_Sampling</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="mt-4 text-sm text-slate-400">Connettori dei sensori esterni sulla scheda: [da completare con il connettore e il numero di pin usati per B29 e B31].</p>
+        </section>
+
+        <!-- 4. Firmware -->
+        <section id="firmware" class="doc-section liquid-glass rounded-3xl p-6 sm:p-8">
+          <h2 class="font-poppins text-xl font-bold text-white">4. Firmware e protocollo</h2>
+
+          <h3 class="mt-6 text-base font-semibold text-white">Ciclo principale</h3>
+          <p class="mt-2 max-w-[68ch] text-base leading-relaxed text-slate-300">
+            Il main controlla i comandi ricevuti; ogni volta che Timer1 alza il flag dei 20 ms legge i sensori, aggiorna i BPM,
+            esegue la macchina a stati, salva il campione in Flash (solo durante il test) e invia una riga al PC. L'LCD si aggiorna ogni 300 ms.
+          </p>
+
+          <h3 class="mt-6 text-base font-semibold text-white">Stati</h3>
+          <div class="mt-3 overflow-x-auto">
+            <table class="doc-table w-full min-w-[560px] text-sm text-slate-300 tabular-nums">
+              <thead><tr><th>Codice</th><th>Stato</th><th>LED</th><th>LCD</th><th>Quando</th></tr></thead>
+              <tbody>
+                <tr><td class="font-mono">0</td><th>Pronto</th><td>spento / ciano</td><td class="font-mono">PRONTO</td><td>All'avvio, dopo Pausa o a calibrazione finita</td></tr>
+                <tr><td class="font-mono">1</td><th>Calibrazione</th><td>blu</td><td class="font-mono">CALIBRA</td><td>10 s (500 campioni) per calcolare la baseline</td></tr>
+                <tr><td class="font-mono">2</td><th>Verità / Calmo</th><td>verde</td><td class="font-mono">VERITA</td><td>Valori vicini alla baseline</td></tr>
+                <tr><td class="font-mono">3</td><th>Bugia / Stress</th><td>rosso</td><td class="font-mono">BUGIA</td><td>BPM &gt; baseline + 10 oppure temperatura &lt; baseline − 0,3 °C</td></tr>
+                <tr><td class="font-mono">4</td><th>Movimento</th><td>giallo</td><td class="font-mono">MOTO</td><td>L'accelerometro rileva movimento (ha la priorità)</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 class="mt-6 text-base font-semibold text-white">Calcolo dei BPM</h3>
+          <p class="mt-2 max-w-[68ch] text-base leading-relaxed text-slate-300">
+            Una media lenta toglie la componente continua dal segnale del B29. Un battito viene contato quando il segnale sale
+            sopra la media e sono passati almeno 360 ms dal precedente; il tempo tra due battiti dà i BPM (validi da 30 a 166), mediati col valore precedente.
+          </p>
+
+          <h3 class="mt-6 text-base font-semibold text-white">Protocollo UART (115200 baud, 8N1)</h3>
+          <div class="mt-3 grid gap-4 md:grid-cols-2">
+            <div class="rounded-2xl bg-[#0d0f12] p-4">
+              <p class="text-xs font-semibold tracking-wide text-slate-400 uppercase">Scheda → PC, ogni 20 ms</p>
+              <pre class="mt-2 overflow-x-auto font-mono text-sm text-blue-200">ADC,BPM,TEMP,STATO\n
+512,74,32.4,2</pre>
+            </div>
+            <div class="rounded-2xl bg-[#0d0f12] p-4">
+              <p class="text-xs font-semibold tracking-wide text-slate-400 uppercase">PC → scheda, 1 carattere</p>
+              <ul class="mt-2 space-y-1 font-mono text-sm text-slate-300">
+                <li><span class="text-blue-200">R</span> calibra (10 s)</li>
+                <li><span class="text-blue-200">S</span> avvia il test e svuota la Flash</li>
+                <li><span class="text-blue-200">P</span> pausa</li>
+                <li><span class="text-blue-200">D</span> scarica la Flash (FLASH_START … FLASH_END)</li>
+                <li><span class="text-blue-200">E</span> cancella la Flash</li>
+              </ul>
+            </div>
+          </div>
+          <p class="mt-4 max-w-[68ch] text-base leading-relaxed text-slate-300">
+            In Flash ogni campione occupa 4 byte (ADC alto, ADC basso, BPM, stato). Sono riservati 8 KB, cioè 1200 campioni = 24 s di test a 50 Hz.
+          </p>
+        </section>
+
+        <!-- 5. User guide -->
+        <section id="guida" class="doc-section liquid-glass rounded-3xl p-6 sm:p-8">
+          <h2 class="font-poppins text-xl font-bold text-white">5. Guida all'utilizzo</h2>
+          <p class="mt-3 max-w-[68ch] text-base leading-relaxed text-slate-300">
+            Serve: PC Windows con Google Chrome o Microsoft Edge aggiornati, MPLAB X IDE con il compilatore XC32, la scheda Basys MX3, i sensori B29 e B31 e due cavi micro-USB.
+          </p>
+
+          <ol class="mt-6 space-y-5">
+            <li class="flex gap-4">
+              <span class="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#1b3256] text-sm font-bold text-blue-200">1</span>
+              <div class="max-w-[66ch] text-base leading-relaxed text-slate-300"><strong class="text-white">Collega i sensori.</strong> B29 (battito) sul pin RB3 e B31 (temperatura) sul pin RB5, con alimentazione 3,3 V e GND.</div>
+            </li>
+            <li class="flex gap-4">
+              <span class="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#1b3256] text-sm font-bold text-blue-200">2</span>
+              <div class="max-w-[66ch] text-base leading-relaxed text-slate-300"><strong class="text-white">Programma la scheda.</strong> Collega la porta <strong class="text-white">PROG</strong> al PC. In MPLAB X apri la cartella <code class="font-mono text-sm text-blue-200">mplab</code> (File › Open Project), poi <em>Clean and Build</em> e <em>Make and Program Device</em>. Se tutto funziona senti un beep, il LED lampeggia verde e l'LCD mostra <span class="font-mono text-sm">TruthMeter Ready</span>.</div>
+            </li>
+            <li class="flex gap-4">
+              <span class="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#1b3256] text-sm font-bold text-blue-200">3</span>
+              <div class="max-w-[66ch] text-base leading-relaxed text-slate-300"><strong class="text-white">Collega la porta UART.</strong> Con il secondo cavo collega la porta <strong class="text-white">UART</strong> della scheda. Windows crea una porta COM (la trovi in Gestione dispositivi › Porte COM e LPT).</div>
+            </li>
+            <li class="flex gap-4">
+              <span class="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#1b3256] text-sm font-bold text-blue-200">4</span>
+              <div class="max-w-[66ch] text-base leading-relaxed text-slate-300"><strong class="text-white">Apri la web app.</strong> Apri <code class="font-mono text-sm text-blue-200">web/index.html</code> con Chrome o Edge (non serve installare nulla) e premi <strong class="text-white">Inizia il test</strong>.</div>
+            </li>
+            <li class="flex gap-4">
+              <span class="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#1b3256] text-sm font-bold text-blue-200">5</span>
+              <div class="max-w-[66ch] text-base leading-relaxed text-slate-300"><strong class="text-white">Connetti.</strong> Premi <strong class="text-white">Connetti USB</strong>, scegli la porta COM della scheda e lascia 115200 baud. Nel grafico in alto compare il segnale del battito.</div>
+            </li>
+            <li class="flex gap-4">
+              <span class="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#1b3256] text-sm font-bold text-blue-200">6</span>
+              <div class="max-w-[66ch] text-base leading-relaxed text-slate-300"><strong class="text-white">Calibra.</strong> Tieni il dito fermo sul B29 e il B31 a contatto con la pelle, poi premi <strong class="text-white">Calibra</strong>. Il LED è blu per 10 s; quando diventa ciano con un beep la baseline è salvata.</div>
+            </li>
+            <li class="flex gap-4">
+              <span class="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#1b3256] text-sm font-bold text-blue-200">7</span>
+              <div class="max-w-[66ch] text-base leading-relaxed text-slate-300"><strong class="text-white">Fai il test.</strong> Premi il pulsante verde di avvio nel dock. Fai le domande e premi <strong class="text-white">Segna Domanda</strong> a ogni domanda. Il verdetto appare nella web app, sul LED (verde, rosso, giallo) e sull'LCD insieme a BPM e temperatura. Tieni la scheda ferma: se si muove lo stato diventa Movimento.</div>
+            </li>
+            <li class="flex gap-4">
+              <span class="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#1b3256] text-sm font-bold text-blue-200">8</span>
+              <div class="max-w-[66ch] text-base leading-relaxed text-slate-300"><strong class="text-white">Ferma e salva.</strong> Premi il pulsante rosso per fermare. Apri <strong class="text-white">Salvataggio</strong>, premi Scarica per leggere i dati dalla Flash della scheda ed <strong class="text-white">Esporta CSV</strong> per salvarli sul PC.</div>
+            </li>
+            <li class="flex gap-4">
+              <span class="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#1b3256] text-sm font-bold text-blue-200">9</span>
+              <div class="max-w-[66ch] text-base leading-relaxed text-slate-300"><strong class="text-white">Senza scheda.</strong> Il pulsante <strong class="text-white">Simulatore</strong> genera dati finti (calmo, stress, movimento) per provare l'interfaccia.</div>
+            </li>
+          </ol>
+
+          <div class="mt-6 rounded-2xl bg-[#0d0f12] p-4 text-sm leading-relaxed text-slate-300">
+            <p class="font-semibold text-white">Se qualcosa non va</p>
+            <ul class="mt-2 list-disc space-y-1 pl-5">
+              <li>Il pulsante Connetti USB non c'è o è grigio: usa Chrome o Edge, Firefox e Safari non supportano Web Serial.</li>
+              <li>La porta COM non compare: prova l'altro cavo o l'altra porta USB, e controlla di aver usato la porta UART e non PROG.</li>
+              <li>Temperatura a 0 °C: il B31 non è collegato.</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- 6. Demo video -->
+        <section id="video" class="doc-section liquid-glass rounded-3xl p-6 sm:p-8">
+          <h2 class="font-poppins text-xl font-bold text-white">6. Video demo</h2>
+          <!-- To add the video: replace the placeholder div with
+               <video controls class="aspect-video w-full rounded-2xl" src="demo.mp4"></video>
+               or set the link below to the download URL. -->
+          <div class="mt-5 flex aspect-video w-full flex-col items-center justify-center gap-3 rounded-2xl bg-[#0d0f12] text-center" style="outline: 1px dashed #2a2e36; outline-offset: -1px;">
+            <span class="inline-flex h-14 w-14 items-center justify-center rounded-full bg-[#1a1d23] text-slate-400" aria-hidden="true">
+              <svg class="ml-1 h-6 w-6" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5.14v14l11-7-11-7z"></path></svg>
+            </span>
+            <p class="text-base font-semibold text-slate-200">[Video demo, da inserire]</p>
+            <p class="max-w-sm px-4 text-sm text-slate-400">Calibrazione, test con domande, verdetto e download dei dati dalla Flash.</p>
+          </div>
+          <p class="mt-4 text-sm text-slate-400">Link per scaricare il video: [da inserire]</p>
+        </section>
+
+        <!-- 7. Files -->
+        <section id="file" class="doc-section liquid-glass rounded-3xl p-6 sm:p-8">
+          <h2 class="font-poppins text-xl font-bold text-white">7. File del progetto</h2>
+          <div class="mt-5 grid gap-6 md:grid-cols-[3fr_2fr]">
+            <div>
+              <h3 class="text-base font-semibold text-white">Firmware: <span class="font-mono text-sm text-blue-200">mplab/src</span></h3>
+              <ul class="mt-3 space-y-2 text-sm text-slate-300">
+                <li><span class="font-mono text-slate-100">main.c</span> ciclo principale, stati, BPM, comandi</li>
+                <li><span class="font-mono text-slate-100">SYS_Config.h</span> clock e bit di configurazione</li>
+                <li><span class="font-mono text-slate-100">ADC_Sensors.c/.h</span> lettura B29 e B31</li>
+                <li><span class="font-mono text-slate-100">I2C_Accel.c/.h</span> accelerometro e movimento</li>
+                <li><span class="font-mono text-slate-100">UART_Serial.c/.h</span> comunicazione con il PC</li>
+                <li><span class="font-mono text-slate-100">SPI_Flash.c/.h</span> lettura e scrittura Flash</li>
+                <li><span class="font-mono text-slate-100">PMP_Lcd.c/.h</span> display LCD</li>
+                <li><span class="font-mono text-slate-100">PWM_Audio.c/.h</span> altoparlante</li>
+                <li><span class="font-mono text-slate-100">GPIO_RgbLed.c/.h</span> LED RGB</li>
+                <li><span class="font-mono text-slate-100">TMR_Sampling.c/.h</span> timer 50 Hz e ritardi</li>
+              </ul>
+            </div>
+            <div>
+              <h3 class="text-base font-semibold text-white">Web app: <span class="font-mono text-sm text-blue-200">web</span></h3>
+              <ul class="mt-3 space-y-2 text-sm text-slate-300">
+                <li><span class="font-mono text-slate-100">index.html</span> interfaccia</li>
+                <li><span class="font-mono text-slate-100">app.js</span> logica e verdetto</li>
+                <li><span class="font-mono text-slate-100">serial.js</span> Web Serial e protocollo</li>
+                <li><span class="font-mono text-slate-100">chart.js</span> grafici</li>
+                <li><span class="font-mono text-slate-100">simulator.js</span> dati simulati</li>
+                <li><span class="font-mono text-slate-100">style.css</span> stile</li>
+                <li><span class="font-mono text-slate-100">docs.html</span> questa pagina</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <footer class="pt-4 text-center text-xs leading-relaxed font-medium text-slate-400">
+          Progetto in ProMC 2026-2027<br>
+          Voltjan Dollamaja | Kevin Cruzata | Natalia Cvetkov<br>
+          Studenti I2A | SUPSI-DTI
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    // highlight the section you are reading in the table of contents
+    (function () {
+      var links = document.querySelectorAll('.doc-toc a');
+      if (!('IntersectionObserver' in window) || !links.length) return;
+      var observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          links.forEach(function (a) {
+            a.setAttribute('aria-current', a.getAttribute('href') === '#' + entry.target.id ? 'true' : 'false');
+          });
+        });
+      }, { rootMargin: '-30% 0px -60% 0px' });
+      document.querySelectorAll('.doc-section').forEach(function (s) { observer.observe(s); });
+    })();
+  </script>
+</body>
+</html>
