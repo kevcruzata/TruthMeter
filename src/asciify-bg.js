@@ -5,6 +5,48 @@ import { background, estuary } from 'asciify-engine/kit';
   let hostEl = null;
   const INTERACTIVE_SELECTOR = 'button, a, input, select, summary, textarea, label';
 
+  // --- keep the field (and the cursor glow) quiet behind text ---
+  // every element with 'data-bg-clear' gives its text lines and images as clear rects
+  let clearRects = [];
+  let dirty = true;
+  let dirtyUntil = 0; // keep measuring for a moment after a change (css transitions)
+
+  function markDirty() {
+    dirty = true;
+    dirtyUntil = performance.now() + 900;
+  }
+
+  function measureClearRects() {
+    const rects = [];
+    const range = document.createRange();
+    document.querySelectorAll('[data-bg-clear]').forEach((root) => {
+      if (!root.getClientRects().length) return; // hidden
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      let node;
+      while ((node = walker.nextNode())) {
+        if (!node.nodeValue.trim()) continue;
+        range.selectNodeContents(node);
+        for (const r of range.getClientRects()) {
+          if (r.width && r.height) rects.push({ left: r.left, top: r.top, width: r.width, height: r.height });
+        }
+      }
+      root.querySelectorAll('img').forEach((img) => {
+        const r = img.getBoundingClientRect();
+        if (r.width && r.height) rects.push({ left: r.left, top: r.top, width: r.width, height: r.height });
+      });
+    });
+    return rects;
+  }
+
+  // read by the engine once per frame: only measure again when something moved
+  function getClearRects() {
+    if (dirty || performance.now() < dirtyUntil) {
+      clearRects = measureClearRects();
+      dirty = false;
+    }
+    return clearRects;
+  }
+
   function forwardPointerMove(ev) {
     if (!hostEl || !bg) return;
     hostEl.dispatchEvent(
@@ -43,11 +85,12 @@ import { background, estuary } from 'asciify-engine/kit';
     if (!hostEl || bg) return;
 
     try {
-      const clearTarget = document.getElementById('landing-hero-copy') || false;
-
       bg = background(hostEl, {
         preset: estuary,
-        clear: clearTarget,
+        clear: getClearRects,
+        clearPadding: 10,
+        clearSoftness: 32,
+        clearStrength: 0.95,
         palette: { dark: '#8f8d86', light: '#8f8d86' },
         speed: 1,
         cellSize: 10,
@@ -63,6 +106,31 @@ import { background, estuary } from 'asciify-engine/kit';
       window.addEventListener('pointerdown', forwardPointerDown, { passive: true });
       document.addEventListener('pointerleave', forwardPointerLeave);
       window.addEventListener('blur', forwardPointerLeave);
+
+      window.addEventListener('scroll', markDirty, { passive: true, capture: true });
+      window.addEventListener('resize', markDirty);
+      document.fonts?.ready.then(markDirty);
+      // when the page is done loading, let the field measure itself again (layout can settle late)
+      window.addEventListener('load', () => {
+        markDirty();
+        window.dispatchEvent(new Event('resize'));
+      }, { once: true });
+      // layout can change without a mutation (late styles, fonts, wrapping): watch the sizes too
+      if ('ResizeObserver' in window) {
+        const ro = new ResizeObserver(markDirty);
+        ro.observe(document.documentElement);
+        document.querySelectorAll('[data-bg-clear]').forEach((el) => ro.observe(el));
+      }
+      // ignore the 3D logo canvas, it changes its style every frame
+      new MutationObserver((records) => {
+        if (records.some((r) => !(r.target instanceof Element && r.target.classList.contains('title3d-canvas')))) markDirty();
+      }).observe(document.body, {
+        subtree: true,
+        childList: true,
+        characterData: true,
+        attributes: true,
+        attributeFilter: ['class', 'style', 'hidden'],
+      });
 
       window.TruthMeterBg = {
         pulse(el) {
@@ -81,23 +149,13 @@ import { background, estuary } from 'asciify-engine/kit';
     }
   }
 
+  // switching screens moves the text: measure again
   function handleEnterDashboard() {
-    if (!bg) return;
-    try {
-      bg.update({ clear: false });
-    } catch (_err) {
-      // Ignore if handle is inert
-    }
+    markDirty();
   }
 
   function handleEnterStartup() {
-    if (!bg) return;
-    try {
-      const clearTarget = document.getElementById('landing-hero-copy') || false;
-      bg.update({ clear: clearTarget });
-    } catch (_err) {
-      // Ignore if handle is inert
-    }
+    markDirty();
   }
 
   function cleanup() {
