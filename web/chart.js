@@ -833,7 +833,7 @@
             : (inspSample.status === 1 ? '#60a5fa' : (inspSample.overThreshold || inspSample.status === 3 ? '#f87171' : '#34d399'));
           var inspLines = [
             {
-              text: (typeof inspSample.elapsedMs === 'number' ? formatElapsedTenths(inspSample.elapsedMs) + ' · ' : '') + '#' + (this.inspectIndex + 1),
+              text: (typeof inspSample.elapsedMs === 'number' ? formatElapsedTenths(inspSample.elapsedMs) + ' | ' : '') + '#' + (this.inspectIndex + 1),
               color: '#94a3b8'
             },
             {
@@ -880,7 +880,7 @@
         ? formatElapsedTenths(visible[0].elapsedMs) + ' – ' + formatElapsedTenths(lastSample.elapsedMs)
         : (n + ' / ' + this.windowSamples + ' campioni');
       if (this.scrollOffset > 0) {
-        leftLabel += ' · Storico';
+        leftLabel += ' | Storico';
       }
       ctx.fillText(leftLabel, padLeft, padTop + plotH + 6);
 
@@ -1534,7 +1534,7 @@
         ctx.textAlign = 'center';
         var spanLabel = formatElapsedTenths(visible[0].elapsedMs) + ' – ' + formatElapsedTenths(visible[n - 1].elapsedMs);
         if (this.scrollOffset > 0) {
-          spanLabel += ' · Storico';
+          spanLabel += ' | Storico';
         }
         ctx.fillText(spanLabel, padLeft + plotW / 2, padTop + plotH + 6);
       }

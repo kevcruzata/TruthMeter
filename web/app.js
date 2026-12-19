@@ -919,8 +919,8 @@
         var temp = Number((state.baseline.tempSum / state.baseline.count).toFixed(1));
         applyBaseline(bpm, temp);
         state.baseline.locked = true;
-        appendTerminal('SYS', 'Baseline salvata: ' + bpm + ' BPM · ' + temp.toFixed(1) + ' °C');
-        showToast('Baseline salvata: ' + bpm + ' BPM · ' + temp.toFixed(1) + ' °C', 'success');
+        appendTerminal('SYS', 'Baseline salvata: ' + bpm + ' BPM | ' + temp.toFixed(1) + ' °C');
+        showToast('Baseline salvata: ' + bpm + ' BPM | ' + temp.toFixed(1) + ' °C', 'success');
       } else if (state.baseline.bpm !== null && state.baseline.temp !== null) {
         state.baseline.locked = true;
       }

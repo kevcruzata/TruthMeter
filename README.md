@@ -2,7 +2,7 @@
 
 Sistema Lie Detector basato su scheda **Digilent Basys MX3 (PIC32MX370F512L)** con interfaccia web locale (**Google Chrome** / **Microsoft Edge** via **Web Serial API** su macOS e Windows) e modalità **Simulatore** integrata.
 
-Progetti in ProMC 2026-2027 di Voltjan Dollamaja · Kevin Cruzata · Natalia Cvetkov · Studenti I2A · SUPSI-DTI.
+Progetti in ProMC 2026-2027 di Voltjan Dollamaja | Kevin Cruzata | Natalia Cvetkov | Studenti I2A | SUPSI-DTI.
 
 ---
 
@@ -25,7 +25,7 @@ Progetti in ProMC 2026-2027 di Voltjan Dollamaja · Kevin Cruzata · Natalia Cve
 
 ---
 
-## Protocollo UART (`PIC32 <-> PC` · `UART4`, 8N1, `115200` / `9600` baud)
+## Protocollo UART (`PIC32 <-> PC` | `UART4`, 8N1, `115200` / `9600` baud)
 
 - **Comandi TX (1 singolo byte ASCII):** `'S'` (Avvia), `'P'` (Stop), `'R'` (Calibra), `'D'` (Scarica Salvataggio), `'E'` (Cancella Salvataggio).
 - **Telemetria Live:** `ADC,BPM,TEMP,STATO\n` (`STATO`: `0` = OK, `1` = Movimento I2C, `2` = Calibrazione, `3` = Idle).
