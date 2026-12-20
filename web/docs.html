@@ -94,10 +94,17 @@
     .schema-svg.is-live .sb:not(.is-hot) text:nth-of-type(2) { opacity: 0; }
     .schema-svg.is-live .sb:not(.is-hot) text:nth-of-type(1) { transform: translateY(8px); } /* title centred while alone */
     .schema-svg.is-live.is-live.is-live text[data-links]:not(.is-hot) { opacity: 0; } /* beats the dim rule */
-    .schema-svg.is-live line.is-hot { stroke: #60a5fa; stroke-dasharray: 6 4; animation: schema-flow 0.8s linear infinite; }
+    .schema-svg.is-live line.is-hot { stroke: #4ade80; stroke-dasharray: 6 4; animation: schema-flow 0.8s linear infinite; }
     .schema-svg.is-live line.is-hot[marker-end] { marker-end: url(#arr-hot); }
     .schema-svg.is-live line.is-hot[marker-start] { marker-start: url(#arr-hot); }
-    .schema-svg.is-live text.is-hot { fill: #dbeafe; }
+    .schema-svg.is-live text.is-hot { fill: #bbf7d0; }
+    /* lit sensors orange, lit outputs violet; PIC32 peripherals stay blue */
+    .schema-svg.is-live .sb.sb-in.is-hot rect { fill: #3b2412; }
+    .schema-svg.is-live .sb.sb-in.is-hot text:nth-of-type(1) { fill: #ffedd5; }
+    .schema-svg.is-live .sb.sb-in.is-hot text:nth-of-type(2) { fill: #fdba74; }
+    .schema-svg.is-live .sb.sb-out.is-hot rect { fill: #2b2148; }
+    .schema-svg.is-live .sb.sb-out.is-hot text:nth-of-type(1) { fill: #ede9fe; }
+    .schema-svg.is-live .sb.sb-out.is-hot text:nth-of-type(2) { fill: #c4b5fd; }
     @keyframes schema-flow { to { stroke-dashoffset: -20; } }
     .schema-switch { position: relative; width: 28px; height: 16px; border-radius: 999px; background: #3a404b; transition: background-color 0.18s ease; }
     .schema-switch > span { position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 999px; background: #e2e8f0; transition: transform 0.18s ease; }
@@ -180,7 +187,7 @@
               <desc id="schema-desc">Sensore battito B29 e sensore temperatura B31 entrano nell'ADC1, l'accelerometro MMA8652FC comunica via I2C1. Nel PIC32 Timer1 dà il ritmo a 50 Hz. UART4 comunica con la web app sul PC, SPI1 (SCK RF6, MOSI RF2, MISO RF7, CS RF8) con la Flash S25FL132K, PMP in master mode 1 (RS su PMA0, E su PMENB, R/W su PMRD/PMWR) pilota l'LCD, OC1 con Timer3 (OCTSEL = 1) l'altoparlante, GPIO il LED RGB.</desc>
               <defs>
                 <marker id="arr-hot" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-                  <path d="M0 0 10 5 0 10z" fill="#60a5fa"></path>
+                  <path d="M0 0 10 5 0 10z" fill="#4ade80"></path>
                 </marker>
                 <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
                   <path d="M0 0 10 5 0 10z" fill="#7c8799"></path>
@@ -200,19 +207,19 @@
 
               <!-- left outer: sensors -->
               <g font-size="12">
-                <g class="sb" data-links="pulse" tabindex="0" data-desc="Il B29 dà un segnale ottico (PPG) analogico su RB3/AN3: ADC1 lo legge ogni 20 ms e il firmware ne ricava i BPM." aria-label="Sensore battito">
+                <g class="sb sb-in" data-links="pulse" tabindex="0" data-desc="Il B29 dà un segnale ottico (PPG) analogico su RB3/AN3: ADC1 lo legge ogni 20 ms e il firmware ne ricava i BPM." aria-label="Sensore battito">
                   <rect x="16" y="80" width="176" height="56" rx="12" fill="#1a1d23"></rect>
                   <text x="104" y="104" text-anchor="middle" font-weight="600" fill="#f1f5f9">Sensore battito</text>
                   <text x="104" y="121" text-anchor="middle" font-size="11" fill="#94a3b8">B29 (ottico, PPG)</text>
                 </g>
 
-                <g class="sb" data-links="temp" tabindex="0" data-desc="Il B31 è un NTC da 10 kΩ: ADC1 legge la tensione su RB5/AN5 e la formula Beta la converte in °C." aria-label="Sensore temperatura">
+                <g class="sb sb-in" data-links="temp" tabindex="0" data-desc="Il B31 è un NTC da 10 kΩ: ADC1 legge la tensione su RB5/AN5 e la formula Beta la converte in °C." aria-label="Sensore temperatura">
                   <rect x="16" y="160" width="176" height="56" rx="12" fill="#1a1d23"></rect>
                   <text x="104" y="184" text-anchor="middle" font-weight="600" fill="#f1f5f9">Sensore temperatura</text>
                   <text x="104" y="201" text-anchor="middle" font-size="11" fill="#94a3b8">B31 (NTC 10 kΩ)</text>
                 </g>
 
-                <g class="sb" data-links="accel" tabindex="0" data-desc="L'MMA8652FC risponde in I2C1 (indirizzo 0x1D): se la variazione X+Y+Z supera 150 lo stato diventa Movimento." aria-label="Accelerometro">
+                <g class="sb sb-in" data-links="accel" tabindex="0" data-desc="L'MMA8652FC risponde in I2C1 (indirizzo 0x1D): se la variazione X+Y+Z supera 150 lo stato diventa Movimento." aria-label="Accelerometro">
                   <rect x="16" y="240" width="176" height="56" rx="12" fill="#1a1d23"></rect>
                   <text x="104" y="264" text-anchor="middle" font-weight="600" fill="#f1f5f9">Accelerometro</text>
                   <text x="104" y="281" text-anchor="middle" font-size="11" fill="#94a3b8">MMA8652FC (su scheda)</text>
@@ -288,31 +295,31 @@
 
               <!-- right outer: outputs -->
               <g font-size="12">
-                <g class="sb" data-links="uart" tabindex="0" data-desc="La web app apre la porta seriale con Web Serial (Chrome o Edge) e mostra grafici, verdetto e salvataggi." aria-label="PC: web app">
+                <g class="sb sb-out" data-links="uart" tabindex="0" data-desc="La web app apre la porta seriale con Web Serial (Chrome o Edge) e mostra grafici, verdetto e salvataggi." aria-label="PC: web app">
                   <rect x="768" y="80" width="176" height="56" rx="12" fill="#1a1d23"></rect>
                   <text x="856" y="104" text-anchor="middle" font-weight="600" fill="#f1f5f9">PC: web app</text>
                   <text x="856" y="121" text-anchor="middle" font-size="11" fill="#94a3b8">Chrome / Edge, Web Serial</text>
                 </g>
 
-                <g class="sb" data-links="spi" tabindex="0" data-desc="S25FL132K: 4 byte per campione, fino a 1200 campioni, cioè 24 s di test a 50 Hz." aria-label="Flash SPI 4 MB">
+                <g class="sb sb-out" data-links="spi" tabindex="0" data-desc="S25FL132K: 4 byte per campione, fino a 1200 campioni, cioè 24 s di test a 50 Hz." aria-label="Flash SPI 4 MB">
                   <rect x="768" y="160" width="176" height="56" rx="12" fill="#1a1d23"></rect>
                   <text x="856" y="184" text-anchor="middle" font-weight="600" fill="#f1f5f9">Flash SPI 4 MB</text>
                   <text x="856" y="201" text-anchor="middle" font-size="11" fill="#94a3b8">S25FL132K</text>
                 </g>
 
-                <g class="sb" data-links="pmp" tabindex="0" data-desc="Prima riga lo stato, seconda BPM e temperatura; si aggiorna ogni 300 ms." aria-label="Display LCD 2×16">
+                <g class="sb sb-out" data-links="pmp" tabindex="0" data-desc="Prima riga lo stato, seconda BPM e temperatura; si aggiorna ogni 300 ms." aria-label="Display LCD 2×16">
                   <rect x="768" y="240" width="176" height="56" rx="12" fill="#1a1d23"></rect>
                   <text x="856" y="264" text-anchor="middle" font-weight="600" fill="#f1f5f9">Display LCD 2×16</text>
                   <text x="856" y="281" text-anchor="middle" font-size="11" fill="#94a3b8">stato, BPM, temperatura</text>
                 </g>
 
-                <g class="sb" data-links="oc" tabindex="0" data-desc="Beep all'accensione, all'inizio e alla fine della calibrazione e all'avvio del test." aria-label="Altoparlante">
+                <g class="sb sb-out" data-links="oc" tabindex="0" data-desc="Beep all'accensione, all'inizio e alla fine della calibrazione e all'avvio del test." aria-label="Altoparlante">
                   <rect x="768" y="320" width="176" height="56" rx="12" fill="#1a1d23"></rect>
                   <text x="856" y="344" text-anchor="middle" font-weight="600" fill="#f1f5f9">Altoparlante</text>
                   <text x="856" y="361" text-anchor="middle" font-size="11" fill="#94a3b8">beep di conferma</text>
                 </g>
 
-                <g class="sb" data-links="gpio" tabindex="0" data-desc="Il colore segue lo stato: blu calibrazione, ciano pronto, verde calmo, rosso stress, giallo movimento." aria-label="LED RGB LD8">
+                <g class="sb sb-out" data-links="gpio" tabindex="0" data-desc="Il colore segue lo stato: blu calibrazione, ciano pronto, verde calmo, rosso stress, giallo movimento." aria-label="LED RGB LD8">
                   <rect x="768" y="400" width="176" height="56" rx="12" fill="#1a1d23"></rect>
                   <text x="856" y="424" text-anchor="middle" font-weight="600" fill="#f1f5f9">LED RGB LD8</text>
                   <text x="856" y="441" text-anchor="middle" font-size="11" fill="#94a3b8">colore dello stato</text>
@@ -724,28 +731,53 @@
       function linksOf(el) { return el.getAttribute('data-links').split(' '); }
       var panel = document.getElementById('schema-panel');
       var pop = document.getElementById('schema-pop');
-      // put the pop-up under the block, or above it when there is no room; keep it inside the panel
+      // put the pop-up next to the lit group (below, above, right, left) where it covers nothing lit
       function showPop(block) {
         pop.firstChild.textContent = block.getAttribute('aria-label');
         pop.lastChild.textContent = block.getAttribute('data-desc');
-        var br = block.getBoundingClientRect(), pr = panel.getBoundingClientRect();
-        var w = pop.offsetWidth, h = pop.offsetHeight;
-        var left = Math.max(8, Math.min(br.left - pr.left + br.width / 2 - w / 2, pr.width - w - 8));
-        var top = br.bottom - pr.top + 10;
-        if (top + h > pr.height - 8) top = br.top - pr.top - h - 10;
-        pop.style.left = Math.round(left) + 'px';
-        pop.style.top = Math.round(top) + 'px';
+        var pr = panel.getBoundingClientRect();
+        var lit = items.filter(function (el) { return el.classList.contains('is-hot'); }).map(function (el) {
+          var b = el.getBoundingClientRect();
+          return { l: b.left - pr.left - 4, t: b.top - pr.top - 4, r: b.right - pr.left + 4, b: b.bottom - pr.top + 4 };
+        });
+        var u = lit.reduce(function (a, c) {
+          return { l: Math.min(a.l, c.l), t: Math.min(a.t, c.t), r: Math.max(a.r, c.r), b: Math.max(a.b, c.b) };
+        });
+        var br = block.getBoundingClientRect();
+        var cx = br.left - pr.left + br.width / 2, cy = br.top - pr.top + br.height / 2;
+        var w = pop.offsetWidth, h = pop.offsetHeight, gap = 10, pad = 8;
+        function clampX(x) { return Math.max(pad, Math.min(x, pr.width - w - pad)); }
+        function clampY(y) { return Math.max(pad, Math.min(y, pr.height - h - pad)); }
+        var spots = [
+          { x: clampX(cx - w / 2), y: u.b + gap },
+          { x: clampX(cx - w / 2), y: u.t - h - gap },
+          { x: u.r + gap, y: clampY(cy - h / 2) },
+          { x: u.l - w - gap, y: clampY(cy - h / 2) }
+        ];
+        function cost(p) {
+          var out = Math.max(0, pad - p.x) + Math.max(0, p.x + w - (pr.width - pad)) + Math.max(0, pad - p.y) + Math.max(0, p.y + h - (pr.height - pad));
+          var hit = 0;
+          lit.forEach(function (c) {
+            var ox = Math.min(p.x + w, c.r) - Math.max(p.x, c.l), oy = Math.min(p.y + h, c.b) - Math.max(p.y, c.t);
+            if (ox > 0 && oy > 0) hit += ox * oy;
+          });
+          return out * 1000 + hit;
+        }
+        var best = spots[0];
+        spots.forEach(function (p) { if (cost(p) < cost(best)) best = p; });
+        pop.style.left = Math.round(best.x) + 'px';
+        pop.style.top = Math.round(best.y) + 'px';
         pop.classList.add('is-shown');
       }
       function light(from) {
         var want = linksOf(from);
         var block = from.closest('.sb');
         svg.querySelectorAll('.sb').forEach(function (g) { g.classList.toggle('is-current', g === block); });
-        if (block) showPop(block); else pop.classList.remove('is-shown');
         items.forEach(function (el) {
           el.classList.toggle('is-hot', linksOf(el).some(function (l) { return want.indexOf(l) !== -1; }));
         });
         svg.classList.add('is-hovering');
+        if (block) showPop(block); else pop.classList.remove('is-shown'); // after the lit set is known
       }
       function clear() {
         items.forEach(function (el) { el.classList.remove('is-hot', 'is-current'); });
