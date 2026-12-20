@@ -70,7 +70,7 @@
     var maxT = timed[timed.length - 1].t;
 
     ctx.save();
-    ctx.font = '600 10px Inter, ui-monospace, SFMono-Regular, monospace';
+    ctx.font = '600 10px Lato, sans-serif';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
 
@@ -108,7 +108,7 @@
         continue;
       }
 
-      ctx.strokeStyle = 'rgba(251, 191, 36, 0.88)';
+      ctx.strokeStyle = '#facc15';
       ctx.lineWidth = 1.4;
       ctx.setLineDash([5, 4]);
       ctx.beginPath();
@@ -124,7 +124,7 @@
       var pillX = Math.max(padLeft + 2, Math.min(padLeft + plotW - pillW - 2, mx - pillW / 2));
       var pillY = padTop + 4;
 
-      ctx.fillStyle = 'rgba(180, 83, 9, 0.92)';
+      ctx.fillStyle = '#facc15';
       ctx.beginPath();
       if (typeof ctx.roundRect === 'function') {
         ctx.roundRect(pillX, pillY, pillW, pillH, 4);
@@ -133,11 +133,7 @@
       }
       ctx.fill();
 
-      ctx.strokeStyle = 'rgba(253, 224, 71, 0.75)';
-      ctx.lineWidth = 0.8;
-      ctx.stroke();
-
-      ctx.fillStyle = '#fef3c7';
+      ctx.fillStyle = '#0b0d10';
       ctx.fillText(text, pillX + 5, pillY + pillH / 2);
     }
 
@@ -203,7 +199,7 @@
 
     for (var i = 0; i < lines.length; i++) {
       var ln = lines[i];
-      ctx.font = (ln.bold ? '600 ' : '500 ') + '11px Inter, ui-monospace, SFMono-Regular, monospace';
+      ctx.font = (ln.bold ? '600 ' : '500 ') + '11px Lato, sans-serif';
       var w = ctx.measureText(ln.text).width + (ln.dotColor ? 13 : 0);
       if (w > maxLineW) {
         maxLineW = w;
@@ -250,7 +246,7 @@
         ctx.fill();
         textX += 11;
       }
-      ctx.font = (item.bold ? '600 ' : '500 ') + '11px Inter, ui-monospace, SFMono-Regular, monospace';
+      ctx.font = (item.bold ? '600 ' : '500 ') + '11px Lato, sans-serif';
       ctx.fillStyle = item.color || '#f8fafc';
       ctx.fillText(item.text, textX, rowY);
     }
@@ -661,7 +657,7 @@
       // Slim hairline grid
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.07)';
       ctx.lineWidth = 0.75;
-      ctx.font = '11px Inter, ui-monospace, SFMono-Regular, monospace';
+      ctx.font = '11px Lato, sans-serif';
       ctx.fillStyle = '#94a3b8';
       ctx.textAlign = 'right';
       ctx.textBaseline = 'middle';
@@ -691,7 +687,7 @@
         this._lastPlot = null;
         this._setWaitingAnimation(true);
         ctx.fillStyle = 'rgba(203, 213, 225, 0.55)';
-        ctx.font = '13px Inter, -apple-system, BlinkMacSystemFont, sans-serif';
+        ctx.font = '13px Lato, sans-serif';
         drawWaitingDotsText(ctx, 'In attesa del segnale PPG', padLeft + plotW / 2, padTop + plotH / 2, this._waitDotStep);
         return;
       }
@@ -872,7 +868,7 @@
       }
 
       ctx.fillStyle = '#94a3b8';
-      ctx.font = '11px Inter, ui-monospace, SFMono-Regular, monospace';
+      ctx.font = '11px Lato, sans-serif';
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
       var hasTimes = typeof visible[0].elapsedMs === 'number' && typeof lastSample.elapsedMs === 'number';
@@ -937,7 +933,7 @@
 
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.07)';
       ctx.lineWidth = 0.75;
-      ctx.font = '10px Inter, ui-monospace, SFMono-Regular, monospace';
+      ctx.font = '10px Lato, sans-serif';
       ctx.fillStyle = '#94a3b8';
       ctx.textAlign = 'right';
       ctx.textBaseline = 'middle';
@@ -955,7 +951,7 @@
 
       if (this.records.length === 0) {
         ctx.fillStyle = 'rgba(203, 213, 225, 0.55)';
-        ctx.font = '12px Inter, -apple-system, BlinkMacSystemFont, sans-serif';
+        ctx.font = '12px Lato, sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText('Nessun tracciato salvato caricato', padLeft + plotW / 2, padTop + plotH / 2);
@@ -1034,7 +1030,7 @@
       ctx.restore();
 
       ctx.fillStyle = '#94a3b8';
-      ctx.font = '10px Inter, ui-monospace, SFMono-Regular, monospace';
+      ctx.font = '10px Lato, sans-serif';
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
       ctx.fillText('00:00.0 (#1)', padLeft, padTop + plotH + 5);
@@ -1298,7 +1294,7 @@
       // Slim grid & dual axis labels
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.07)';
       ctx.lineWidth = 0.75;
-      ctx.font = '11px Inter, ui-monospace, SFMono-Regular, monospace';
+      ctx.font = '11px Lato, sans-serif';
       ctx.textBaseline = 'middle';
 
       for (var r = 0; r <= 4; r++) {
@@ -1325,7 +1321,7 @@
         this._lastPlot = null;
         this._setWaitingAnimation(true);
         ctx.fillStyle = 'rgba(203, 213, 225, 0.55)';
-        ctx.font = '13px Inter, -apple-system, BlinkMacSystemFont, sans-serif';
+        ctx.font = '13px Lato, sans-serif';
         drawWaitingDotsText(ctx, 'In attesa di dati BPM e Temperatura', padLeft + plotW / 2, padTop + plotH / 2, this._waitDotStep);
         return;
       }
@@ -1380,7 +1376,7 @@
       if (this.showBaseline) {
         ctx.setLineDash([6, 4]);
         ctx.lineWidth = 1.4;
-        ctx.font = '600 10px Inter, ui-monospace, SFMono-Regular, monospace';
+        ctx.font = '600 10px Lato, sans-serif';
 
         if (this.baselineBpm !== null) {
           var bBaseY = padTop + plotH - ((this.baselineBpm - bpmMin) / (bpmMax - bpmMin || 1)) * plotH;
@@ -1523,7 +1519,7 @@
       }
 
       // Axis labels
-      ctx.font = '11px Inter, ui-monospace, SFMono-Regular, monospace';
+      ctx.font = '11px Lato, sans-serif';
       ctx.textBaseline = 'top';
       ctx.fillStyle = '#f87171';
       ctx.textAlign = 'left';

@@ -543,7 +543,7 @@
       if (st === 1) {
         // CALIBRA: verdict suspended
         var rem = getCalibrationRemainingSec();
-        setVerdict('cal', 'Calibrazione (10s)', null, rem !== null ? (rem + 's') : null);
+        setVerdict('cal', 'Calibrazione', null, rem !== null ? (rem + 's') : null);
         return false;
       }
       if (st === 2) {
@@ -2024,7 +2024,7 @@
         ].join(';');
         var tag = document.createElement('div');
         tag.textContent = label;
-        tag.style.cssText = 'position:absolute;top:-24px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:3px 10px;border-radius:999px;background:#14b8a6;color:#042f2e;font-family:Inter,system-ui,sans-serif;font-size:12px;font-weight:800;';
+        tag.style.cssText = 'position:absolute;top:-24px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:3px 10px;border-radius:999px;background:#14b8a6;color:#042f2e;font-family:Lato,sans-serif;font-size:12px;font-weight:700;';
         box.appendChild(tag);
         document.body.appendChild(box);
         requestAnimationFrame(function () { box.style.opacity = '1'; });
@@ -2038,7 +2038,7 @@
     function showSerialPicker(onPicked) {
       var ov = document.createElement('div');
       ov.style.cssText = 'position:fixed;inset:0;z-index:99990;background:rgba(2,6,23,0.55);backdrop-filter:blur(2px);display:flex;align-items:flex-start;justify-content:center;padding-top:78px;opacity:0;transition:opacity 0.2s ease;';
-      ov.innerHTML = '<div style="width:410px;max-width:92vw;border-radius:14px;background:#1e232c;color:#f1f5f9;font-family:Inter,system-ui,sans-serif;box-shadow:0 24px 60px rgba(0,0,0,0.75);overflow:hidden;"><div style="padding:16px 20px 10px;"><div style="font-size:15px;font-weight:700;color:#fff;">TruthMeter vuole connettersi a una porta seriale</div><div style="font-size:12px;color:#94a3b8;margin-top:4px;">Seleziona la scheda Basys MX3</div></div><div style="padding:6px 12px 12px;"><div style="padding:10px 12px;border-radius:8px;background:rgba(59,130,246,0.22);font-size:13px;font-weight:600;color:#fff;display:flex;justify-content:space-between;"><span>USB Serial Port (COM3)</span><span style="font-size:11px;color:#93c5fd;">Basys MX3</span></div><div style="padding:9px 12px;font-size:13px;color:#64748b;margin-top:4px;">Bluetooth Serial Link (COM4)</div></div><div style="display:flex;justify-content:flex-end;gap:8px;padding:12px 16px;background:#161a22;"><button type="button" style="padding:7px 14px;border-radius:999px;background:transparent;border:none;color:#cbd5e1;font-size:12px;font-weight:600;">Annulla</button><button type="button" id="demo-usb-connect" style="padding:7px 16px;border-radius:999px;background:#2563eb;border:none;color:#fff;font-size:12px;font-weight:700;">Connetti</button></div></div>';
+      ov.innerHTML = '<div style="width:410px;max-width:92vw;border-radius:14px;background:#1e232c;color:#f1f5f9;font-family:Lato,sans-serif;box-shadow:0 24px 60px rgba(0,0,0,0.75);overflow:hidden;"><div style="padding:16px 20px 10px;"><div style="font-size:15px;font-weight:700;color:#fff;">TruthMeter vuole connettersi a una porta seriale</div><div style="font-size:12px;color:#94a3b8;margin-top:4px;">Seleziona la scheda Basys MX3</div></div><div style="padding:6px 12px 12px;"><div style="padding:10px 12px;border-radius:8px;background:rgba(59,130,246,0.22);font-size:13px;font-weight:600;color:#fff;display:flex;justify-content:space-between;"><span>USB Serial Port (COM3)</span><span style="font-size:11px;color:#93c5fd;">Basys MX3</span></div><div style="padding:9px 12px;font-size:13px;color:#64748b;margin-top:4px;">Bluetooth Serial Link (COM4)</div></div><div style="display:flex;justify-content:flex-end;gap:8px;padding:12px 16px;background:#161a22;"><button type="button" style="padding:7px 14px;border-radius:999px;background:transparent;border:none;color:#cbd5e1;font-size:12px;font-weight:600;">Annulla</button><button type="button" id="demo-usb-connect" style="padding:7px 16px;border-radius:999px;background:#2563eb;border:none;color:#fff;font-size:12px;font-weight:700;">Connetti</button></div></div>';
       document.body.appendChild(ov);
       requestAnimationFrame(function () { ov.style.opacity = '1'; });
       setTimeout(function () {

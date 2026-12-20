@@ -12,7 +12,7 @@
 html,
 body {
   background-color: #08090a;
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  font-family: 'Lato', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   color-scheme: dark;
 }
 
@@ -41,7 +41,14 @@ h1,
 h2,
 h3,
 #verdict-label {
-  font-family: 'Space Grotesk', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  font-family: 'Arvo', Georgia, serif;
+}
+
+code,
+pre,
+.font-mono {
+  font-family: 'Lato', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
 }
 
 .tabular {
@@ -282,7 +289,7 @@ select option {
   border: 1px solid rgba(255, 255, 255, 0.10);
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55);
   color: #f8fafc;
-  font-family: 'Space Grotesk', 'Inter', sans-serif;
+  font-family: 'Lato', -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 11px;
   font-weight: 600;
   line-height: 1.2;

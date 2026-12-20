@@ -499,6 +499,108 @@
       }
       #to-top, #start-test-fab { height: 40px; padding-left: 12px; padding-right: 14px; font-size: 12.5px; }
     }
+    .print-only, .print-page-bg { display: none; }
+    .print-shell, .print-shell > tbody, .print-shell > tbody > tr, .print-shell > tbody > tr > td { display: block; width: auto; }
+    .print-shell-head, .print-shell-foot { display: none; }
+    /* Light-mode print / PDF stylesheet */
+    @media print {
+      @page { size: A4 portrait; margin: 0; }
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      :root, html, body { background: #ffffff !important; background-color: #ffffff !important; color-scheme: light !important; color: #0f172a !important; font-size: 11pt !important; line-height: 1.5 !important; margin: 0 !important; padding: 0 !important; }
+      .print-page-bg { display: block !important; position: fixed !important; top: 0 !important; left: 0 !important; width: 210mm !important; height: 297mm !important; object-fit: cover !important; z-index: 0 !important; pointer-events: none !important; }
+      .print-shell { display: table !important; width: 100% !important; border-collapse: collapse !important; position: relative !important; z-index: 1 !important; }
+      .print-shell-head { display: table-header-group !important; }
+      .print-shell-foot { display: table-footer-group !important; }
+      .print-shell > tbody { display: table-row-group !important; }
+      .print-shell > tbody > tr { display: table-row !important; }
+      .print-shell-head td { height: 35mm !important; padding: 0 !important; }
+      .print-shell-foot td { height: 14mm !important; padding: 0 !important; }
+      .print-shell-body { display: table-cell !important; padding: 0 14mm !important; vertical-align: top !important; }
+      .print-shell-body > div { background: transparent !important; padding: 0 !important; max-width: none !important; }
+      #page-bg, #sec-bar, #to-top, #start-test-fab, #btn-export-pdf, .header-actions, header a, .schema-toggle, .app-board-clip, .app-overlay, .app-wires-under, .app-spacer, .guide-media, .guide-nav, .video-screen-only, .cats-trigger-wrap, .cats-overlay, .file-dl-btn, header canvas, #doc-end canvas { display: none !important; }
+      .print-only { display: block !important; }
+      .doc-anim, .anim-ready .doc-anim { opacity: 1 !important; animation: none !important; transform: none !important; }
+      .doc-stack.has-focus .doc-section:not(.is-current) .doc-stack-inner { filter: none !important; }
+      .doc-stack-inner { position: static !important; }
+      header { margin-bottom: 6px !important; justify-content: flex-start !important; }
+      img[data-logo3d] { opacity: 1 !important; visibility: visible !important; position: static !important; display: block !important; filter: brightness(0.1) !important; }
+      header img[data-logo3d] { height: 34px !important; width: auto !important; }
+      .doc-title-block { margin-bottom: 16px !important; }
+      .doc-title-block p { font-size: 11pt !important; line-height: 1.5 !important; }
+      .doc-title-block .print-only { font-size: 9.5pt !important; }
+      h1 { color: #0f172a !important; font-size: 18pt !important; }
+      .doc-stack .doc-section { padding-top: 0 !important; margin-top: 18px !important; break-inside: auto; }
+      .doc-stack .doc-section + .doc-section { margin-top: 18px !important; }
+      #pin, #firmware, #guida { break-before: page !important; page-break-before: always !important; margin-top: 0 !important; }
+      #applicazione, #schema, #video, #file, .print-keep { break-inside: avoid !important; page-break-inside: avoid !important; }
+      .doc-tab { position: static !important; display: inline-block !important; transform: none !important; color: #0b0d10 !important; padding: 5px 15px !important; border-radius: 999px !important; font-size: 15pt !important; box-shadow: none !important; margin-bottom: 10px !important; break-after: avoid !important; page-break-after: avoid !important; }
+      .doc-card { background: transparent !important; box-shadow: none !important; padding: 0 !important; border-radius: 0 !important; }
+      .doc-lead, .guide-desc, .guide-list, .app-steps, .trouble-list, .file-list, p, li { color: #1e293b !important; }
+      .doc-lead, .app-flow .doc-lead { max-width: none !important; font-size: 11pt !important; line-height: 1.5 !important; }
+      .doc-note { color: #475569 !important; font-size: 9.5pt !important; margin-top: 6px !important; break-inside: avoid !important; }
+      .doc-sub { color: #0f172a !important; font-size: 14pt !important; margin-top: 16px !important; margin-bottom: 8px !important; padding-bottom: 5px !important; break-after: avoid !important; page-break-after: avoid !important; }
+      .doc-sub::after { background: linear-gradient(90deg, var(--tab, #38bdf8) 0%, #cbd5e1 45%, #e2e8f0 100%) !important; }
+      strong, b, th { color: #0f172a !important; }
+      .text-red-300 { color: #b91c1c !important; }
+      .text-green-300 { color: #15803d !important; }
+      .text-amber-300 { color: #b45309 !important; }
+      .text-blue-300, .text-blue-200 { color: #1d4ed8 !important; }
+      .text-slate-400, .text-slate-300 { color: #334155 !important; }
+      .app-steps { gap: 9px !important; margin-top: 12px !important; max-width: none !important; font-size: 11pt !important; line-height: 1.5 !important; }
+      .app-steps > li { padding-left: 32px !important; break-inside: avoid !important; page-break-inside: avoid !important; }
+      .app-steps > li::before { width: 22px !important; height: 22px !important; font-size: 10pt !important; background: #ecfccb !important; color: #365314 !important; }
+      .doc-table-wrap { background: #ffffff !important; border: 1px solid #cbd5e1 !important; border-radius: 10px !important; overflow: visible !important; break-inside: avoid !important; page-break-inside: avoid !important; }
+      .doc-table { min-width: 0 !important; width: 100% !important; font-size: 9.5pt !important; }
+      .doc-table thead th { background: #f1f5f9 !important; color: #334155 !important; padding: 6px 9px !important; }
+      .doc-table td, .doc-table th { padding: 5.5px 9px !important; color: #1e293b !important; }
+      #pin .doc-table-wrap { margin-top: 8px !important; }
+      #pin .pin-list { gap: 2px !important; }
+      #pin .doc-table { font-size: 9pt !important; line-height: 1.35 !important; }
+      #pin .doc-table thead th { padding: 5px 8px !important; }
+      #pin .doc-table td { padding: 4px 8px !important; }
+      #pin .doc-table .sub { font-size: 8pt !important; margin-top: 1px !important; }
+      #pin .doc-sub { margin-top: 14px !important; margin-bottom: 6px !important; font-size: 14pt !important; }
+      #pin .doc-lead { font-size: 10.5pt !important; line-height: 1.45 !important; margin-bottom: 6px !important; }
+      #pin .chip { padding: 0.5px 5px !important; font-size: 8pt !important; }
+      .doc-table tbody tr { background: #ffffff !important; break-inside: avoid !important; page-break-inside: avoid !important; }
+      .doc-table tbody tr:nth-child(even) { background: #f8fafc !important; }
+      .doc-table .sub { color: #64748b !important; font-size: 8.5pt !important; }
+      .chip { background: #eff6ff !important; color: #1e40af !important; padding: 1px 6px !important; font-size: 8.5pt !important; }
+      .chip-file { background: #f1f5f9 !important; color: #334155 !important; }
+      .silk { background: #1e3a8a !important; color: #ffffff !important; font-size: 8.5pt !important; }
+      #schema-panel { background: #11151d !important; padding: 10px !important; border-radius: 12px !important; break-inside: avoid !important; page-break-inside: avoid !important; }
+      #schema-panel li { color: #cbd5e1 !important; }
+      .schema-svg { min-width: 0 !important; max-height: none !important; width: 100% !important; }
+      .schema-svg.is-live .sb text:nth-of-type(2), .schema-svg.is-live text[data-links] { opacity: 1 !important; }
+      .schema-svg.is-live .sb text:nth-of-type(1) { transform: none !important; }
+      #schema-info-wrap { display: none !important; }
+      .uart-print-wrap { background: #11151d !important; padding: 12px !important; border-radius: 12px !important; break-inside: avoid !important; page-break-inside: avoid !important; }
+      .uart-print-wrap svg { min-width: 0 !important; width: 100% !important; }
+      .guide { background: transparent !important; padding: 0 !important; }
+      .guide-track { display: block !important; counter-reset: print-step; }
+      .guide-slide { position: static !important; display: block !important; opacity: 1 !important; visibility: visible !important; transform: none !important; padding: 10px 0 12px !important; border-bottom: 1px solid #e2e8f0 !important; break-inside: avoid !important; page-break-inside: avoid !important; counter-increment: print-step; }
+      .guide-slide:last-child { border-bottom: none !important; }
+      .guide-title { color: #0f172a !important; font-size: 13.5pt !important; margin: 0 0 4px !important; padding-bottom: 0 !important; break-after: avoid !important; }
+      .guide-title::before { content: "Passo " counter(print-step) ". "; color: #0f766e !important; }
+      .guide-title::after { display: none !important; }
+      .guide-desc { font-size: 10.5pt !important; color: #475569 !important; margin-bottom: 5px !important; }
+      .guide-list { margin-top: 5px !important; gap: 4px !important; font-size: 11pt !important; line-height: 1.48 !important; max-width: none !important; }
+      .guide-tip { background: #f0fdfa !important; color: #134e4a !important; font-size: 10pt !important; padding: 8px 10px !important; margin-top: 8px !important; break-inside: avoid !important; }
+      .trouble { background: #f8fafc !important; border: 1px solid #e2e8f0 !important; border-radius: 10px !important; margin-top: 14px !important; break-inside: avoid !important; page-break-inside: avoid !important; }
+      .trouble-toggle { min-height: auto !important; padding: 10px 14px 4px !important; color: #0f172a !important; font-size: 12pt !important; }
+      .trouble-chevron { display: none !important; }
+      .trouble-panel { grid-template-rows: 1fr !important; }
+      .trouble-list { background: transparent !important; opacity: 1 !important; transform: none !important; grid-template-columns: 1fr 1fr !important; gap: 8px 16px !important; padding: 6px 14px 12px !important; font-size: 9.5pt !important; }
+      .print-link-box { padding: 12px 14px; border-radius: 10px; background: #f8fafc; border: 1px solid #cbd5e1; font-size: 10.5pt; color: #1e293b; break-inside: avoid !important; }
+      .print-link-box a { color: #1d4ed8 !important; text-decoration: underline !important; word-break: break-all; }
+      #file .grid { display: grid !important; grid-template-columns: 3fr 2fr !important; gap: 22px !important; }
+      .file-list { gap: 5px !important; font-size: 10.5pt !important; break-inside: avoid !important; }
+      .file-list li { grid-template-columns: 134px minmax(0, 1fr) !important; break-inside: avoid !important; }
+      .file-list-web li { grid-template-columns: 94px minmax(0, 1fr) !important; }
+      #doc-end { min-height: auto !important; margin-top: 24px !important; margin-bottom: 0 !important; padding: 18px 0 0 !important; border-top: 1px solid #cbd5e1 !important; gap: 8px !important; break-inside: avoid !important; page-break-inside: avoid !important; }
+      #doc-end img[src*="tm_title"] { max-height: 48px !important; filter: brightness(0.08) !important; }
+      #doc-end ul { font-size: 12pt !important; color: #0f172a !important; }
+    }
   </style>
   <script>
     // turn the slide-in on only with motion allowed
@@ -509,6 +611,7 @@
 </head>
 <body class="min-h-screen overflow-x-clip font-sans text-slate-100 antialiased selection:bg-blue-500/30 selection:text-white">
   <div id="page-bg" aria-hidden="true"></div>
+  <img src="img/pdf_bg.jpg" alt="" class="print-page-bg" aria-hidden="true">
 
   <!-- section bar: shows after the title, jumps to each card -->
   <div id="sec-bar" class="sec-bar" inert>
@@ -529,25 +632,37 @@
     </div>
   </div>
 
+  <table class="print-shell">
+    <thead class="print-shell-head"><tr><td></td></tr></thead>
+    <tbody><tr><td class="print-shell-body">
   <div class="relative z-10 mx-auto w-full max-w-[1200px] px-4 pt-6 pb-16 sm:px-6">
 
     <!-- Top bar -->
     <header class="doc-anim mb-10 flex items-start justify-between gap-4">
-      <a href="index.html" class="liquid-btn inline-flex shrink-0 whitespace-nowrap min-h-[44px] items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400">
-        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>
-        Torna all'inizio
-      </a>
+      <div class="header-actions flex shrink-0 flex-col items-start gap-2.5">
+        <a href="index.html" class="liquid-btn inline-flex shrink-0 whitespace-nowrap min-h-[44px] items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>
+          Torna all'inizio
+        </a>
+        <button type="button" id="btn-export-pdf" onclick="window.print()" title="Esporta documentazione in PDF (A4)" class="liquid-btn inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold text-slate-200 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400">
+          <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          Esporta PDF
+        </button>
+      </div>
       <img src="tm_title.svg" alt="TruthMeter" data-logo3d class="h-16 w-auto min-w-0 select-none sm:h-24">
     </header>
 
     <!-- Title -->
-    <div class="doc-anim mb-10 flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between sm:gap-10">
+    <div class="doc-anim doc-title-block mb-10 flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between sm:gap-10">
       <div class="max-w-3xl">
       <h1 class="font-display text-3xl leading-tight font-bold text-white sm:text-4xl">Documentazione</h1>
       <p class="font-display mt-2 text-sm font-semibold text-blue-300">Rapporto di progetto | Gruppo 8 | ProMC 2026-2027</p>
       <p class="mt-5 text-base leading-[1.45] text-slate-300">
         Macchina della verità su Digilent Basys MX3. La scheda misura battito, temperatura della pelle e movimento,
         decide se la persona è calma o sotto stress e invia tutto a un'interfaccia web sul PC.
+      </p>
+      <p class="print-only mt-2 text-xs text-slate-500">
+        Versione web interattiva: <a href="https://kevcruzata.github.io/TruthMeter/web/docs.html">https://kevcruzata.github.io/TruthMeter/web/docs.html</a>
       </p>
       </div>
     </div>
@@ -626,7 +741,7 @@
               </g>
 
               <!-- MCU -->
-              <rect x="296" y="16" width="368" height="528" rx="20" fill="#121418" stroke="#2d6df6" stroke-width="1.5"></rect>
+              <rect x="296" y="16" width="368" height="528" rx="20" fill="#131c31"></rect>
               <text x="480" y="44" text-anchor="middle" font-size="16" font-weight="700" fill="#ffffff">PIC32MX370F512L</text>
               <text x="480" y="62" text-anchor="middle" font-size="11" fill="#94a3b8">SYSCLK 80 MHz | PBCLK 20 MHz</text>
 
@@ -841,6 +956,7 @@
             </table>
           </div>
 
+          <div class="print-keep">
           <h3 class="doc-sub">Collegamento dei sensori esterni</h3>
           <p class="doc-lead">
             I segnali dei sensori entrano su RB3 e RB5, che escono sul connettore di debug 2×15 sul retro della scheda, quello pensato per l'Analog Discovery 2. Sulla Basys MX3 questi due pin servono anche al driver dei motori (AIN1 e BIN2), quindi il driver non va usato insieme ai sensori.
@@ -862,6 +978,7 @@
           <p class="doc-note">
             L'ADC confronta con 3,3 V, quindi i sensori vanno alimentati a 3,3 V anche se il pin è marcato +5V. Così il segnale non supera mai il fondo scala.
           </p>
+          </div>
           </div>
           </div>
         </section>
@@ -899,11 +1016,12 @@
             L'intervallo tra due battiti consecutivi viene convertito in BPM (valori accettati da 30 a 166) e smussato con la misura precedente.
           </p>
 
+          <div class="print-keep">
           <h3 class="doc-sub">Protocollo UART (115200 baud, 8N1)</h3>
           <p class="doc-lead">
             La scheda e la web app si scambiano righe di testo ASCII sulla porta UART. La scheda invia continuamente i dati dei sensori e riceve comandi da un solo carattere.
           </p>
-          <div class="mt-4 overflow-x-auto rounded-2xl bg-[#101318] p-4 sm:p-5">
+          <div class="uart-print-wrap mt-4 overflow-x-auto rounded-2xl bg-[#101318] p-4 sm:p-5">
             <svg viewBox="0 0 920 336" class="mx-auto block h-auto w-full min-w-[700px]" role="img" aria-label="Diagramma del protocollo UART tra Basys MX3 e PC" font-family="Lato, sans-serif">
               <defs>
                 <marker id="uart-arr-tx" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
@@ -1005,6 +1123,7 @@
           <p class="doc-note">
             In Flash ogni campione occupa 4 byte (ADC alto, ADC basso, BPM, stato). Sono riservati 8 KB, cioè 1200 campioni = 24 s di test a 50 Hz.
           </p>
+          </div>
           </div>
           </div>
         </section>
@@ -1250,7 +1369,7 @@
             </div>
             </div>
             <div class="guide-nav">
-              <button type="button" class="guide-prev liquid-btn inline-flex min-h-[44px] items-center gap-2 rounded-full px-4 text-sm font-semibold text-slate-100" disabled>
+              <button type="button" class="guide-prev liquid-btn inline-flex min-h-[44px] items-center gap-1.5 rounded-full py-2.5 pr-5 pl-3.5 text-sm font-semibold text-slate-100" disabled>
                 <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
                 Indietro
               </button>
@@ -1268,7 +1387,7 @@
                   <button type="button" class="guide-page-btn" data-step="6" aria-label="Vai al passo 7">7</button>
                 </div>
               </div>
-              <button type="button" class="guide-next liquid-btn liquid-btn-primary inline-flex min-h-[44px] items-center gap-2 rounded-full px-4 text-sm font-semibold">
+              <button type="button" class="guide-next liquid-btn liquid-btn-primary inline-flex min-h-[44px] items-center gap-1.5 rounded-full py-2.5 pr-3.5 pl-5 text-sm font-semibold">
                 Avanti
                 <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
               </button>
@@ -1306,16 +1425,20 @@
           <h2 class="doc-tab font-display">6. Video demo</h2>
           <div class="doc-card liquid-glass rounded-3xl">
           <p class="doc-lead">
-            Dimostrazione completa del sistema: calibrazione della baseline, test con domande, verdetto in tempo reale e download dei dati dalla Flash.
+            Dimostrazione del sistema: calibrazione, test dei sensori, verdetto live e download dalla Flash.
           </p>
-          <div class="mt-5 overflow-hidden rounded-2xl bg-[#080a0e]">
+          <div class="video-screen-only mt-5 overflow-hidden rounded-2xl bg-[#080a0e]">
             <video controls playsinline preload="metadata" src="videos/demo.mp4" class="block w-full h-auto" style="aspect-ratio: 2600 / 1080;" aria-label="Video dimostrativo di TruthMeter"></video>
           </div>
-          <div class="mt-4 flex justify-end">
+          <div class="video-screen-only mt-4 flex justify-end">
             <a href="videos/demo.mp4" download="truthmeter-demo.mp4" class="liquid-btn inline-flex min-h-[44px] items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400">
               <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
               Scarica il video
             </a>
+          </div>
+          <div class="print-only print-link-box mt-4 space-y-1.5">
+            <p><strong>Guarda il video demo:</strong> <a href="https://kevcruzata.github.io/TruthMeter/web/videos/demo.mp4">https://kevcruzata.github.io/TruthMeter/web/videos/demo.mp4</a></p>
+            <p><strong>Pagina della documentazione:</strong> <a href="https://kevcruzata.github.io/TruthMeter/web/docs.html">https://kevcruzata.github.io/TruthMeter/web/docs.html</a></p>
           </div>
           </div>
           </div>
@@ -1330,7 +1453,7 @@
             <div>
               <h3 class="doc-sub flex items-center justify-between gap-3" style="margin-top:0">
                 <span>Firmware <span class="chip ml-2 align-middle">mplab/src</span></span>
-                <a href="downloads/truthmeter-mplab.zip" download="truthmeter-mplab.zip" title="Scarica MPLAB (.zip)" aria-label="Scarica MPLAB (.zip)" class="liquid-btn inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-slate-200 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-400">
+                <a href="downloads/truthmeter-mplab.zip" download="truthmeter-mplab.zip" title="Scarica MPLAB (.zip)" aria-label="Scarica MPLAB (.zip)" class="file-dl-btn liquid-btn inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-slate-200 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-400">
                   <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
                 </a>
               </h3>
@@ -1350,7 +1473,7 @@
             <div>
               <h3 class="doc-sub flex items-center justify-between gap-3" style="margin-top:0">
                 <span>Web app <span class="chip ml-2 align-middle">web</span></span>
-                <a href="downloads/truthmeter-web.zip" download="truthmeter-web.zip" title="Scarica Web app (.zip)" aria-label="Scarica Web app (.zip)" class="liquid-btn inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-slate-200 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-400">
+                <a href="downloads/truthmeter-web.zip" download="truthmeter-web.zip" title="Scarica Web app (.zip)" aria-label="Scarica Web app (.zip)" class="file-dl-btn liquid-btn inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-slate-200 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-400">
                   <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
                 </a>
               </h3>
@@ -1395,6 +1518,9 @@
         </footer>
     </div>
   </div>
+    </td></tr></tbody>
+    <tfoot class="print-shell-foot"><tr><td></td></tr></tfoot>
+  </table>
 
   <div class="pointer-events-none fixed right-4 bottom-4 z-50 flex items-center gap-2.5 sm:right-6 sm:bottom-6">
     <a href="index.html?start=1" id="start-test-fab" class="to-top liquid-btn liquid-btn-primary inline-flex h-11 items-center gap-2 rounded-full pr-5 pl-4 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-300" tabindex="-1">
