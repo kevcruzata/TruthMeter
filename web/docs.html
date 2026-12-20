@@ -85,14 +85,14 @@
     .schema-svg.is-live .sb.is-hot rect[fill="#1a2440"] { fill: #24345f; }
     .schema-svg.is-live .sb.is-current { transform: scale(1.06); }
     .schema-scroll:focus, .schema-svg:focus, .schema-svg .sb:focus { outline: none; }
-    /* floating description next to the active block */
-    .schema-pop { position: absolute; z-index: 5; left: 0; top: 0; width: max-content; max-width: min(300px, calc(100% - 16px)); padding: 10px 12px; border-radius: 12px; background: #1c1f25; color: #cbd5e1; font-size: 13px; line-height: 1.45; box-shadow: 0 14px 30px -8px rgba(0, 0, 0, 0.85), 0 3px 8px -2px rgba(0, 0, 0, 0.5); opacity: 0; transform: translateY(4px); pointer-events: none; transition: opacity 0.16s ease, transform 0.16s ease; }
-    .schema-pop.is-shown { opacity: 1; transform: none; }
-    .schema-pop strong { display: block; color: #ffffff; font-weight: 600; }
-    .schema-pop em { display: block; margin-bottom: 4px; color: #93c5fd; font-size: 12px; font-style: normal; }
+    /* info box in the empty bottom-left corner of the diagram: what the hovered function does */
+    .schema-info-box { display: none; height: 100%; padding: 14px 16px; border-radius: 12px; background: #16191e; color: #cbd5e1; font-family: Inter, 'Segoe UI', sans-serif; font-size: 13px; line-height: 1.45; }
+    .schema-svg.is-live .schema-info-box { display: block; }
+    .schema-info-box b { display: block; margin-bottom: 6px; color: #86efac; font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; }
+    .schema-info-box.is-idle { color: #94a3b8; }
     /* interactive mode keeps it clean: block subtitles and pin labels appear only on the lit links */
     .schema-svg .sb text, .schema-svg text[data-links] { transition: opacity 0.18s ease, transform 0.18s ease; }
-    .schema-svg.is-live .sb text:nth-of-type(2) { opacity: 0; } /* the subtitle moves into the pop-up */
+    .schema-svg.is-live .sb text:nth-of-type(2) { opacity: 0; } /* the subtitle info is in the info box */
     .schema-svg.is-live .sb text:nth-of-type(1) { transform: translateY(8px); } /* title centred while alone */
     .schema-svg.is-live.is-live.is-live text[data-links]:not(.is-hot) { opacity: 0; } /* beats the dim rule */
     .schema-svg.is-live line.is-hot { stroke: #4ade80; stroke-dasharray: 6 4; animation: schema-flow 0.8s linear infinite; }
@@ -114,7 +114,7 @@
     @media (prefers-reduced-motion: reduce) {
       .schema-svg.is-live line.is-hot { animation: none; }
       .schema-svg .sb, .schema-svg.is-live .sb.is-current { transition: none; transform: none; }
-      .schema-svg .sb text, .schema-svg text[data-links], .schema-pop { transition: none; }
+      .schema-svg .sb text, .schema-svg text[data-links] { transition: none; }
       .schema-switch, .schema-switch > span { transition: none; }
     }
   </style>
@@ -208,19 +208,19 @@
 
               <!-- left outer: sensors -->
               <g font-size="12">
-                <g class="sb sb-in" data-links="pulse" tabindex="0" data-desc="Il B29 dà un segnale ottico (PPG) analogico su RB3/AN3. ADC1 lo legge ogni 20 ms e il firmware ne ricava i BPM." aria-label="Sensore battito">
+                <g class="sb sb-in" data-links="pulse" tabindex="0" aria-label="Sensore battito">
                   <rect x="16" y="80" width="176" height="56" rx="12" fill="#1a1d23"></rect>
                   <text x="104" y="104" text-anchor="middle" font-weight="600" fill="#f1f5f9">Sensore battito</text>
                   <text x="104" y="121" text-anchor="middle" font-size="11" fill="#94a3b8">B29 (ottico, PPG)</text>
                 </g>
 
-                <g class="sb sb-in" data-links="temp" tabindex="0" data-desc="Il B31 è un NTC da 10 kΩ. ADC1 legge la tensione su RB5/AN5 e la formula Beta la converte in °C." aria-label="Sensore temperatura">
+                <g class="sb sb-in" data-links="temp" tabindex="0" aria-label="Sensore temperatura">
                   <rect x="16" y="160" width="176" height="56" rx="12" fill="#1a1d23"></rect>
                   <text x="104" y="184" text-anchor="middle" font-weight="600" fill="#f1f5f9">Sensore temperatura</text>
                   <text x="104" y="201" text-anchor="middle" font-size="11" fill="#94a3b8">B31 (NTC 10 kΩ)</text>
                 </g>
 
-                <g class="sb sb-in" data-links="accel" tabindex="0" data-desc="L'MMA8652FC risponde in I2C1 (indirizzo 0x1D). Se la variazione X+Y+Z supera 150 lo stato diventa Movimento." aria-label="Accelerometro">
+                <g class="sb sb-in" data-links="accel" tabindex="0" aria-label="Accelerometro">
                   <rect x="16" y="240" width="176" height="56" rx="12" fill="#1a1d23"></rect>
                   <text x="104" y="264" text-anchor="middle" font-weight="600" fill="#f1f5f9">Accelerometro</text>
                   <text x="104" y="281" text-anchor="middle" font-size="11" fill="#94a3b8">MMA8652FC (su scheda)</text>
@@ -229,25 +229,25 @@
 
               <!-- inner left: peripherals -->
               <g font-size="12">
-                <g class="sb" data-links="pulse temp" tabindex="0" data-desc="Convertitore a 10 bit in modo manuale. Legge a turno AN3 (battito) e AN5 (temperatura) a ogni tick." aria-label="ADC1">
+                <g class="sb" data-links="pulse temp" tabindex="0" aria-label="ADC1">
                   <rect x="316" y="80" width="128" height="136" rx="12" fill="#1a2440"></rect>
                   <text x="380" y="140" text-anchor="middle" font-weight="700" fill="#dbeafe">ADC1</text>
                   <text x="380" y="157" text-anchor="middle" font-size="11" fill="#93c5fd">10 bit, manuale</text>
                 </g>
 
-                <g class="sb" data-links="accel" tabindex="0" data-desc="Bus a 100 kHz su RG2 (SCL) e RG3 (SDA) per leggere le accelerazioni X, Y e Z." aria-label="I2C1">
+                <g class="sb" data-links="accel" tabindex="0" aria-label="I2C1">
                   <rect x="316" y="240" width="128" height="56" rx="12" fill="#1a2440"></rect>
                   <text x="380" y="264" text-anchor="middle" font-weight="700" fill="#dbeafe">I2C1</text>
                   <text x="380" y="281" text-anchor="middle" font-size="11" fill="#93c5fd">100 kHz</text>
                 </g>
 
-                <g class="sb" data-links="timer" tabindex="0" data-desc="Interrupt ogni 20 ms (50 Hz). Dà il ritmo al ciclo principale in main.c." aria-label="Timer1">
+                <g class="sb" data-links="timer" tabindex="0" aria-label="Timer1">
                   <rect x="316" y="320" width="128" height="56" rx="12" fill="#1a2440"></rect>
                   <text x="380" y="344" text-anchor="middle" font-weight="700" fill="#dbeafe">Timer1</text>
                   <text x="380" y="361" text-anchor="middle" font-size="11" fill="#93c5fd">IRQ ogni 20 ms</text>
                 </g>
 
-                <g class="sb" data-links="timer" tabindex="0" data-desc="Conta i cicli del processore per i ritardi in µs e ms, per esempio durante l'avvio dell'LCD." aria-label="Core Timer">
+                <g class="sb" data-links="timer" tabindex="0" aria-label="Core Timer">
                   <rect x="316" y="400" width="128" height="56" rx="12" fill="#1a2440"></rect>
                   <text x="380" y="424" text-anchor="middle" font-weight="700" fill="#dbeafe">Core Timer</text>
                   <text x="380" y="441" text-anchor="middle" font-size="11" fill="#93c5fd">ritardi µs / ms</text>
@@ -256,31 +256,31 @@
 
               <!-- inner right: peripherals -->
               <g font-size="12">
-                <g class="sb" data-links="uart" tabindex="0" data-desc="115200 baud, 8N1. Invia ADC,BPM,TEMP,STATO ogni 20 ms e riceve i comandi S, P, R, D, E con interrupt." aria-label="UART4">
+                <g class="sb" data-links="uart" tabindex="0" aria-label="UART4">
                   <rect x="516" y="80" width="128" height="56" rx="12" fill="#1a2440"></rect>
                   <text x="580" y="104" text-anchor="middle" font-weight="700" fill="#dbeafe">UART4</text>
                   <text x="580" y="121" text-anchor="middle" font-size="11" fill="#93c5fd">115200 8N1, IRQ RX</text>
                 </g>
 
-                <g class="sb" data-links="spi" tabindex="0" data-desc="Master a 1,25 MHz, modo 0. Scrive i campioni nella Flash e li rilegge; il CS su RF8 è gestito a mano." aria-label="SPI1">
+                <g class="sb" data-links="spi" tabindex="0" aria-label="SPI1">
                   <rect x="516" y="160" width="128" height="56" rx="12" fill="#1a2440"></rect>
                   <text x="580" y="184" text-anchor="middle" font-weight="700" fill="#dbeafe">SPI1</text>
                   <text x="580" y="201" text-anchor="middle" font-size="11" fill="#93c5fd">master, 1,25 MHz</text>
                 </g>
 
-                <g class="sb" data-links="pmp" tabindex="0" data-desc="Porta parallela in master mode 1, 8 bit. Scrive comandi e caratteri sull'LCD e ne legge il busy flag." aria-label="PMP">
+                <g class="sb" data-links="pmp" tabindex="0" aria-label="PMP">
                   <rect x="516" y="240" width="128" height="56" rx="12" fill="#1a2440"></rect>
                   <text x="580" y="264" text-anchor="middle" font-weight="700" fill="#dbeafe">PMP</text>
                   <text x="580" y="281" text-anchor="middle" font-size="11" fill="#93c5fd">master mode 1, 8 bit</text>
                 </g>
 
-                <g class="sb" data-links="oc" tabindex="0" data-desc="PWM al 50 % con Timer3 (OCTSEL = 1). Il periodo in PR3 sceglie la frequenza del beep." aria-label="OC1 + Timer3">
+                <g class="sb" data-links="oc" tabindex="0" aria-label="OC1 + Timer3">
                   <rect x="516" y="320" width="128" height="56" rx="12" fill="#1a2440"></rect>
                   <text x="580" y="344" text-anchor="middle" font-weight="700" fill="#dbeafe">OC1 + Timer3</text>
                   <text x="580" y="361" text-anchor="middle" font-size="11" fill="#93c5fd">PWM, OCTSEL = 1</text>
                 </g>
 
-                <g class="sb" data-links="gpio" tabindex="0" data-desc="Porta D come uscite - RD2 rosso, RD12 verde, RD3 blu del LED RGB." aria-label="GPIO">
+                <g class="sb" data-links="gpio" tabindex="0" aria-label="GPIO">
                   <rect x="516" y="400" width="128" height="56" rx="12" fill="#1a2440"></rect>
                   <text x="580" y="424" text-anchor="middle" font-weight="700" fill="#dbeafe">GPIO</text>
                   <text x="580" y="441" text-anchor="middle" font-size="11" fill="#93c5fd">porta D, uscite</text>
@@ -288,7 +288,7 @@
               </g>
 
               <!-- state machine -->
-              <g class="sb" data-links="timer" tabindex="0" data-desc="A ogni tick legge i sensori, aggiorna i BPM e lo stato, salva il campione in Flash durante il test e invia una riga al PC." aria-label="main.c - macchina a stati (50 Hz)">
+              <g class="sb" data-links="timer" tabindex="0" aria-label="main.c - macchina a stati (50 Hz)">
                 <rect x="316" y="476" width="328" height="52" rx="12" fill="#1a1d23"></rect>
                 <text x="480" y="498" text-anchor="middle" font-size="12" font-weight="700" fill="#f1f5f9">main.c - macchina a stati (50 Hz)</text>
                 <text x="480" y="515" text-anchor="middle" font-size="11" fill="#94a3b8">Pronto | Calibrazione | Verità | Bugia | Movimento</text>
@@ -296,36 +296,41 @@
 
               <!-- right outer: outputs -->
               <g font-size="12">
-                <g class="sb sb-out" data-links="uart" tabindex="0" data-desc="La web app apre la porta seriale con Web Serial (Chrome o Edge) e mostra grafici, verdetto e salvataggi." aria-label="PC - web app">
+                <g class="sb sb-out" data-links="uart" tabindex="0" aria-label="PC - web app">
                   <rect x="768" y="80" width="176" height="56" rx="12" fill="#1a1d23"></rect>
                   <text x="856" y="104" text-anchor="middle" font-weight="600" fill="#f1f5f9">PC - web app</text>
                   <text x="856" y="121" text-anchor="middle" font-size="11" fill="#94a3b8">Chrome / Edge, Web Serial</text>
                 </g>
 
-                <g class="sb sb-out" data-links="spi" tabindex="0" data-desc="S25FL132K. 4 byte per campione, fino a 1200 campioni, cioè 24 s di test a 50 Hz." aria-label="Flash SPI 4 MB">
+                <g class="sb sb-out" data-links="spi" tabindex="0" aria-label="Flash SPI 4 MB">
                   <rect x="768" y="160" width="176" height="56" rx="12" fill="#1a1d23"></rect>
                   <text x="856" y="184" text-anchor="middle" font-weight="600" fill="#f1f5f9">Flash SPI 4 MB</text>
                   <text x="856" y="201" text-anchor="middle" font-size="11" fill="#94a3b8">S25FL132K</text>
                 </g>
 
-                <g class="sb sb-out" data-links="pmp" tabindex="0" data-desc="Prima riga lo stato, seconda BPM e temperatura; si aggiorna ogni 300 ms." aria-label="Display LCD 2×16">
+                <g class="sb sb-out" data-links="pmp" tabindex="0" aria-label="Display LCD 2×16">
                   <rect x="768" y="240" width="176" height="56" rx="12" fill="#1a1d23"></rect>
                   <text x="856" y="264" text-anchor="middle" font-weight="600" fill="#f1f5f9">Display LCD 2×16</text>
                   <text x="856" y="281" text-anchor="middle" font-size="11" fill="#94a3b8">stato, BPM, temperatura</text>
                 </g>
 
-                <g class="sb sb-out" data-links="oc" tabindex="0" data-desc="Beep all'accensione, all'inizio e alla fine della calibrazione e all'avvio del test." aria-label="Altoparlante">
+                <g class="sb sb-out" data-links="oc" tabindex="0" aria-label="Altoparlante">
                   <rect x="768" y="320" width="176" height="56" rx="12" fill="#1a1d23"></rect>
                   <text x="856" y="344" text-anchor="middle" font-weight="600" fill="#f1f5f9">Altoparlante</text>
                   <text x="856" y="361" text-anchor="middle" font-size="11" fill="#94a3b8">beep di conferma</text>
                 </g>
 
-                <g class="sb sb-out" data-links="gpio" tabindex="0" data-desc="Il colore segue lo stato - blu calibrazione, ciano pronto, verde calmo, rosso stress, giallo movimento." aria-label="LED RGB LD8">
+                <g class="sb sb-out" data-links="gpio" tabindex="0" aria-label="LED RGB LD8">
                   <rect x="768" y="400" width="176" height="56" rx="12" fill="#1a1d23"></rect>
                   <text x="856" y="424" text-anchor="middle" font-weight="600" fill="#f1f5f9">LED RGB LD8</text>
                   <text x="856" y="441" text-anchor="middle" font-size="11" fill="#94a3b8">colore dello stato</text>
                 </g>
               </g>
+
+              <!-- info box: filled by the script on hover -->
+              <foreignObject x="16" y="320" width="264" height="224">
+                <div xmlns="http://www.w3.org/1999/xhtml" id="schema-info" class="schema-info-box is-idle" aria-live="polite"></div>
+              </foreignObject>
 
               <!-- connections -->
               <g stroke="#7c8799" stroke-width="1.5" fill="none">
@@ -365,7 +370,6 @@
               </g>
             </svg>
           </div>
-          <div id="schema-pop" class="schema-pop" role="status" aria-live="polite"><strong></strong><em></em><span></span></div>
           <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 px-2 pt-3 pb-1">
             <ul class="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate-400" aria-label="Legenda delle frecce">
               <li class="flex items-center gap-2"><svg width="34" height="10" viewBox="0 0 34 10" aria-hidden="true"><line x1="1" y1="5" x2="27" y2="5" stroke="#7c8799" stroke-width="1.5"/><path d="M26 1 33 5 26 9z" fill="#7c8799"/></svg>Segnale in un solo verso</li>
@@ -730,47 +734,29 @@
       var live = localStorage.getItem('tm-schema-live') !== 'off';
 
       function linksOf(el) { return el.getAttribute('data-links').split(' '); }
-      var panel = document.getElementById('schema-panel');
-      var pop = document.getElementById('schema-pop');
-      // put the pop-up next to the lit group (below, above, right, left) where it covers nothing lit
-      function showPop(block) {
-        var texts = block.querySelectorAll('text');
-        pop.children[0].textContent = block.getAttribute('aria-label');
-        pop.children[1].textContent = texts[1] ? texts[1].textContent : ''; // the block subtitle
-        pop.children[2].textContent = block.getAttribute('data-desc');
-        var pr = panel.getBoundingClientRect();
-        var lit = items.filter(function (el) { return el.classList.contains('is-hot'); }).map(function (el) {
-          var b = el.getBoundingClientRect();
-          return { l: b.left - pr.left - 4, t: b.top - pr.top - 4, r: b.right - pr.left + 4, b: b.bottom - pr.top + 4 };
-        });
-        var u = lit.reduce(function (a, c) {
-          return { l: Math.min(a.l, c.l), t: Math.min(a.t, c.t), r: Math.max(a.r, c.r), b: Math.max(a.b, c.b) };
-        });
-        var br = block.getBoundingClientRect();
-        var cx = br.left - pr.left + br.width / 2, cy = br.top - pr.top + br.height / 2;
-        var w = pop.offsetWidth, h = pop.offsetHeight, gap = 10, pad = 8;
-        function clampX(x) { return Math.max(pad, Math.min(x, pr.width - w - pad)); }
-        function clampY(y) { return Math.max(pad, Math.min(y, pr.height - h - pad)); }
-        var spots = [
-          { x: clampX(cx - w / 2), y: u.b + gap },
-          { x: clampX(cx - w / 2), y: u.t - h - gap },
-          { x: u.r + gap, y: clampY(cy - h / 2) },
-          { x: u.l - w - gap, y: clampY(cy - h / 2) }
-        ];
-        function cost(p) {
-          var out = Math.max(0, pad - p.x) + Math.max(0, p.x + w - (pr.width - pad)) + Math.max(0, pad - p.y) + Math.max(0, p.y + h - (pr.height - pad));
-          var hit = 0;
-          lit.forEach(function (c) {
-            var ox = Math.min(p.x + w, c.r) - Math.max(p.x, c.l), oy = Math.min(p.y + h, c.b) - Math.max(p.y, c.t);
-            if (ox > 0 && oy > 0) hit += ox * oy;
-          });
-          return out * 1000 + hit;
-        }
-        var best = spots[0];
-        spots.forEach(function (p) { if (cost(p) < cost(best)) best = p; });
-        pop.style.left = Math.round(best.x) + 'px';
-        pop.style.top = Math.round(best.y) + 'px';
-        pop.classList.add('is-shown');
+      var info = document.getElementById('schema-info');
+      // one text per function (keyed by the block's links): what happens and how it is wired
+      var FUNCS = {
+        'pulse': ['Battito cardiaco', "Il sensore ottico B29 (PPG) manda un segnale analogico su RB3/AN3. ADC1 lo legge ogni 20 ms e il firmware conta i battiti per ricavare i BPM."],
+        'temp': ['Temperatura della pelle', "Il B31 è un NTC da 10 kΩ collegato a RB5/AN5. ADC1 legge la tensione e la formula Beta la converte in °C."],
+        'pulse temp': ['Lettura analogica', "ADC1 a 10 bit, in modo manuale, legge a turno AN3 (battito, RB3) e AN5 (temperatura, RB5) a ogni tick di 20 ms."],
+        'accel': ['Rilevamento del movimento', "L'MMA8652FC sulla scheda comunica con I2C1 a 100 kHz su RG2 (SCL) e RG3 (SDA), indirizzo 0x1D. Se la variazione X+Y+Z supera 150 lo stato diventa Movimento."],
+        'timer': ['Ritmo del sistema', "Timer1 genera un interrupt ogni 20 ms. A ogni tick main.c legge i sensori, aggiorna BPM e stato, salva in Flash durante il test e invia una riga al PC. Il Core Timer serve per i ritardi in µs e ms."],
+        'uart': ['Comunicazione con il PC', "UART4 a 115200 baud 8N1 su RF12 (TX) e RF13 (RX). Ogni 20 ms invia ADC,BPM,TEMP,STATO e riceve i comandi S, P, R, D, E. La web app li legge con Web Serial in Chrome o Edge."],
+        'spi': ['Salvataggio in Flash', "SPI1 master a 1,25 MHz, modo 0, con SCK su RF6, MOSI su RF2, MISO su RF7 e CS su RF8 gestito a mano. Nella S25FL132K ogni campione occupa 4 byte, fino a 1200 campioni (24 s di test)."],
+        'pmp': ['Display LCD', "La PMP in master mode 1 a 8 bit usa RE0–RE7 per i dati, RB15 per RS, RD4 per E e RD5 per R/W. Ogni 300 ms scrive lo stato sulla prima riga e BPM e temperatura sulla seconda."],
+        'oc': ['Suono', "OC1 genera un PWM al 50 % con Timer3 (OCTSEL = 1) e lo manda all'altoparlante su RB14. Il beep suona all'accensione, all'inizio e alla fine della calibrazione e all'avvio del test."],
+        'gpio': ['Colore dello stato', "RD2, RD12 e RD3 accendono il rosso, il verde e il blu del LED RGB LD8. Blu calibrazione, ciano pronto, verde calmo, rosso stress, giallo movimento."]
+      };
+      var HINT = 'Passa sopra un blocco per vedere cosa succede e come è collegato.';
+      function showInfo(key) {
+        var f = FUNCS[key];
+        info.classList.toggle('is-idle', !f);
+        info.innerHTML = '';
+        if (!f) { info.textContent = HINT; return; }
+        var b = document.createElement('b'); b.textContent = f[0];
+        info.appendChild(b);
+        info.appendChild(document.createTextNode(f[1]));
       }
       function light(from) {
         var want = linksOf(from);
@@ -780,11 +766,11 @@
           el.classList.toggle('is-hot', linksOf(el).some(function (l) { return want.indexOf(l) !== -1; }));
         });
         svg.classList.add('is-hovering');
-        if (block) showPop(block); else pop.classList.remove('is-shown'); // after the lit set is known
+        showInfo(block ? block.getAttribute('data-links') : null);
       }
       function clear() {
         items.forEach(function (el) { el.classList.remove('is-hot', 'is-current'); });
-        pop.classList.remove('is-shown');
+        showInfo(null);
         svg.classList.remove('is-hovering');
       }
       function apply() {
