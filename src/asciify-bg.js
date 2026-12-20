@@ -62,12 +62,6 @@ import { background, swell } from 'asciify-engine/kit';
         cpuFallback: true,
       });
 
-      // hide the fallback image only once a canvas is really drawn
-      requestAnimationFrame(() => requestAnimationFrame(() => {
-        const c = hostEl.querySelector('canvas');
-        if (c && c.width > 0 && c.height > 0) hostEl.classList.add('bg-live');
-      }));
-
       window.addEventListener('pointermove', forwardPointerMove, { passive: true });
       window.addEventListener('pointerdown', forwardPointerDown, { passive: true });
       document.addEventListener('pointerleave', forwardPointerLeave);
@@ -121,7 +115,6 @@ import { background, swell } from 'asciify-engine/kit';
       // Ignore cleanup errors
     }
     bg = null;
-    if (hostEl) hostEl.classList.remove('bg-live');
   }
 
   if (document.readyState === 'loading') {
