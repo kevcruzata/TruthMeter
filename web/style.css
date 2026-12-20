@@ -1219,3 +1219,19 @@ body.is-transitioning {
 canvas.is-dragging {
   cursor: grabbing !important;
 }
+
+/* tour card hierarchy: title, short rule, text, then a line above the controls */
+.walkthrough-title::after {
+  content: '';
+  display: block;
+  width: 40px;
+  height: 3px;
+  margin: 10px 0 12px;
+  border-radius: 999px;
+  background: #3a404b;
+}
+
+.walkthrough-foot {
+  padding-top: 16px;
+  border-top: 1px solid rgba(148, 163, 184, 0.14);
+}
