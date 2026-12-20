@@ -169,12 +169,12 @@
     .hw-wire-gnd { stroke: #64748b; }
     .hw-wire-sig { stroke: #facc15; }
     .hw-pin-dot { opacity: 0; transform-origin: center; transform-box: fill-box; }
-    .guide-slide.is-active .hw-wire-1 { animation: hw-draw-1 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.15s forwards; }
-    .guide-slide.is-active .hw-wire-2 { animation: hw-draw-2 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.75s forwards; }
-    .guide-slide.is-active .hw-wire-3 { animation: hw-draw-3 1.0s cubic-bezier(0.22, 1, 0.36, 1) 1.35s forwards; }
-    .guide-slide.is-active .hw-dot-1 { animation: hw-dot 0.35s ease 0.15s forwards; }
-    .guide-slide.is-active .hw-dot-2 { animation: hw-dot 0.35s ease 0.75s forwards; }
-    .guide-slide.is-active .hw-dot-3 { animation: hw-dot 0.35s ease 1.35s forwards; }
+    .guide.is-inview .guide-slide.is-active .hw-wire-1 { animation: hw-draw-1 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.15s forwards; }
+    .guide.is-inview .guide-slide.is-active .hw-wire-2 { animation: hw-draw-2 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.75s forwards; }
+    .guide.is-inview .guide-slide.is-active .hw-wire-3 { animation: hw-draw-3 1.0s cubic-bezier(0.22, 1, 0.36, 1) 1.35s forwards; }
+    .guide.is-inview .guide-slide.is-active .hw-dot-1 { animation: hw-dot 0.35s ease 0.15s forwards; }
+    .guide.is-inview .guide-slide.is-active .hw-dot-2 { animation: hw-dot 0.35s ease 0.75s forwards; }
+    .guide.is-inview .guide-slide.is-active .hw-dot-3 { animation: hw-dot 0.35s ease 1.35s forwards; }
     @keyframes hw-draw-1 { from { stroke-dashoffset: 1000; } to { stroke-dashoffset: 0; } }
     @keyframes hw-draw-2 { from { stroke-dashoffset: 1000; } to { stroke-dashoffset: 0; } }
     @keyframes hw-draw-3 { from { stroke-dashoffset: 1000; } to { stroke-dashoffset: 0; } }
@@ -1777,6 +1777,19 @@
         if (e.key === 'ArrowRight') { go(cur + 1); e.preventDefault(); }
         if (e.key === 'ArrowLeft') { go(cur - 1); e.preventDefault(); }
       });
+      if ('IntersectionObserver' in window) {
+        var guideObs = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (!entry.isIntersecting) return;
+            root.classList.add('is-inview');
+            drawWiring();
+            guideObs.disconnect();
+          });
+        }, { threshold: 0.35 });
+        guideObs.observe(root);
+      } else {
+        root.classList.add('is-inview');
+      }
       go(0);
     })();
 

@@ -1409,6 +1409,7 @@
     ];
 
     function hasSeenWalkthrough() {
+      if (/[?&]guide=[4-7](?:&|$)/.test(global.location.search)) return true;
       if (state.walkthrough.seen) return true;
       try {
         return Boolean(global.sessionStorage && global.sessionStorage.getItem(WALKTHROUGH_STORAGE_KEY) === '1');
