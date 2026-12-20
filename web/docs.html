@@ -119,6 +119,25 @@
       .schema-svg .sb text, .schema-svg text[data-links] { transition: none; }
       .schema-switch, .schema-switch > span { transition: none; }
     }
+    /* section 1: board + sensors figure; text follows its outline */
+    .app-flow { display: flow-root; }
+    .app-figure { position: relative; width: 420px; height: 470px; margin: 8px auto 0; zoom: 0.78; }
+    .app-board { position: absolute; right: 0; bottom: 0; width: 340px; height: auto; filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.6)); }
+    .app-sensor { position: absolute; height: auto; filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.65)); }
+    .app-sensor-bpm { width: 100px; top: -64px; right: -56px; transform: rotate(-8deg); }
+    .app-sensor-temp { width: 120px; top: 40px; left: 150px; transform: rotate(6deg); }
+    .app-wires { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+    .app-wires path { fill: none; stroke-linecap: round; }
+    .app-wires .wire-shadow { stroke: rgba(0, 0, 0, 0.55); stroke-width: 7; }
+    .app-wires .wire { stroke-width: 3.5; }
+    .app-wires .wire-bpm { stroke: #f87171; }
+    .app-wires .wire-temp { stroke: #fbbf24; }
+    .app-card { overflow: visible !important; } /* the sensors may stick out of the card */
+    @media (max-width: 639px) { .app-figure { left: -56px; } } /* phones: shift left so the B29 stays on screen, wires stay attached */
+    @media (min-width: 1024px) {
+      .app-figure { float: right; zoom: 1; margin: 0 0 8px 24px;
+        shape-outside: polygon(120px 0, 100% 0, 100% 100%, 64px 100%, 64px 128px, 120px 128px); shape-margin: 14px; }
+    }
   </style>
   <script>
     // turn the slide-in on only with motion allowed
@@ -160,9 +179,22 @@
         <section id="applicazione" class="doc-section doc-anim" style="--tab:#a3e635">
           <div class="doc-stack-inner">
           <h2 class="doc-tab font-display">1. L'applicazione</h2>
-          <div class="doc-card liquid-glass rounded-3xl p-6 sm:p-8">
-          <div class="mt-4 max-w-[68ch] space-y-4 text-base leading-[1.45] text-slate-300">
-            <p>
+          <div class="doc-card app-card liquid-glass rounded-3xl p-6 sm:p-8">
+          <div class="app-flow space-y-4 text-base leading-[1.45] text-slate-300">
+            <!-- board with the two sensors wired to it; the text wraps around its outline -->
+            <figure class="app-figure" aria-label="La scheda Basys MX3 con il sensore di battito B29 e il sensore di temperatura B31 collegati">
+              <img class="app-board" src="img/board.webp" width="340" height="327" alt="Scheda Digilent Basys MX3" loading="lazy" decoding="async">
+              <svg class="app-wires" viewBox="0 0 420 470" aria-hidden="true">
+                <path class="wire-shadow" d="M378 27 C 318 54, 352 212, 386 268"/>
+                <path class="wire wire-bpm" d="M378 27 C 318 54, 352 212, 386 268"/>
+                <path class="wire-shadow" d="M152 72 C 112 98, 150 150, 300 148 S 392 214, 396 268"/>
+                <path class="wire wire-temp" d="M152 72 C 112 98, 150 150, 300 148 S 392 214, 396 268"/>
+                <circle cx="386" cy="268" r="3.5" fill="#f87171"/><circle cx="396" cy="268" r="3.5" fill="#fbbf24"/>
+              </svg>
+              <img class="app-sensor app-sensor-bpm" src="img/sensor_bpm.webp" width="100" height="115" alt="Sensore di battito B29" loading="lazy" decoding="async">
+              <img class="app-sensor app-sensor-temp" src="img/sensor_temp.webp" width="120" height="57" alt="Sensore di temperatura B31" loading="lazy" decoding="async">
+            </figure>
+            <p class="max-w-[68ch]">
               Sotto stress il cuore accelera e le mani si raffreddano. TruthMeter misura questi due segnali mentre la persona risponde
               alle domande e li confronta con i suoi valori a riposo.
             </p>
