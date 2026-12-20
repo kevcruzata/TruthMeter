@@ -67,8 +67,8 @@
     .sec-link:focus-visible, .sec-bar-home:focus-visible { outline: 2px solid #60a5fa; outline-offset: 2px; }
     @media (prefers-reduced-motion: reduce) { .sec-bar, .sec-bar::before, .sec-ind, .sec-link { transition: none; } }
     /* focus: the card being read stays bright with a deep shadow; the others step back */
-    .doc-stack-inner { transition: opacity 0.4s ease, filter 0.4s ease; }
-    .doc-stack.has-focus .doc-section:not(.is-current) .doc-stack-inner { opacity: 0.32; filter: saturate(0.5); }
+    .doc-stack-inner { transition: filter 0.4s ease; }
+    .doc-stack.has-focus .doc-section:not(.is-current) .doc-stack-inner { filter: brightness(0.28) saturate(0.4); }
     .doc-stack .doc-section.is-current .doc-card { box-shadow: 0 40px 90px -24px rgba(0, 0, 0, 0.95), 0 12px 32px -12px rgba(0, 0, 0, 0.7); }
     .doc-card { transition: box-shadow 0.4s ease; }
     @media (prefers-reduced-motion: reduce) { .doc-stack-inner, .doc-card { transition: none; } }
@@ -1041,8 +1041,9 @@
         var show = title.getBoundingClientRect().bottom < 0 && (!end || end.getBoundingClientRect().top > window.innerHeight * 0.5);
         bar.classList.toggle('is-visible', show);
         if (show) bar.removeAttribute('inert'); else bar.setAttribute('inert', '');
-        // the card whose top passed a line a third down the screen
-        var line = window.innerHeight * 0.33, active = null, activeSec = null;
+        // the card whose top passed a line a bit above the middle of the screen: the next card takes over
+        // as soon as it fills the lower part of the screen
+        var line = window.innerHeight * 0.6, active = null, activeSec = null;
         secs.forEach(function (sec, i) { if (sec && sec.getBoundingClientRect().top < line) { active = links[i]; activeSec = sec; } });
         // focus on the card being read (card 1 counts as current at the top of the page)
         if (!activeSec) activeSec = secs[0];
