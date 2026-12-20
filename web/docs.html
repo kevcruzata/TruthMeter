@@ -66,6 +66,12 @@
     .sec-link[aria-current="true"] { color: #0b0d10; background: transparent; transition-delay: 0.2s; } /* turns dark when the colour arrives */
     .sec-link:focus-visible, .sec-bar-home:focus-visible { outline: 2px solid #60a5fa; outline-offset: 2px; }
     @media (prefers-reduced-motion: reduce) { .sec-bar, .sec-bar::before, .sec-ind, .sec-link { transition: none; } }
+    /* focus: the card being read stays bright with a deep shadow; the others step back */
+    .doc-stack-inner { transition: opacity 0.4s ease, filter 0.4s ease; }
+    .doc-stack.has-focus .doc-section:not(.is-current) .doc-stack-inner { opacity: 0.32; filter: saturate(0.5); }
+    .doc-stack .doc-section.is-current .doc-card { box-shadow: 0 40px 90px -24px rgba(0, 0, 0, 0.95), 0 12px 32px -12px rgba(0, 0, 0, 0.7); }
+    .doc-card { transition: box-shadow 0.4s ease; }
+    @media (prefers-reduced-motion: reduce) { .doc-stack-inner, .doc-card { transition: none; } }
     /* back-to-top: green pill */
     .to-top-green { background: linear-gradient(180deg, #17663a 0%, #0e4026 100%); color: #ffffff; box-shadow: 0 8px 18px -6px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -2px 3px rgba(0, 0, 0, 0.4); }
     .to-top-green:hover { background: linear-gradient(180deg, #1c7a46 0%, #114a2c 100%); }
@@ -1011,6 +1017,7 @@
       if (!bar) return;
       var title = document.querySelector('h1');
       var end = document.getElementById('doc-end');
+      var stack = document.querySelector('.doc-stack');
       var links = Array.prototype.slice.call(bar.querySelectorAll('.sec-link'));
       var secs = links.map(function (a) { return document.querySelector(a.getAttribute('href')); });
       var current = null, queued = false;
@@ -1035,8 +1042,12 @@
         bar.classList.toggle('is-visible', show);
         if (show) bar.removeAttribute('inert'); else bar.setAttribute('inert', '');
         // the card whose top passed a line a third down the screen
-        var line = window.innerHeight * 0.33, active = null;
-        secs.forEach(function (sec, i) { if (sec && sec.getBoundingClientRect().top < line) active = links[i]; });
+        var line = window.innerHeight * 0.33, active = null, activeSec = null;
+        secs.forEach(function (sec, i) { if (sec && sec.getBoundingClientRect().top < line) { active = links[i]; activeSec = sec; } });
+        // focus on the card being read (card 1 counts as current at the top of the page)
+        if (!activeSec) activeSec = secs[0];
+        secs.forEach(function (sec) { sec.classList.toggle('is-current', sec === activeSec); });
+        stack.classList.toggle('has-focus', !(end && end.getBoundingClientRect().top < window.innerHeight * 0.5));
         if (active !== current) {
           if (current) current.removeAttribute('aria-current');
           if (active) {
