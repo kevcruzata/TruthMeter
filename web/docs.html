@@ -127,7 +127,7 @@
     /* section 1: board tilted and cut by the card corner, sensors wired to its top; text follows the board edge */
     .app-card { position: relative; overflow: visible !important; } /* the sensors may stick out of the card */
     .app-flow { position: relative; z-index: 1; display: flow-root; }
-    .app-board-clip, .app-overlay { display: none; }
+    .app-board-clip, .app-overlay, .app-wires-under { display: none; }
     @media (min-width: 1024px) {
       .app-board-clip { display: block; position: absolute; inset: 0; z-index: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
       /* soft shade over the corner, as if the board slides under the card edge */
@@ -136,13 +136,16 @@
       .app-board { width: 100%; height: 100%; filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.6)); }
       .app-anchor, .app-corner { position: absolute; width: 0; height: 0; }
       .app-spacer { float: right; width: 0; height: 0; }
+      .app-wires-under { display: block; position: absolute; inset: 0; z-index: 0; pointer-events: none; }
       .app-overlay { display: block; position: absolute; inset: 0; z-index: 2; pointer-events: none; }
       .app-wires { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
       .app-wires path { fill: none; stroke-linecap: round; }
       .app-wires .wire-shadow { stroke: rgba(0, 0, 0, 0.55); stroke-width: 7; }
       .app-wires .wire { stroke-width: 3.5; }
-      .app-wires .wire-bpm { stroke: #f87171; }
-      .app-wires .wire-temp { stroke: #fbbf24; }
+      .app-wires .wire-vcc { stroke: #ef4444; } /* 3V3 red, GND dark, analog signal yellow */
+      .app-wires .wire-gnd { stroke: #3f4a5c; }
+      .app-wires .wire-sig { stroke: #facc15; }
+      .app-wires .wire-plug { fill: #e2e8f0; stroke-width: 2; } /* the plug on the board pin */
       .app-wires .wire-hit { stroke: transparent; stroke-width: 22; pointer-events: stroke; cursor: grab; }
       .app-sensor { position: absolute; height: auto; pointer-events: auto; cursor: grab; touch-action: none; user-select: none; filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.65)); transition: filter 0.18s ease; }
       .app-sensor:hover { filter: drop-shadow(0 20px 24px rgba(0, 0, 0, 0.7)) brightness(1.08); }
@@ -199,22 +202,23 @@
           <h2 class="doc-tab font-display">1. L'applicazione</h2>
           <div class="doc-card app-card liquid-glass rounded-3xl p-6 sm:p-8">
           <!-- board tilted 45° and cut by the card corner; sensors and wires on top (drag the sensors) -->
+          <svg class="app-wires app-wires-under" aria-hidden="true"></svg>
           <div class="app-board-clip" aria-hidden="true">
             <div class="app-board-wrap">
               <img class="app-board" src="img/board.webp" width="360" height="346" alt="" decoding="async">
-              <span class="app-anchor" data-anchor="bpm" style="left:44%;top:3%"></span>
-              <span class="app-anchor" data-anchor="temp" style="left:56%;top:3%"></span>
+              <!-- B29 power on PMOD A (GND, 3V3), B31 power on the I2C header (GND, 3V3); analog outputs go under the board -->
+              <span class="app-anchor" data-anchor="bpm-gnd" style="left:84.3%;top:47.5%"></span>
+              <span class="app-anchor" data-anchor="bpm-vcc" style="left:84.3%;top:49.6%"></span>
+              <span class="app-anchor" data-anchor="bpm-sig" style="left:66%;top:14%"></span>
+              <span class="app-anchor" data-anchor="temp-gnd" style="left:29.2%;top:32.4%"></span>
+              <span class="app-anchor" data-anchor="temp-vcc" style="left:29.2%;top:34.5%"></span>
+              <span class="app-anchor" data-anchor="temp-sig" style="left:44%;top:14%"></span>
               <span class="app-corner" style="left:0;top:0"></span><span class="app-corner" style="left:100%;top:0"></span>
               <span class="app-corner" style="left:100%;top:100%"></span><span class="app-corner" style="left:0;top:100%"></span>
             </div>
           </div>
           <div class="app-overlay">
-            <svg class="app-wires" aria-hidden="true">
-              <path class="wire-shadow" data-wire="bpm"/><path class="wire wire-bpm" data-wire="bpm"/>
-              <path class="wire-shadow" data-wire="temp"/><path class="wire wire-temp" data-wire="temp"/>
-              <path class="wire-hit" data-hit="bpm"/><path class="wire-hit" data-hit="temp"/>
-              <circle class="wire-plug" data-plug="bpm" r="4" fill="#f87171"/><circle class="wire-plug" data-plug="temp" r="4" fill="#fbbf24"/>
-            </svg>
+            <svg class="app-wires app-wires-over" aria-hidden="true"></svg>
             <img class="app-sensor app-sensor-bpm" data-sensor="bpm" src="img/sensor_bpm.webp" width="124" height="143" alt="Sensore di battito B29, collegato alla scheda Basys MX3" draggable="false" decoding="async">
             <p class="app-hint" aria-hidden="true"><span>Trascina e lancia i sensori</span><svg viewBox="0 0 34 54" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="3 3.5"><path d="M2 6 C 18 4, 30 18, 30 51"/></svg></p>
             <img class="app-sensor app-sensor-temp" data-sensor="temp" src="img/sensor_temp.webp" width="90" height="43" alt="Sensore di temperatura B31, collegato alla scheda Basys MX3" draggable="false" decoding="async">
@@ -877,15 +881,28 @@
       var spacer = card.querySelector('.app-spacer');
       var still = window.matchMedia('(prefers-reduced-motion: reduce)');
       var wide = window.matchMedia('(min-width: 1024px)');
-      // where the pins are on each sensor image (fractions of its size) and the base tilt
-      var PIN = { bpm: [0.04, 0.8], temp: [0.03, 0.45] };
+      // each sensor pin (fraction of its image) and its wire: power on top of the board, analog output under it
+      var LEADS = {
+        bpm: [{ role: 'vcc', pin: [0.025, 0.688] }, { role: 'gnd', pin: [0.025, 0.741] }, { role: 'sig', pin: [0.025, 0.797], under: true }],
+        temp: [{ role: 'vcc', pin: [0.13, 0.266] }, { role: 'gnd', pin: [0.13, 0.46] }, { role: 'sig', pin: [0.13, 0.653], under: true }]
+      };
       var TILT = { bpm: -8, temp: 6 };
+      var NS = 'http://www.w3.org/2000/svg';
+      var over = card.querySelector('.app-wires-over'), under = card.querySelector('.app-wires-under');
+      function el(parent, tag, cls) { var e = document.createElementNS(NS, tag); e.setAttribute('class', cls); parent.appendChild(e); return e; }
       var wires = {};
       ['bpm', 'temp'].forEach(function (k) {
-        wires[k] = { k: k, img: card.querySelector('[data-sensor="' + k + '"]'), dx: 0, dy: 0,
+        var w = wires[k] = { k: k, img: card.querySelector('[data-sensor="' + k + '"]'), dx: 0, dy: 0,
           sx: 0, sy: 0, vx: 0, vy: 0, // sag offset of the cable and its speed
-          paths: card.querySelectorAll('[data-wire="' + k + '"]'), hit: card.querySelector('[data-hit="' + k + '"]'),
-          plug: card.querySelector('[data-plug="' + k + '"]'), anchor: card.querySelector('[data-anchor="' + k + '"]') };
+          leads: [], hits: [] };
+        LEADS[k].forEach(function (l, i) {
+          var svg = l.under ? under : over;
+          var lead = { pin: l.pin, i: i, anchor: card.querySelector('[data-anchor="' + k + '-' + l.role + '"]'),
+            paths: [el(svg, 'path', 'wire-shadow'), el(svg, 'path', 'wire wire-' + l.role)] };
+          if (!l.under) { lead.plug = el(over, 'circle', 'wire-plug wire-' + l.role); lead.plug.setAttribute('r', '3'); }
+          lead.hit = el(over, 'path', 'wire-hit');
+          w.leads.push(lead); w.hits.push(lead.hit);
+        });
       });
       var running = false;
       var hint = card.querySelector('.app-hint');
@@ -895,23 +912,26 @@
         var sc = o.width / overlay.offsetWidth || 1; // undo the card's scale (slide-in, stacking)
         return { x: (r.left - o.left) / sc, y: (r.top - o.top) / sc, w: r.width / sc, h: r.height / sc };
       }
-      function pinOf(w) {
+      function pinOf(w, pin) {
         // pin point of the sensor, rotated with the image
         var img = w.img, cx = img.offsetLeft + img.offsetWidth / 2 + w.dx, cy = img.offsetTop + img.offsetHeight / 2 + w.dy;
-        var px = (PIN[w.k][0] - 0.5) * img.offsetWidth, py = (PIN[w.k][1] - 0.5) * img.offsetHeight;
+        var px = (pin[0] - 0.5) * img.offsetWidth, py = (pin[1] - 0.5) * img.offsetHeight;
         var a = TILT[w.k] * Math.PI / 180;
         return { x: cx + px * Math.cos(a) - py * Math.sin(a), y: cy + px * Math.sin(a) + py * Math.cos(a) };
       }
       function draw() {
         Object.keys(wires).forEach(function (k) {
-          var w = wires[k], a = pinOf(w), b = local(w.anchor);
-          var len = Math.hypot(b.x - a.x, b.y - a.y), sag = Math.min(90, len * 0.35);
-          var d = 'M' + a.x + ' ' + a.y +
-            ' C ' + (a.x - 60 + w.sx) + ' ' + (a.y + 20 + sag + w.sy) + ', ' +
-            (b.x - 30 + w.sx * 0.6) + ' ' + (b.y - 70 + w.sy * 0.6) + ', ' + b.x + ' ' + b.y;
-          w.paths.forEach(function (p) { p.setAttribute('d', d); });
-          w.hit.setAttribute('d', d);
-          w.plug.setAttribute('cx', b.x); w.plug.setAttribute('cy', b.y);
+          var w = wires[k];
+          w.leads.forEach(function (l) {
+            var a = pinOf(w, l.pin), b = local(l.anchor), o = l.i * 7; // small spread so the three wires run side by side
+            var len = Math.hypot(b.x - a.x, b.y - a.y), sag = Math.min(90, len * 0.35);
+            var d = 'M' + a.x + ' ' + a.y +
+              ' C ' + (a.x - 60 - o + w.sx) + ' ' + (a.y + 20 + sag + o + w.sy) + ', ' +
+              (b.x - 30 + w.sx * 0.6) + ' ' + (b.y - 70 + w.sy * 0.6) + ', ' + b.x + ' ' + b.y;
+            l.paths.forEach(function (p) { p.setAttribute('d', d); });
+            l.hit.setAttribute('d', d);
+            if (l.plug) { l.plug.setAttribute('cx', b.x); l.plug.setAttribute('cy', b.y); }
+          });
           w.img.style.transform = 'translate(' + w.dx + 'px,' + w.dy + 'px) rotate(' + TILT[k] + 'deg)';
         });
       }
@@ -965,7 +985,7 @@
 
       Object.keys(wires).forEach(function (k) {
         var w = wires[k], drag = null;
-        w.hit.addEventListener('pointerenter', function () { kick(w, (Math.random() - 0.5) * 14, 6 + Math.random() * 6); });
+        w.hits.forEach(function (h) { h.addEventListener('pointerenter', function () { kick(w, (Math.random() - 0.5) * 14, 6 + Math.random() * 6); }); });
         w.img.addEventListener('pointerenter', function () { kick(w, (Math.random() - 0.5) * 8, 4); });
         var fly = 0, mx = 0, my = 0, last = null;
         w.img.addEventListener('pointerdown', function (e) {
