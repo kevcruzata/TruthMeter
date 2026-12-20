@@ -886,7 +886,7 @@
         bpm: [{ role: 'vcc', pin: [0.025, 0.688] }, { role: 'gnd', pin: [0.025, 0.741] }, { role: 'sig', pin: [0.025, 0.797], under: true }],
         temp: [{ role: 'vcc', pin: [0.13, 0.266] }, { role: 'gnd', pin: [0.13, 0.46] }, { role: 'sig', pin: [0.13, 0.653], under: true }]
       };
-      var TILT = { bpm: -8, temp: 6 };
+      var TILT = { bpm: -62, temp: -70 }; // turned so the pins point down towards the board
       var NS = 'http://www.w3.org/2000/svg';
       var over = card.querySelector('.app-wires-over'), under = card.querySelector('.app-wires-under');
       function el(parent, tag, cls) { var e = document.createElementNS(NS, tag); e.setAttribute('class', cls); parent.appendChild(e); return e; }
@@ -924,9 +924,11 @@
           var w = wires[k];
           w.leads.forEach(function (l) {
             var a = pinOf(w, l.pin), b = local(l.anchor), o = l.i * 7; // small spread so the three wires run side by side
-            var len = Math.hypot(b.x - a.x, b.y - a.y), sag = Math.min(90, len * 0.35);
+            var len = Math.hypot(b.x - a.x, b.y - a.y), sag = Math.min(70, len * 0.25);
+            // the wire leaves the pin straight along it, then hangs down to the board
+            var t = TILT[k] * Math.PI / 180, ux = -Math.cos(t), uy = -Math.sin(t), reach = 50 + o;
             var d = 'M' + a.x + ' ' + a.y +
-              ' C ' + (a.x - 60 - o + w.sx) + ' ' + (a.y + 20 + sag + o + w.sy) + ', ' +
+              ' C ' + (a.x + ux * reach + w.sx) + ' ' + (a.y + uy * reach + sag * 0.5 + w.sy) + ', ' +
               (b.x - 30 + w.sx * 0.6) + ' ' + (b.y - 70 + w.sy * 0.6) + ', ' + b.x + ' ' + b.y;
             l.paths.forEach(function (p) { p.setAttribute('d', d); });
             l.hit.setAttribute('d', d);
