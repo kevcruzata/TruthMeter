@@ -894,6 +894,20 @@
           w.img.style.transform = 'translate(' + w.dx + 'px,' + w.dy + 'px) rotate(' + TILT[k] + 'deg)';
         });
       }
+      // push a sensor back inside the window; says which sides it touched
+      function keepIn(w) {
+        var tf = function () { w.img.style.transform = 'translate(' + w.dx + 'px,' + w.dy + 'px) rotate(' + TILT[w.k] + 'deg)'; };
+        tf(); // measure where the sensor is going, not where it was
+        var o = overlay.getBoundingClientRect(), sc = o.width / overlay.offsetWidth || 1;
+        var r = w.img.getBoundingClientRect(), pad = 8, hit = { x: false, y: false };
+        var vw = document.documentElement.clientWidth, vh = window.innerHeight;
+        if (r.left < pad) { w.dx += (pad - r.left) / sc; hit.x = true; }
+        else if (r.right > vw - pad) { w.dx -= (r.right - vw + pad) / sc; hit.x = true; }
+        if (r.top < pad) { w.dy += (pad - r.top) / sc; hit.y = true; }
+        else if (r.bottom > vh - pad) { w.dy -= (r.bottom - vh + pad) / sc; hit.y = true; }
+        if (hit.x || hit.y) tf();
+        return hit;
+      }
       // spring that pulls the cable back to rest
       function step() {
         var moving = false;
@@ -932,17 +946,38 @@
         var w = wires[k], drag = null;
         w.hit.addEventListener('pointerenter', function () { kick(w, (Math.random() - 0.5) * 14, 6 + Math.random() * 6); });
         w.img.addEventListener('pointerenter', function () { kick(w, (Math.random() - 0.5) * 8, 4); });
+        var fly = 0, mx = 0, my = 0, last = null;
         w.img.addEventListener('pointerdown', function (e) {
+          cancelAnimationFrame(fly); mx = my = 0;
           drag = { x: e.clientX, y: e.clientY, dx: w.dx, dy: w.dy };
+          last = { x: e.clientX, y: e.clientY, t: e.timeStamp };
           w.img.setPointerCapture(e.pointerId); w.img.classList.add('is-dragging');
         });
         w.img.addEventListener('pointermove', function (e) {
           if (!drag) return;
           var ndx = drag.dx + e.clientX - drag.x, ndy = drag.dy + e.clientY - drag.y;
           kick(w, -(ndx - w.dx) * 0.35, -(ndy - w.dy) * 0.35); // the cable lags behind the sensor
-          w.dx = ndx; w.dy = ndy; draw();
+          // throw speed in px per frame, smoothed over the last moves
+          var dt = Math.max(1, e.timeStamp - last.t) / 16.7;
+          mx = mx * 0.5 + (e.clientX - last.x) / dt * 0.5; my = my * 0.5 + (e.clientY - last.y) / dt * 0.5;
+          last = { x: e.clientX, y: e.clientY, t: e.timeStamp };
+          w.dx = ndx; w.dy = ndy; keepIn(w); draw();
         });
-        function end() { drag = null; w.img.classList.remove('is-dragging'); }
+        // after a throw the sensor glides, bounces off the screen edges and slows down
+        function glide() {
+          w.dx += mx; w.dy += my;
+          var hit = keepIn(w);
+          if (hit.x) mx = -mx * 0.6;
+          if (hit.y) my = -my * 0.6;
+          if (hit.x || hit.y) kick(w, mx * 0.8, my * 0.8);
+          mx *= 0.94; my *= 0.94;
+          draw();
+          if (Math.abs(mx) + Math.abs(my) > 0.3) fly = requestAnimationFrame(glide);
+        }
+        function end() {
+          if (drag && !still.matches && last && performance.now() - last.t < 80) fly = requestAnimationFrame(glide);
+          drag = null; w.img.classList.remove('is-dragging');
+        }
         w.img.addEventListener('pointerup', end);
         w.img.addEventListener('pointercancel', end);
       });
