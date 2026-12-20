@@ -85,7 +85,10 @@
     .schema-svg.is-live .sb.is-hot rect[fill="#1a2440"] { fill: #24345f; }
     .schema-svg.is-live .sb.is-current { transform: scale(1.06); }
     .schema-scroll:focus, .schema-svg:focus, .schema-svg .sb:focus { outline: none; }
-    .schema-info { min-height: calc(1.45em * 2 + 12px); }
+    /* floating description next to the active block */
+    .schema-pop { position: absolute; z-index: 5; left: 0; top: 0; width: max-content; max-width: min(300px, calc(100% - 16px)); padding: 10px 12px; border-radius: 12px; background: #1c1f25; color: #cbd5e1; font-size: 13px; line-height: 1.45; box-shadow: 0 14px 30px -8px rgba(0, 0, 0, 0.85), 0 3px 8px -2px rgba(0, 0, 0, 0.5); opacity: 0; transform: translateY(4px); pointer-events: none; transition: opacity 0.16s ease, transform 0.16s ease; }
+    .schema-pop.is-shown { opacity: 1; transform: none; }
+    .schema-pop strong { display: block; margin-bottom: 2px; color: #ffffff; font-weight: 600; }
     /* interactive mode keeps it clean: block subtitles and pin labels appear only on the lit links */
     .schema-svg .sb text, .schema-svg text[data-links] { transition: opacity 0.18s ease, transform 0.18s ease; }
     .schema-svg.is-live .sb:not(.is-hot) text:nth-of-type(2) { opacity: 0; }
@@ -103,7 +106,7 @@
     @media (prefers-reduced-motion: reduce) {
       .schema-svg.is-live line.is-hot { animation: none; }
       .schema-svg .sb, .schema-svg.is-live .sb.is-current { transition: none; transform: none; }
-      .schema-svg .sb text, .schema-svg text[data-links] { transition: none; }
+      .schema-svg .sb text, .schema-svg text[data-links], .schema-pop { transition: none; }
       .schema-switch, .schema-switch > span { transition: none; }
     }
   </style>
@@ -171,7 +174,7 @@
           <h2 class="doc-tab font-display">2. Schema a blocchi</h2>
           <div class="doc-card liquid-glass rounded-3xl p-6 sm:p-8">
 
-          <div class="mt-6 rounded-2xl bg-[#0d0f12] p-3">
+          <div id="schema-panel" class="relative mt-6 rounded-2xl bg-[#0d0f12] p-3">
           <div class="schema-scroll overflow-x-auto">
             <svg viewBox="0 0 960 560" class="schema-svg mx-auto block h-auto w-full min-w-[760px]" role="group" aria-label="Schema a blocchi del sistema TruthMeter" aria-describedby="schema-desc" font-family="Inter, 'Segoe UI', sans-serif">
               <desc id="schema-desc">Sensore battito B29 e sensore temperatura B31 entrano nell'ADC1, l'accelerometro MMA8652FC comunica via I2C1. Nel PIC32 Timer1 dà il ritmo a 50 Hz. UART4 comunica con la web app sul PC, SPI1 (SCK RF6, MOSI RF2, MISO RF7, CS RF8) con la Flash S25FL132K, PMP in master mode 1 (RS su PMA0, E su PMENB, R/W su PMRD/PMWR) pilota l'LCD, OC1 con Timer3 (OCTSEL = 1) l'altoparlante, GPIO il LED RGB.</desc>
@@ -354,7 +357,7 @@
               </g>
             </svg>
           </div>
-          <p id="schema-info" class="schema-info px-2 pt-3 text-sm text-slate-300" aria-live="polite">Passa sopra un blocco per vedere i collegamenti e cosa fa.</p>
+          <div id="schema-pop" class="schema-pop" role="status" aria-live="polite"><strong></strong><span></span></div>
           <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 px-2 pt-3 pb-1">
             <ul class="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate-400" aria-label="Legenda delle frecce">
               <li class="flex items-center gap-2"><svg width="34" height="10" viewBox="0 0 34 10" aria-hidden="true"><line x1="1" y1="5" x2="27" y2="5" stroke="#7c8799" stroke-width="1.5"/><path d="M26 1 33 5 26 9z" fill="#7c8799"/></svg>Segnale in un solo verso</li>
@@ -719,13 +722,26 @@
       var live = localStorage.getItem('tm-schema-live') !== 'off';
 
       function linksOf(el) { return el.getAttribute('data-links').split(' '); }
-      var info = document.getElementById('schema-info');
-      var hint = info.textContent;
+      var panel = document.getElementById('schema-panel');
+      var pop = document.getElementById('schema-pop');
+      // put the pop-up under the block, or above it when there is no room; keep it inside the panel
+      function showPop(block) {
+        pop.firstChild.textContent = block.getAttribute('aria-label');
+        pop.lastChild.textContent = block.getAttribute('data-desc');
+        var br = block.getBoundingClientRect(), pr = panel.getBoundingClientRect();
+        var w = pop.offsetWidth, h = pop.offsetHeight;
+        var left = Math.max(8, Math.min(br.left - pr.left + br.width / 2 - w / 2, pr.width - w - 8));
+        var top = br.bottom - pr.top + 10;
+        if (top + h > pr.height - 8) top = br.top - pr.top - h - 10;
+        pop.style.left = Math.round(left) + 'px';
+        pop.style.top = Math.round(top) + 'px';
+        pop.classList.add('is-shown');
+      }
       function light(from) {
         var want = linksOf(from);
         var block = from.closest('.sb');
         svg.querySelectorAll('.sb').forEach(function (g) { g.classList.toggle('is-current', g === block); });
-        info.textContent = block ? block.getAttribute('aria-label') + ': ' + block.getAttribute('data-desc') : hint;
+        if (block) showPop(block); else pop.classList.remove('is-shown');
         items.forEach(function (el) {
           el.classList.toggle('is-hot', linksOf(el).some(function (l) { return want.indexOf(l) !== -1; }));
         });
@@ -733,7 +749,7 @@
       }
       function clear() {
         items.forEach(function (el) { el.classList.remove('is-hot', 'is-current'); });
-        info.textContent = live ? hint : 'Interattività spenta.';
+        pop.classList.remove('is-shown');
         svg.classList.remove('is-hovering');
       }
       function apply() {
