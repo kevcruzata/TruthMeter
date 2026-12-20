@@ -72,6 +72,39 @@
     .doc-stack .doc-section.is-current .doc-card { box-shadow: 0 40px 90px -24px rgba(0, 0, 0, 0.95), 0 12px 32px -12px rgba(0, 0, 0, 0.7); }
     .doc-card { transition: box-shadow 0.4s ease; }
     @media (prefers-reduced-motion: reduce) { .doc-stack-inner, .doc-card { transition: none; } }
+    /* guide: board labels look like the white print on the blue board */
+    .silk { display: inline-block; padding: 0 6px; border-radius: 4px; background: #1b3f86; color: #ffffff; font-size: 0.82em; font-weight: 700; letter-spacing: 0.04em; line-height: 1.6; white-space: nowrap; }
+    /* step slider: all steps share one grid cell, so the box keeps the height of the tallest step */
+    .guide { padding: 16px; border-radius: 20px; background: #0d0f12; }
+    .guide-track { display: grid; }
+    .guide-slide { grid-area: 1 / 1; opacity: 0; transform: translateX(24px); visibility: hidden; transition: opacity 0.3s ease, transform 0.3s ease, visibility 0s linear 0.3s; }
+    .guide-slide.is-before { transform: translateX(-24px); }
+    .guide-slide.is-active { opacity: 1; transform: none; visibility: visible; transition: opacity 0.3s ease, transform 0.3s ease, visibility 0s; }
+    .guide-clip { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; width: 100%; aspect-ratio: 16 / 9; max-height: 360px; border-radius: 14px; background: #08090a; outline: 1px dashed #2a2e36; outline-offset: -1px; color: #64748b; font-size: 13px; object-fit: cover; }
+    .guide-clip svg { width: 28px; height: 28px; }
+    .guide-count { margin-top: 18px; color: #2dd4bf; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+    .guide-list { margin-top: 12px; display: grid; gap: 8px; max-width: 68ch; padding-left: 20px; list-style: disc; color: #cbd5e1; font-size: 16px; line-height: 1.55; }
+    .guide-list li::marker { color: #2dd4bf; }
+    .guide-nav { margin-top: 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .guide-nav button:disabled { opacity: 0.4; cursor: default; }
+    .guide-dots { display: flex; gap: 6px; }
+    .guide-dot { position: relative; width: 8px; height: 8px; border-radius: 999px; background: #3a404b; transition: width 0.25s ease, background-color 0.25s ease; }
+    .guide-dot::after { content: ''; position: absolute; inset: -18px -4px; } /* 44px touch target */
+    .guide-dot[aria-current="step"] { width: 24px; background: #2dd4bf; }
+    .guide-dot:focus-visible, .guide-nav button:focus-visible { outline: 2px solid #60a5fa; outline-offset: 2px; }
+    /* trouble pill: closed it is a pill, open it grows into a panel */
+    .trouble { width: fit-content; max-width: 100%; border-radius: 999px; background: #16191e; interpolate-size: allow-keywords; transition: width 0.3s ease, border-radius 0.3s ease; }
+    .trouble[open] { width: 100%; border-radius: 16px; }
+    .trouble summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; padding: 0 18px; border-radius: 999px; color: #e2e8f0; font-size: 14px; font-weight: 600; cursor: pointer; list-style: none; }
+    .trouble summary::-webkit-details-marker { display: none; }
+    .trouble summary:focus-visible { outline: 2px solid #60a5fa; outline-offset: 2px; }
+    .trouble summary svg { transition: transform 0.25s ease; color: #94a3b8; }
+    .trouble[open] summary svg { transform: rotate(180deg); }
+    .trouble::details-content { height: 0; overflow: hidden; transition: height 0.3s ease, content-visibility 0.3s allow-discrete; }
+    .trouble[open]::details-content { height: auto; }
+    .trouble-list { display: grid; gap: 10px; padding: 4px 18px 18px; color: #cbd5e1; font-size: 14px; line-height: 1.5; }
+    .trouble-list strong { color: #ffffff; }
+    @media (prefers-reduced-motion: reduce) { .guide-slide, .guide-slide.is-active, .guide-dot, .trouble, .trouble summary svg, .trouble::details-content { transition: none; } }
     /* back-to-top: green pill */
     .to-top-green { background: linear-gradient(180deg, #17663a 0%, #0e4026 100%); color: #ffffff; box-shadow: 0 8px 18px -6px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -2px 3px rgba(0, 0, 0, 0.4); }
     .to-top-green:hover { background: linear-gradient(180deg, #1c7a46 0%, #114a2c 100%); }
@@ -618,56 +651,130 @@
           <h2 class="doc-tab font-display">5. Guida all'utilizzo</h2>
           <div class="doc-card liquid-glass rounded-3xl p-6 sm:p-8">
           <p class="mt-3 max-w-[68ch] text-base leading-[1.45] text-slate-300">
-            Serve - PC Windows con Google Chrome o Microsoft Edge aggiornati, MPLAB X IDE con il compilatore XC32, la scheda Basys MX3, i sensori B29 e B31 e due cavi micro-USB.
+            Serve - un PC Windows con Chrome o Edge aggiornati, MPLAB X IDE con il compilatore XC32, la scheda Basys MX3, i sensori B29 e B31, sei cavetti jumper e due cavi micro-USB. Le etichette <b class="silk">COSÌ</b> sono quelle stampate sulla scheda.
           </p>
 
-          <ol class="mt-6 space-y-5">
-            <li class="flex gap-4">
-              <span class="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#1b3256] text-sm font-bold text-blue-200">1</span>
-              <div class="max-w-[66ch] text-base leading-[1.45] text-slate-300"><strong class="text-white">Collega i sensori.</strong> B29 (battito) sul pin RB3 e B31 (temperatura) sul pin RB5, con alimentazione 3,3 V e GND.</div>
-            </li>
-            <li class="flex gap-4">
-              <span class="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#1b3256] text-sm font-bold text-blue-200">2</span>
-              <div class="max-w-[66ch] text-base leading-[1.45] text-slate-300"><strong class="text-white">Programma la scheda.</strong> Collega la porta <strong class="text-white">PROG</strong> al PC. In MPLAB X apri la cartella <code class="font-mono text-sm text-blue-200">mplab</code> (File › Open Project), poi <em>Clean and Build</em> e <em>Make and Program Device</em>. Se tutto funziona senti un beep, il LED lampeggia verde e l'LCD mostra <span class="font-mono text-sm">TruthMeter Ready</span>.</div>
-            </li>
-            <li class="flex gap-4">
-              <span class="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#1b3256] text-sm font-bold text-blue-200">3</span>
-              <div class="max-w-[66ch] text-base leading-[1.45] text-slate-300"><strong class="text-white">Collega la porta UART.</strong> Con il secondo cavo collega la porta <strong class="text-white">UART</strong> della scheda. Windows crea una porta COM (la trovi in Gestione dispositivi › Porte COM e LPT).</div>
-            </li>
-            <li class="flex gap-4">
-              <span class="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#1b3256] text-sm font-bold text-blue-200">4</span>
-              <div class="max-w-[66ch] text-base leading-[1.45] text-slate-300"><strong class="text-white">Apri la web app.</strong> Apri <code class="font-mono text-sm text-blue-200">web/index.html</code> con Chrome o Edge (non serve installare nulla) e premi <strong class="text-white">Inizia il test</strong>.</div>
-            </li>
-            <li class="flex gap-4">
-              <span class="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#1b3256] text-sm font-bold text-blue-200">5</span>
-              <div class="max-w-[66ch] text-base leading-[1.45] text-slate-300"><strong class="text-white">Connetti.</strong> Premi <strong class="text-white">Connetti USB</strong>, scegli la porta COM della scheda e lascia 115200 baud. Nel grafico in alto compare il segnale del battito.</div>
-            </li>
-            <li class="flex gap-4">
-              <span class="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#1b3256] text-sm font-bold text-blue-200">6</span>
-              <div class="max-w-[66ch] text-base leading-[1.45] text-slate-300"><strong class="text-white">Calibra.</strong> Tieni il dito fermo sul B29 e il B31 a contatto con la pelle, poi premi <strong class="text-white">Calibra</strong>. Il LED è blu per 10 s; quando diventa ciano con un beep la baseline è salvata.</div>
-            </li>
-            <li class="flex gap-4">
-              <span class="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#1b3256] text-sm font-bold text-blue-200">7</span>
-              <div class="max-w-[66ch] text-base leading-[1.45] text-slate-300"><strong class="text-white">Fai il test.</strong> Premi il pulsante verde di avvio nel dock. Fai le domande e premi <strong class="text-white">Segna Domanda</strong> a ogni domanda. Il verdetto appare nella web app, sul LED (verde, rosso, giallo) e sull'LCD insieme a BPM e temperatura. Tieni la scheda ferma. Se si muove lo stato diventa Movimento.</div>
-            </li>
-            <li class="flex gap-4">
-              <span class="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#1b3256] text-sm font-bold text-blue-200">8</span>
-              <div class="max-w-[66ch] text-base leading-[1.45] text-slate-300"><strong class="text-white">Ferma e salva.</strong> Premi il pulsante rosso per fermare. Apri <strong class="text-white">Salvataggio</strong>, premi Scarica per leggere i dati dalla Flash della scheda ed <strong class="text-white">Esporta CSV</strong> per salvarli sul PC.</div>
-            </li>
-            <li class="flex gap-4">
-              <span class="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#1b3256] text-sm font-bold text-blue-200">9</span>
-              <div class="max-w-[66ch] text-base leading-[1.45] text-slate-300"><strong class="text-white">Senza scheda.</strong> Il pulsante <strong class="text-white">Simulatore</strong> genera dati finti (calmo, stress, movimento) per provare l'interfaccia.</div>
-            </li>
-          </ol>
-
-          <div class="mt-6 rounded-2xl bg-[#0d0f12] p-4 text-sm leading-[1.45] text-slate-300">
-            <p class="font-semibold text-white">Se qualcosa non va</p>
-            <ul class="mt-2 list-disc space-y-1 pl-5">
-              <li>Il pulsante Connetti USB non c'è o è grigio. Usa Chrome o Edge, perché Firefox e Safari non supportano Web Serial.</li>
-              <li>La porta COM non compare. Prova l'altro cavo o l'altra porta USB, e controlla di aver usato la porta UART e non PROG.</li>
-              <li>Temperatura a 0 °C. Il B31 non è collegato.</li>
-            </ul>
+          <div class="guide mt-6" role="region" aria-roledescription="carosello" aria-label="Guida passo per passo">
+            <div class="guide-track" aria-live="polite">
+            <div class="guide-slide" role="group" aria-roledescription="passo" aria-label="Passo 1 di 8">
+              <!-- clip in loop, da inserire - <video class="guide-clip" src="clips/passo-1.mp4" autoplay muted loop playsinline></video> -->
+              <div class="guide-clip" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.7"/><path d="M20 4v4.7h-4.7"/><path d="M20 12a8 8 0 0 1-13.7 5.6L4 15.3"/><path d="M4 20v-4.7h4.7"/></svg>
+                <span>[Clip - collegamento dei tre fili del B29]</span>
+              </div>
+              <p class="guide-count">Passo 1 di 8</p>
+              <h3 class="font-display mt-1 text-xl font-bold text-white">Sensore battito B29</h3>
+              <p class="mt-1 text-sm text-slate-400">Tre fili dal B29 alla scheda. Il pin DOUT resta libero.</p>
+              <ul class="guide-list"><li><b class="silk">+5V</b> del sensore va su <b class="silk">3V3</b> dell'header <b class="silk">I2C</b>, colonna destra.</li><li><b class="silk">GND</b> del sensore va su <b class="silk">GND</b> dell'header <b class="silk">I2C</b>, colonna destra.</li><li><b class="silk">AOUT</b> va sul pin <b class="silk">RB3</b> del connettore Analog Discovery 2 sul retro della scheda.</li></ul>
+            </div>
+            <div class="guide-slide" role="group" aria-roledescription="passo" aria-label="Passo 2 di 8" aria-hidden="true" inert>
+              <!-- clip in loop, da inserire - <video class="guide-clip" src="clips/passo-2.mp4" autoplay muted loop playsinline></video> -->
+              <div class="guide-clip" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.7"/><path d="M20 4v4.7h-4.7"/><path d="M20 12a8 8 0 0 1-13.7 5.6L4 15.3"/><path d="M4 20v-4.7h4.7"/></svg>
+                <span>[Clip - collegamento dei tre fili del B31]</span>
+              </div>
+              <p class="guide-count">Passo 2 di 8</p>
+              <h3 class="font-display mt-1 text-xl font-bold text-white">Sensore temperatura B31</h3>
+              <p class="mt-1 text-sm text-slate-400">Stessi fili, nella colonna accanto.</p>
+              <ul class="guide-list"><li><b class="silk">+5V</b> del sensore va su <b class="silk">3V3</b> dell'header <b class="silk">I2C</b>, colonna sinistra.</li><li>Il pin centrale (GND) va su <b class="silk">GND</b> dell'header <b class="silk">I2C</b>, colonna sinistra.</li><li><b class="silk">OUT</b> va sul pin <b class="silk">RB5</b> del connettore Analog Discovery 2 sul retro.</li></ul>
+            </div>
+            <div class="guide-slide" role="group" aria-roledescription="passo" aria-label="Passo 3 di 8" aria-hidden="true" inert>
+              <!-- clip in loop, da inserire - <video class="guide-clip" src="clips/passo-3.mp4" autoplay muted loop playsinline></video> -->
+              <div class="guide-clip" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.7"/><path d="M20 4v4.7h-4.7"/><path d="M20 12a8 8 0 0 1-13.7 5.6L4 15.3"/><path d="M4 20v-4.7h4.7"/></svg>
+                <span>[Clip - cavo nella porta DEBUG e programmazione]</span>
+              </div>
+              <p class="guide-count">Passo 3 di 8</p>
+              <h3 class="font-display mt-1 text-xl font-bold text-white">Programma la scheda</h3>
+              <p class="mt-1 text-sm text-slate-400">Il firmware si carica dalla porta di debug.</p>
+              <ul class="guide-list"><li>Collega un cavo micro-USB alla porta <b class="silk">DEBUG</b>, sul lato sinistro della scheda.</li><li>Porta l'interruttore <b class="silk">POWER</b> su <b class="silk">ON</b>.</li><li>In MPLAB X apri la cartella <code class="font-mono text-sm text-blue-200">mplab</code>, poi <em>Clean and Build</em> e <em>Make and Program Device</em>.</li><li>Senti un beep, il LED lampeggia verde e l'LCD mostra <span class="font-mono text-sm">TruthMeter Ready</span>.</li></ul>
+            </div>
+            <div class="guide-slide" role="group" aria-roledescription="passo" aria-label="Passo 4 di 8" aria-hidden="true" inert>
+              <!-- clip in loop, da inserire - <video class="guide-clip" src="clips/passo-4.mp4" autoplay muted loop playsinline></video> -->
+              <div class="guide-clip" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.7"/><path d="M20 4v4.7h-4.7"/><path d="M20 12a8 8 0 0 1-13.7 5.6L4 15.3"/><path d="M4 20v-4.7h4.7"/></svg>
+                <span>[Clip - secondo cavo nella porta UART]</span>
+              </div>
+              <p class="guide-count">Passo 4 di 8</p>
+              <h3 class="font-display mt-1 text-xl font-bold text-white">Collega la porta UART</h3>
+              <p class="mt-1 text-sm text-slate-400">Serve per parlare con la web app.</p>
+              <ul class="guide-list"><li>Con un secondo cavo micro-USB collega la porta <b class="silk">UART</b>, subito sotto <b class="silk">DEBUG</b>.</li><li>Windows crea una porta COM. La trovi in Gestione dispositivi, sotto Porte COM e LPT.</li></ul>
+            </div>
+            <div class="guide-slide" role="group" aria-roledescription="passo" aria-label="Passo 5 di 8" aria-hidden="true" inert>
+              <!-- clip in loop, da inserire - <video class="guide-clip" src="clips/passo-5.mp4" autoplay muted loop playsinline></video> -->
+              <div class="guide-clip" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.7"/><path d="M20 4v4.7h-4.7"/><path d="M20 12a8 8 0 0 1-13.7 5.6L4 15.3"/><path d="M4 20v-4.7h4.7"/></svg>
+                <span>[Clip - connessione dalla web app]</span>
+              </div>
+              <p class="guide-count">Passo 5 di 8</p>
+              <h3 class="font-display mt-1 text-xl font-bold text-white">Apri la web app e connetti</h3>
+              <p class="mt-1 text-sm text-slate-400">Non serve installare nulla.</p>
+              <ul class="guide-list"><li>Apri <code class="font-mono text-sm text-blue-200">web/index.html</code> con Chrome o Edge e premi <strong class="text-white">Inizia il test</strong>.</li><li>Premi <strong class="text-white">Connetti USB</strong>, scegli la porta COM della scheda e lascia 115200 baud.</li><li>Nel grafico in alto compare il segnale del battito.</li></ul>
+            </div>
+            <div class="guide-slide" role="group" aria-roledescription="passo" aria-label="Passo 6 di 8" aria-hidden="true" inert>
+              <!-- clip in loop, da inserire - <video class="guide-clip" src="clips/passo-6.mp4" autoplay muted loop playsinline></video> -->
+              <div class="guide-clip" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.7"/><path d="M20 4v4.7h-4.7"/><path d="M20 12a8 8 0 0 1-13.7 5.6L4 15.3"/><path d="M4 20v-4.7h4.7"/></svg>
+                <span>[Clip - calibrazione con il dito sul sensore]</span>
+              </div>
+              <p class="guide-count">Passo 6 di 8</p>
+              <h3 class="font-display mt-1 text-xl font-bold text-white">Calibra</h3>
+              <p class="mt-1 text-sm text-slate-400">Dieci secondi a riposo per salvare i valori di partenza.</p>
+              <ul class="guide-list"><li>Appoggia il dito sul B29, fermo, e tieni il B31 a contatto con la pelle.</li><li>Premi <strong class="text-white">Calibra</strong>. Il LED <b class="silk">LD8</b> resta blu per 10 s.</li><li>Quando diventa ciano con un beep, la baseline è salvata.</li></ul>
+            </div>
+            <div class="guide-slide" role="group" aria-roledescription="passo" aria-label="Passo 7 di 8" aria-hidden="true" inert>
+              <!-- clip in loop, da inserire - <video class="guide-clip" src="clips/passo-7.mp4" autoplay muted loop playsinline></video> -->
+              <div class="guide-clip" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.7"/><path d="M20 4v4.7h-4.7"/><path d="M20 12a8 8 0 0 1-13.7 5.6L4 15.3"/><path d="M4 20v-4.7h4.7"/></svg>
+                <span>[Clip - test con le domande]</span>
+              </div>
+              <p class="guide-count">Passo 7 di 8</p>
+              <h3 class="font-display mt-1 text-xl font-bold text-white">Fai il test</h3>
+              <p class="mt-1 text-sm text-slate-400">Tieni la scheda ferma, altrimenti lo stato diventa Movimento.</p>
+              <ul class="guide-list"><li>Premi il pulsante verde di avvio nel dock e fai le domande.</li><li>A ogni domanda premi <strong class="text-white">Segna Domanda</strong>.</li><li>Il verdetto appare nella web app, sul LED (verde, rosso, giallo) e sull'LCD con BPM e temperatura.</li></ul>
+            </div>
+            <div class="guide-slide" role="group" aria-roledescription="passo" aria-label="Passo 8 di 8" aria-hidden="true" inert>
+              <!-- clip in loop, da inserire - <video class="guide-clip" src="clips/passo-8.mp4" autoplay muted loop playsinline></video> -->
+              <div class="guide-clip" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.7"/><path d="M20 4v4.7h-4.7"/><path d="M20 12a8 8 0 0 1-13.7 5.6L4 15.3"/><path d="M4 20v-4.7h4.7"/></svg>
+                <span>[Clip - download ed esportazione CSV]</span>
+              </div>
+              <p class="guide-count">Passo 8 di 8</p>
+              <h3 class="font-display mt-1 text-xl font-bold text-white">Ferma e salva</h3>
+              <p class="mt-1 text-sm text-slate-400">I campioni restano nella Flash della scheda.</p>
+              <ul class="guide-list"><li>Premi il pulsante rosso per fermare.</li><li>Apri <strong class="text-white">Salvataggio</strong> e premi Scarica per leggere i dati dalla Flash.</li><li>Premi <strong class="text-white">Esporta CSV</strong> per salvarli sul PC.</li></ul>
+            </div>
+            </div>
+            <div class="guide-nav">
+              <button type="button" class="guide-prev liquid-btn inline-flex min-h-[44px] items-center gap-2 rounded-full px-4 text-sm font-semibold text-slate-100" disabled>
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+                Indietro
+              </button>
+              <div class="guide-dots"><button type="button" class="guide-dot" aria-label="Vai al passo 1" aria-current="step"></button><button type="button" class="guide-dot" aria-label="Vai al passo 2"></button><button type="button" class="guide-dot" aria-label="Vai al passo 3"></button><button type="button" class="guide-dot" aria-label="Vai al passo 4"></button><button type="button" class="guide-dot" aria-label="Vai al passo 5"></button><button type="button" class="guide-dot" aria-label="Vai al passo 6"></button><button type="button" class="guide-dot" aria-label="Vai al passo 7"></button><button type="button" class="guide-dot" aria-label="Vai al passo 8"></button></div>
+              <button type="button" class="guide-next liquid-btn liquid-btn-primary inline-flex min-h-[44px] items-center gap-2 rounded-full px-4 text-sm font-semibold">
+                Avanti
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+              </button>
+            </div>
           </div>
+          <p class="mt-4 max-w-[68ch] text-sm leading-[1.45] text-slate-400">
+            Senza scheda il pulsante <strong class="text-slate-200">Simulatore</strong> genera dati finti (calmo, stress, movimento) per provare l'interfaccia.
+          </p>
+
+          <details class="trouble mt-6">
+            <summary>
+              <span>Se qualcosa non va</span>
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <ul class="trouble-list">
+              <li><strong>Connetti USB manca o è grigio.</strong> Usa Chrome o Edge. Firefox e Safari non supportano Web Serial.</li>
+              <li><strong>La porta COM non compare.</strong> Controlla che il cavo sia nella porta <b class="silk">UART</b> e non in <b class="silk">DEBUG</b>, poi prova un altro cavo o un'altra porta del PC.</li>
+              <li><strong>I BPM restano a zero.</strong> Controlla che <b class="silk">AOUT</b> del B29 arrivi su <b class="silk">RB3</b> e che il dito copra bene il sensore.</li>
+              <li><strong>La temperatura resta a 0 °C.</strong> Il B31 non è collegato. Controlla il filo da <b class="silk">OUT</b> a <b class="silk">RB5</b>.</li>
+              <li><strong>Valori strani o che saltano.</strong> Il driver motori usa gli stessi pin RB3 e RB5. Non collegare nulla al morsetto <b class="silk">MOTOR OUT</b>.</li>
+              <li><strong>La scheda non si accende.</strong> Porta <b class="silk">POWER</b> su <b class="silk">ON</b> e controlla il cavo nella porta <b class="silk">DEBUG</b>.</li>
+            </ul>
+          </details>
           </div>
           </div>
         </section>
@@ -1064,6 +1171,39 @@
       window.addEventListener('scroll', function () { if (!queued) { queued = true; requestAnimationFrame(update); } }, { passive: true });
       window.addEventListener('resize', function () { move(current); update(); });
       update();
+    })();
+
+    // guide slider: Indietro / Avanti, the dots and the arrow keys move between the steps
+    (function () {
+      var root = document.querySelector('.guide');
+      if (!root) return;
+      var slides = Array.prototype.slice.call(root.querySelectorAll('.guide-slide'));
+      var dots = Array.prototype.slice.call(root.querySelectorAll('.guide-dot'));
+      var prev = root.querySelector('.guide-prev'), next = root.querySelector('.guide-next');
+      var cur = 0;
+      function go(i) {
+        cur = Math.max(0, Math.min(slides.length - 1, i));
+        slides.forEach(function (s, k) {
+          var on = k === cur;
+          s.classList.toggle('is-active', on);
+          s.classList.toggle('is-before', k < cur);
+          if (on) { s.removeAttribute('aria-hidden'); s.removeAttribute('inert'); }
+          else { s.setAttribute('aria-hidden', 'true'); s.setAttribute('inert', ''); }
+          var v = s.querySelector('video');
+          if (v) { if (on) v.play().catch(function () {}); else v.pause(); }
+        });
+        dots.forEach(function (d, k) { if (k === cur) d.setAttribute('aria-current', 'step'); else d.removeAttribute('aria-current'); });
+        prev.disabled = cur === 0;
+        next.disabled = cur === slides.length - 1;
+      }
+      prev.addEventListener('click', function () { go(cur - 1); });
+      next.addEventListener('click', function () { go(cur + 1); });
+      dots.forEach(function (d, k) { d.addEventListener('click', function () { go(k); }); });
+      root.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowRight') { go(cur + 1); e.preventDefault(); }
+        if (e.key === 'ArrowLeft') { go(cur - 1); e.preventDefault(); }
+      });
+      go(0);
     })();
 
     // back-to-top button: appear after one screen of scrolling
