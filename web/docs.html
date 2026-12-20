@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TruthMeter: Documentazione</title>
+  <title>TruthMeter - Documentazione</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -145,7 +145,7 @@
       <h1 class="font-display text-3xl leading-tight font-bold text-white sm:text-4xl">Documentazione</h1>
       <p class="font-display mt-2 text-xs font-semibold tracking-[0.18em] text-blue-300 uppercase">Rapporto di progetto | Gruppo 8 | ProMC 2026-2027</p>
       <p class="mt-5 text-base leading-[1.45] text-slate-300">
-        Macchina della verità su Digilent Basys MX3: la scheda misura battito, temperatura della pelle e movimento,
+        Macchina della verità su Digilent Basys MX3. La scheda misura battito, temperatura della pelle e movimento,
         decide se la persona è calma o sotto stress e invia tutto a un'interfaccia web sul PC.
       </p>
       </div>
@@ -165,11 +165,11 @@
               alle domande e li confronta con i suoi valori a riposo.
             </p>
             <ol class="list-decimal space-y-2 pl-5">
-              <li><strong class="text-white">Calibrazione (10 s):</strong> la scheda fa la media di BPM e temperatura e la salva come <em>baseline</em>.</li>
-              <li><strong class="text-white">Test:</strong> ogni 20 ms legge i sensori. Se i BPM superano la baseline di più di 10 o la temperatura scende di più di 0,3 °C, lo stato diventa <strong class="text-red-300">Bugia / Stress</strong>, altrimenti <strong class="text-green-300">Verità / Calmo</strong>.</li>
-              <li><strong class="text-white">Movimento:</strong> se l'accelerometro rileva che la scheda si muove, la misura non è affidabile e lo stato diventa <strong class="text-amber-300">Movimento</strong>.</li>
-              <li><strong class="text-white">Feedback:</strong> LED RGB, display LCD e altoparlante mostrano lo stato sulla scheda; la web app mostra grafici, verdetto e marcatori delle domande.</li>
-              <li><strong class="text-white">Salvataggio:</strong> durante il test i campioni vengono scritti nella Flash SPI e possono essere scaricati ed esportati in CSV.</li>
+              <li><strong class="text-white">Calibrazione (10 s)</strong> - la scheda fa la media di BPM e temperatura e la salva come <em>baseline</em>.</li>
+              <li><strong class="text-white">Test</strong> - ogni 20 ms legge i sensori. Se i BPM superano la baseline di più di 10 o la temperatura scende di più di 0,3 °C, lo stato diventa <strong class="text-red-300">Bugia / Stress</strong>, altrimenti <strong class="text-green-300">Verità / Calmo</strong>.</li>
+              <li><strong class="text-white">Movimento</strong> - se l'accelerometro rileva che la scheda si muove, la misura non è affidabile e lo stato diventa <strong class="text-amber-300">Movimento</strong>.</li>
+              <li><strong class="text-white">Feedback</strong> - LED RGB, display LCD e altoparlante mostrano lo stato sulla scheda; la web app mostra grafici, verdetto e marcatori delle domande.</li>
+              <li><strong class="text-white">Salvataggio</strong> - durante il test i campioni vengono scritti nella Flash SPI e possono essere scaricati ed esportati in CSV.</li>
             </ol>
           </div>
           </div>
@@ -208,19 +208,19 @@
 
               <!-- left outer: sensors -->
               <g font-size="12">
-                <g class="sb sb-in" data-links="pulse" tabindex="0" data-desc="Il B29 dà un segnale ottico (PPG) analogico su RB3/AN3: ADC1 lo legge ogni 20 ms e il firmware ne ricava i BPM." aria-label="Sensore battito">
+                <g class="sb sb-in" data-links="pulse" tabindex="0" data-desc="Il B29 dà un segnale ottico (PPG) analogico su RB3/AN3. ADC1 lo legge ogni 20 ms e il firmware ne ricava i BPM." aria-label="Sensore battito">
                   <rect x="16" y="80" width="176" height="56" rx="12" fill="#1a1d23"></rect>
                   <text x="104" y="104" text-anchor="middle" font-weight="600" fill="#f1f5f9">Sensore battito</text>
                   <text x="104" y="121" text-anchor="middle" font-size="11" fill="#94a3b8">B29 (ottico, PPG)</text>
                 </g>
 
-                <g class="sb sb-in" data-links="temp" tabindex="0" data-desc="Il B31 è un NTC da 10 kΩ: ADC1 legge la tensione su RB5/AN5 e la formula Beta la converte in °C." aria-label="Sensore temperatura">
+                <g class="sb sb-in" data-links="temp" tabindex="0" data-desc="Il B31 è un NTC da 10 kΩ. ADC1 legge la tensione su RB5/AN5 e la formula Beta la converte in °C." aria-label="Sensore temperatura">
                   <rect x="16" y="160" width="176" height="56" rx="12" fill="#1a1d23"></rect>
                   <text x="104" y="184" text-anchor="middle" font-weight="600" fill="#f1f5f9">Sensore temperatura</text>
                   <text x="104" y="201" text-anchor="middle" font-size="11" fill="#94a3b8">B31 (NTC 10 kΩ)</text>
                 </g>
 
-                <g class="sb sb-in" data-links="accel" tabindex="0" data-desc="L'MMA8652FC risponde in I2C1 (indirizzo 0x1D): se la variazione X+Y+Z supera 150 lo stato diventa Movimento." aria-label="Accelerometro">
+                <g class="sb sb-in" data-links="accel" tabindex="0" data-desc="L'MMA8652FC risponde in I2C1 (indirizzo 0x1D). Se la variazione X+Y+Z supera 150 lo stato diventa Movimento." aria-label="Accelerometro">
                   <rect x="16" y="240" width="176" height="56" rx="12" fill="#1a1d23"></rect>
                   <text x="104" y="264" text-anchor="middle" font-weight="600" fill="#f1f5f9">Accelerometro</text>
                   <text x="104" y="281" text-anchor="middle" font-size="11" fill="#94a3b8">MMA8652FC (su scheda)</text>
@@ -229,7 +229,7 @@
 
               <!-- inner left: peripherals -->
               <g font-size="12">
-                <g class="sb" data-links="pulse temp" tabindex="0" data-desc="Convertitore a 10 bit in modo manuale: legge a turno AN3 (battito) e AN5 (temperatura) a ogni tick." aria-label="ADC1">
+                <g class="sb" data-links="pulse temp" tabindex="0" data-desc="Convertitore a 10 bit in modo manuale. Legge a turno AN3 (battito) e AN5 (temperatura) a ogni tick." aria-label="ADC1">
                   <rect x="316" y="80" width="128" height="136" rx="12" fill="#1a2440"></rect>
                   <text x="380" y="140" text-anchor="middle" font-weight="700" fill="#dbeafe">ADC1</text>
                   <text x="380" y="157" text-anchor="middle" font-size="11" fill="#93c5fd">10 bit, manuale</text>
@@ -241,7 +241,7 @@
                   <text x="380" y="281" text-anchor="middle" font-size="11" fill="#93c5fd">100 kHz</text>
                 </g>
 
-                <g class="sb" data-links="timer" tabindex="0" data-desc="Interrupt ogni 20 ms (50 Hz): dà il ritmo al ciclo principale in main.c." aria-label="Timer1">
+                <g class="sb" data-links="timer" tabindex="0" data-desc="Interrupt ogni 20 ms (50 Hz). Dà il ritmo al ciclo principale in main.c." aria-label="Timer1">
                   <rect x="316" y="320" width="128" height="56" rx="12" fill="#1a2440"></rect>
                   <text x="380" y="344" text-anchor="middle" font-weight="700" fill="#dbeafe">Timer1</text>
                   <text x="380" y="361" text-anchor="middle" font-size="11" fill="#93c5fd">IRQ ogni 20 ms</text>
@@ -256,31 +256,31 @@
 
               <!-- inner right: peripherals -->
               <g font-size="12">
-                <g class="sb" data-links="uart" tabindex="0" data-desc="115200 baud, 8N1: invia ADC,BPM,TEMP,STATO ogni 20 ms e riceve i comandi S, P, R, D, E con interrupt." aria-label="UART4">
+                <g class="sb" data-links="uart" tabindex="0" data-desc="115200 baud, 8N1. Invia ADC,BPM,TEMP,STATO ogni 20 ms e riceve i comandi S, P, R, D, E con interrupt." aria-label="UART4">
                   <rect x="516" y="80" width="128" height="56" rx="12" fill="#1a2440"></rect>
                   <text x="580" y="104" text-anchor="middle" font-weight="700" fill="#dbeafe">UART4</text>
                   <text x="580" y="121" text-anchor="middle" font-size="11" fill="#93c5fd">115200 8N1, IRQ RX</text>
                 </g>
 
-                <g class="sb" data-links="spi" tabindex="0" data-desc="Master a 1,25 MHz, modo 0: scrive i campioni nella Flash e li rilegge; il CS su RF8 è gestito a mano." aria-label="SPI1">
+                <g class="sb" data-links="spi" tabindex="0" data-desc="Master a 1,25 MHz, modo 0. Scrive i campioni nella Flash e li rilegge; il CS su RF8 è gestito a mano." aria-label="SPI1">
                   <rect x="516" y="160" width="128" height="56" rx="12" fill="#1a2440"></rect>
                   <text x="580" y="184" text-anchor="middle" font-weight="700" fill="#dbeafe">SPI1</text>
                   <text x="580" y="201" text-anchor="middle" font-size="11" fill="#93c5fd">master, 1,25 MHz</text>
                 </g>
 
-                <g class="sb" data-links="pmp" tabindex="0" data-desc="Porta parallela in master mode 1, 8 bit: scrive comandi e caratteri sull'LCD e ne legge il busy flag." aria-label="PMP">
+                <g class="sb" data-links="pmp" tabindex="0" data-desc="Porta parallela in master mode 1, 8 bit. Scrive comandi e caratteri sull'LCD e ne legge il busy flag." aria-label="PMP">
                   <rect x="516" y="240" width="128" height="56" rx="12" fill="#1a2440"></rect>
                   <text x="580" y="264" text-anchor="middle" font-weight="700" fill="#dbeafe">PMP</text>
                   <text x="580" y="281" text-anchor="middle" font-size="11" fill="#93c5fd">master mode 1, 8 bit</text>
                 </g>
 
-                <g class="sb" data-links="oc" tabindex="0" data-desc="PWM al 50 % con Timer3 (OCTSEL = 1): il periodo in PR3 sceglie la frequenza del beep." aria-label="OC1 + Timer3">
+                <g class="sb" data-links="oc" tabindex="0" data-desc="PWM al 50 % con Timer3 (OCTSEL = 1). Il periodo in PR3 sceglie la frequenza del beep." aria-label="OC1 + Timer3">
                   <rect x="516" y="320" width="128" height="56" rx="12" fill="#1a2440"></rect>
                   <text x="580" y="344" text-anchor="middle" font-weight="700" fill="#dbeafe">OC1 + Timer3</text>
                   <text x="580" y="361" text-anchor="middle" font-size="11" fill="#93c5fd">PWM, OCTSEL = 1</text>
                 </g>
 
-                <g class="sb" data-links="gpio" tabindex="0" data-desc="Porta D come uscite: RD2 rosso, RD12 verde, RD3 blu del LED RGB." aria-label="GPIO">
+                <g class="sb" data-links="gpio" tabindex="0" data-desc="Porta D come uscite - RD2 rosso, RD12 verde, RD3 blu del LED RGB." aria-label="GPIO">
                   <rect x="516" y="400" width="128" height="56" rx="12" fill="#1a2440"></rect>
                   <text x="580" y="424" text-anchor="middle" font-weight="700" fill="#dbeafe">GPIO</text>
                   <text x="580" y="441" text-anchor="middle" font-size="11" fill="#93c5fd">porta D, uscite</text>
@@ -288,21 +288,21 @@
               </g>
 
               <!-- state machine -->
-              <g class="sb" data-links="timer" tabindex="0" data-desc="A ogni tick legge i sensori, aggiorna i BPM e lo stato, salva il campione in Flash durante il test e invia una riga al PC." aria-label="main.c: macchina a stati (50 Hz)">
+              <g class="sb" data-links="timer" tabindex="0" data-desc="A ogni tick legge i sensori, aggiorna i BPM e lo stato, salva il campione in Flash durante il test e invia una riga al PC." aria-label="main.c - macchina a stati (50 Hz)">
                 <rect x="316" y="476" width="328" height="52" rx="12" fill="#1a1d23"></rect>
-                <text x="480" y="498" text-anchor="middle" font-size="12" font-weight="700" fill="#f1f5f9">main.c: macchina a stati (50 Hz)</text>
+                <text x="480" y="498" text-anchor="middle" font-size="12" font-weight="700" fill="#f1f5f9">main.c - macchina a stati (50 Hz)</text>
                 <text x="480" y="515" text-anchor="middle" font-size="11" fill="#94a3b8">Pronto | Calibrazione | Verità | Bugia | Movimento</text>
               </g>
 
               <!-- right outer: outputs -->
               <g font-size="12">
-                <g class="sb sb-out" data-links="uart" tabindex="0" data-desc="La web app apre la porta seriale con Web Serial (Chrome o Edge) e mostra grafici, verdetto e salvataggi." aria-label="PC: web app">
+                <g class="sb sb-out" data-links="uart" tabindex="0" data-desc="La web app apre la porta seriale con Web Serial (Chrome o Edge) e mostra grafici, verdetto e salvataggi." aria-label="PC - web app">
                   <rect x="768" y="80" width="176" height="56" rx="12" fill="#1a1d23"></rect>
-                  <text x="856" y="104" text-anchor="middle" font-weight="600" fill="#f1f5f9">PC: web app</text>
+                  <text x="856" y="104" text-anchor="middle" font-weight="600" fill="#f1f5f9">PC - web app</text>
                   <text x="856" y="121" text-anchor="middle" font-size="11" fill="#94a3b8">Chrome / Edge, Web Serial</text>
                 </g>
 
-                <g class="sb sb-out" data-links="spi" tabindex="0" data-desc="S25FL132K: 4 byte per campione, fino a 1200 campioni, cioè 24 s di test a 50 Hz." aria-label="Flash SPI 4 MB">
+                <g class="sb sb-out" data-links="spi" tabindex="0" data-desc="S25FL132K. 4 byte per campione, fino a 1200 campioni, cioè 24 s di test a 50 Hz." aria-label="Flash SPI 4 MB">
                   <rect x="768" y="160" width="176" height="56" rx="12" fill="#1a1d23"></rect>
                   <text x="856" y="184" text-anchor="middle" font-weight="600" fill="#f1f5f9">Flash SPI 4 MB</text>
                   <text x="856" y="201" text-anchor="middle" font-size="11" fill="#94a3b8">S25FL132K</text>
@@ -320,7 +320,7 @@
                   <text x="856" y="361" text-anchor="middle" font-size="11" fill="#94a3b8">beep di conferma</text>
                 </g>
 
-                <g class="sb sb-out" data-links="gpio" tabindex="0" data-desc="Il colore segue lo stato: blu calibrazione, ciano pronto, verde calmo, rosso stress, giallo movimento." aria-label="LED RGB LD8">
+                <g class="sb sb-out" data-links="gpio" tabindex="0" data-desc="Il colore segue lo stato - blu calibrazione, ciano pronto, verde calmo, rosso stress, giallo movimento." aria-label="LED RGB LD8">
                   <rect x="768" y="400" width="176" height="56" rx="12" fill="#1a1d23"></rect>
                   <text x="856" y="424" text-anchor="middle" font-weight="600" fill="#f1f5f9">LED RGB LD8</text>
                   <text x="856" y="441" text-anchor="middle" font-size="11" fill="#94a3b8">colore dello stato</text>
@@ -411,7 +411,7 @@
               </tbody>
             </table>
           </div>
-          <p class="mt-4 text-sm text-slate-400">Connettori dei sensori esterni sulla scheda: [da completare con il connettore e il numero di pin usati per B29 e B31].</p>
+          <p class="mt-4 text-sm text-slate-400">Connettori dei sensori esterni sulla scheda - [da completare con il connettore e il numero di pin usati per B29 e B31].</p>
           </div>
           </div>
         </section>
@@ -479,7 +479,7 @@
           <h2 class="doc-tab font-display">5. Guida all'utilizzo</h2>
           <div class="doc-card liquid-glass rounded-3xl p-6 sm:p-8">
           <p class="mt-3 max-w-[68ch] text-base leading-[1.45] text-slate-300">
-            Serve: PC Windows con Google Chrome o Microsoft Edge aggiornati, MPLAB X IDE con il compilatore XC32, la scheda Basys MX3, i sensori B29 e B31 e due cavi micro-USB.
+            Serve - PC Windows con Google Chrome o Microsoft Edge aggiornati, MPLAB X IDE con il compilatore XC32, la scheda Basys MX3, i sensori B29 e B31 e due cavi micro-USB.
           </p>
 
           <ol class="mt-6 space-y-5">
@@ -509,7 +509,7 @@
             </li>
             <li class="flex gap-4">
               <span class="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#1b3256] text-sm font-bold text-blue-200">7</span>
-              <div class="max-w-[66ch] text-base leading-[1.45] text-slate-300"><strong class="text-white">Fai il test.</strong> Premi il pulsante verde di avvio nel dock. Fai le domande e premi <strong class="text-white">Segna Domanda</strong> a ogni domanda. Il verdetto appare nella web app, sul LED (verde, rosso, giallo) e sull'LCD insieme a BPM e temperatura. Tieni la scheda ferma: se si muove lo stato diventa Movimento.</div>
+              <div class="max-w-[66ch] text-base leading-[1.45] text-slate-300"><strong class="text-white">Fai il test.</strong> Premi il pulsante verde di avvio nel dock. Fai le domande e premi <strong class="text-white">Segna Domanda</strong> a ogni domanda. Il verdetto appare nella web app, sul LED (verde, rosso, giallo) e sull'LCD insieme a BPM e temperatura. Tieni la scheda ferma. Se si muove lo stato diventa Movimento.</div>
             </li>
             <li class="flex gap-4">
               <span class="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#1b3256] text-sm font-bold text-blue-200">8</span>
@@ -524,9 +524,9 @@
           <div class="mt-6 rounded-2xl bg-[#0d0f12] p-4 text-sm leading-[1.45] text-slate-300">
             <p class="font-semibold text-white">Se qualcosa non va</p>
             <ul class="mt-2 list-disc space-y-1 pl-5">
-              <li>Il pulsante Connetti USB non c'è o è grigio: usa Chrome o Edge, Firefox e Safari non supportano Web Serial.</li>
-              <li>La porta COM non compare: prova l'altro cavo o l'altra porta USB, e controlla di aver usato la porta UART e non PROG.</li>
-              <li>Temperatura a 0 °C: il B31 non è collegato.</li>
+              <li>Il pulsante Connetti USB non c'è o è grigio. Usa Chrome o Edge, perché Firefox e Safari non supportano Web Serial.</li>
+              <li>La porta COM non compare. Prova l'altro cavo o l'altra porta USB, e controlla di aver usato la porta UART e non PROG.</li>
+              <li>Temperatura a 0 °C. Il B31 non è collegato.</li>
             </ul>
           </div>
           </div>
@@ -548,7 +548,7 @@
             <p class="text-base font-semibold text-slate-200">[Video demo, da inserire]</p>
             <p class="max-w-sm px-4 text-sm text-slate-400">Calibrazione, test con domande, verdetto e download dei dati dalla Flash.</p>
           </div>
-          <p class="mt-4 text-sm text-slate-400">Link per scaricare il video: [da inserire]</p>
+          <p class="mt-4 text-sm text-slate-400">Link per scaricare il video - [da inserire]</p>
           </div>
           </div>
         </section>
@@ -560,7 +560,7 @@
           <div class="doc-card liquid-glass rounded-3xl p-6 sm:p-8">
           <div class="mt-5 grid gap-6 md:grid-cols-[3fr_2fr]">
             <div>
-              <h3 class="text-base font-semibold text-white">Firmware: <span class="font-mono text-sm text-blue-200">mplab/src</span></h3>
+              <h3 class="text-base font-semibold text-white">Firmware - <span class="font-mono text-sm text-blue-200">mplab/src</span></h3>
               <ul class="mt-3 space-y-2 text-sm text-slate-300">
                 <li><span class="font-mono text-slate-100">main.c</span> ciclo principale, stati, BPM, comandi</li>
                 <li><span class="font-mono text-slate-100">SYS_Config.h</span> clock e bit di configurazione</li>
@@ -575,7 +575,7 @@
               </ul>
             </div>
             <div>
-              <h3 class="text-base font-semibold text-white">Web app: <span class="font-mono text-sm text-blue-200">web</span></h3>
+              <h3 class="text-base font-semibold text-white">Web app - <span class="font-mono text-sm text-blue-200">web</span></h3>
               <ul class="mt-3 space-y-2 text-sm text-slate-300">
                 <li><span class="font-mono text-slate-100">index.html</span> interfaccia</li>
                 <li><span class="font-mono text-slate-100">app.js</span> logica e verdetto</li>
