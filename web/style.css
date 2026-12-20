@@ -16,6 +16,11 @@ body {
   color-scheme: dark;
 }
 
+/* nothing may widen the page sideways (the 3D logo canvas reaches past small screens) */
+html {
+  overflow-x: clip;
+}
+
 /* Viewport-pinned Asciify Swell Background Host (with #08090a fallback) */
 #page-bg {
   position: fixed;
