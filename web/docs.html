@@ -37,6 +37,8 @@
     .doc-stack-inner { position: relative; transform-origin: 50% 0; will-change: transform; }
     .doc-card { position: relative; z-index: 1; background: linear-gradient(180deg, #16191e 0%, #0d0f12 100%); }
     .doc-card > :first-child { margin-top: 0; }
+    /* block diagram: never taller than the screen allows, so the state row is seen before card 3 slides over it */
+    @media (min-width: 640px) { .schema-svg { max-height: max(440px, calc(100dvh - 300px)); width: auto; max-width: 100%; } }
     /* each card fits the screen ('max-height' set by the script); longer content scrolls inside it */
     .is-stacked .doc-card { overflow-y: auto; overscroll-behavior: auto; scrollbar-width: thin; scrollbar-color: #3a404b transparent; }
     /* section title: a coloured label tucked behind the card's top-left corner */
@@ -141,9 +143,9 @@
           </p>
 
           <div class="mt-6 overflow-x-auto rounded-2xl bg-[#0d0f12] p-3">
-            <svg viewBox="0 0 960 560" class="block h-auto w-full min-w-[760px]" role="img" aria-labelledby="schema-title schema-desc" font-family="Inter, 'Segoe UI', sans-serif">
+            <svg viewBox="0 0 960 560" class="schema-svg mx-auto block h-auto w-full min-w-[760px]" role="img" aria-labelledby="schema-title schema-desc" font-family="Inter, 'Segoe UI', sans-serif">
               <title id="schema-title">Schema a blocchi del sistema TruthMeter</title>
-              <desc id="schema-desc">Sensore battito B29 e sensore temperatura B31 entrano nell'ADC1, l'accelerometro MMA8652FC comunica via I2C1. Nel PIC32 Timer1 dà il ritmo a 50 Hz. UART4 comunica con la web app sul PC, SPI1 con la Flash S25FL132K, PMP pilota l'LCD, OC1 con Timer3 l'altoparlante, GPIO il LED RGB.</desc>
+              <desc id="schema-desc">Sensore battito B29 e sensore temperatura B31 entrano nell'ADC1, l'accelerometro MMA8652FC comunica via I2C1. Nel PIC32 Timer1 dà il ritmo a 50 Hz. UART4 comunica con la web app sul PC, SPI1 (SCK RF6, MOSI RF2, MISO RF7, CS RF8) con la Flash S25FL132K, PMP in master mode 1 (RS su PMA0, E su PMENB, R/W su PMRD/PMWR) pilota l'LCD, OC1 con Timer3 (OCTSEL = 1) l'altoparlante, GPIO il LED RGB.</desc>
               <defs>
                 <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
                   <path d="M0 0 10 5 0 10z" fill="#7c8799"></path>
@@ -211,7 +213,7 @@
 
                 <rect x="516" y="320" width="128" height="56" rx="12" fill="#1a2440" stroke="#2f4a85"></rect>
                 <text x="580" y="344" text-anchor="middle" font-weight="700" fill="#dbeafe">OC1 + Timer3</text>
-                <text x="580" y="361" text-anchor="middle" font-size="11" fill="#93c5fd">PWM 50 %</text>
+                <text x="580" y="361" text-anchor="middle" font-size="11" fill="#93c5fd">PWM, OCTSEL = 1</text>
 
                 <rect x="516" y="400" width="128" height="56" rx="12" fill="#1a2440" stroke="#2f4a85"></rect>
                 <text x="580" y="424" text-anchor="middle" font-weight="700" fill="#dbeafe">GPIO</text>
@@ -257,7 +259,7 @@
 
                 <line x1="646" y1="108" x2="766" y2="108" marker-start="url(#arr)" marker-end="url(#arr)"></line>
                 <line x1="646" y1="188" x2="766" y2="188" marker-start="url(#arr)" marker-end="url(#arr)"></line>
-                <line x1="644" y1="268" x2="766" y2="268" marker-end="url(#arr)"></line>
+                <line x1="646" y1="268" x2="766" y2="268" marker-start="url(#arr)" marker-end="url(#arr)"></line>
                 <line x1="644" y1="348" x2="766" y2="348" marker-end="url(#arr)"></line>
                 <line x1="644" y1="428" x2="766" y2="428" marker-end="url(#arr)"></line>
               </g>
@@ -271,10 +273,14 @@
 
                 <text x="706" y="100">TX RF12</text>
                 <text x="706" y="124">RX RF13</text>
-                <text x="706" y="180">RF2 RF7 RF6</text>
-                <text x="706" y="204">CS RF8</text>
-                <text x="706" y="260">RE0–RE7</text>
-                <text x="706" y="284">RB15 RD4 RD5</text>
+                <text x="706" font-size="9.5" y="167">SCK1 RF6</text>
+                <text x="706" font-size="9.5" y="181">SDO1/MOSI RF2</text>
+                <text x="706" font-size="9.5" y="202">SDI1/MISO RF7</text>
+                <text x="706" font-size="9.5" y="216">CS RF8 (GPIO)</text>
+                <text x="706" font-size="9.5" y="259">PMD0–7 RE0–RE7</text>
+                <text x="706" font-size="9.5" y="283">RS PMA0 RB15</text>
+                <text x="706" font-size="9.5" y="296">E PMENB RD4</text>
+                <text x="706" font-size="9.5" y="309">R/W PMRD RD5</text>
                 <text x="706" y="340">RB14</text>
                 <text x="706" y="420">RD2 RD12 RD3</text>
               </g>
@@ -304,9 +310,9 @@
                 <tr><th>Sensore temperatura B31 (NTC 10 kΩ)</th><td>ADC1, canale AN5</td><td class="font-mono whitespace-nowrap">RB5</td><td>Formula Beta (B = 3950, 10 kΩ a 25 °C)</td><td class="font-mono text-xs">ADC_Sensors</td></tr>
                 <tr><th>Accelerometro MMA8652FC</th><td>I2C1</td><td class="font-mono whitespace-nowrap">RG2 SCL1<br>RG3 SDA1</td><td>Indirizzo 0x1D, 100 kHz, movimento se la variazione X+Y+Z supera 150</td><td class="font-mono text-xs">I2C_Accel</td></tr>
                 <tr><th>USB-UART verso il PC</th><td>UART4</td><td class="font-mono whitespace-nowrap">RF12 TX<br>RF13 RX</td><td>115200 baud, 8N1, interrupt RX (priorità 3), buffer 64 byte</td><td class="font-mono text-xs">UART_Serial</td></tr>
-                <tr><th>Flash SPI S25FL132K</th><td>SPI1</td><td class="font-mono whitespace-nowrap">RF2 SDO1<br>RF7 SDI1<br>RF6 SCK1<br>RF8 CS</td><td>Master, modo 0, 8 bit, 1,25 MHz</td><td class="font-mono text-xs">SPI_Flash</td></tr>
-                <tr><th>Display LCD 2×16</th><td>PMP</td><td class="font-mono whitespace-nowrap">RE0–RE7 dati<br>RB15 RS (PMA0)<br>RD4 WR, RD5 RD</td><td>Master mode 1, bus 8 bit, attese massime</td><td class="font-mono text-xs">PMP_Lcd</td></tr>
-                <tr><th>Altoparlante</th><td>OC1 + Timer3</td><td class="font-mono whitespace-nowrap">RB14</td><td>PWM, duty 50 %, prescaler 1:8</td><td class="font-mono text-xs">PWM_Audio</td></tr>
+                <tr><th>Flash SPI S25FL132K</th><td>SPI1</td><td class="font-mono whitespace-nowrap">RF6 SCK1<br>RF2 SDO1 (MOSI)<br>RF7 SDI1 (MISO)<br>RF8 CS (GPIO)</td><td>Master, modo 0, 8 bit, 1,25 MHz</td><td class="font-mono text-xs">SPI_Flash</td></tr>
+                <tr><th>Display LCD 2×16</th><td>PMP</td><td class="font-mono whitespace-nowrap">RE0–RE7 PMD0–7 dati<br>RB15 PMA0 = RS<br>RD4 PMENB = E<br>RD5 PMRD/PMWR = R/W</td><td>Master mode 1, bus 8 bit, attese massime</td><td class="font-mono text-xs">PMP_Lcd</td></tr>
+                <tr><th>Altoparlante</th><td>OC1 + Timer3</td><td class="font-mono whitespace-nowrap">RB14</td><td>PWM (OCM = 6), OCTSEL = 1 (Timer3), duty 50 %, prescaler 1:8</td><td class="font-mono text-xs">PWM_Audio</td></tr>
                 <tr><th>LED RGB LD8</th><td>GPIO</td><td class="font-mono">RD2 rosso<br>RD12 verde<br>RD3 blu</td><td>Uscite digitali, acceso/spento</td><td class="font-mono text-xs">GPIO_RgbLed</td></tr>
                 <tr><th>Campionamento</th><td>Timer1</td><td class="font-mono">interno</td><td>Prescaler 1:64, PR1 = 6249, interrupt ogni 20 ms (priorità 4)</td><td class="font-mono text-xs">TMR_Sampling</td></tr>
                 <tr><th>Ritardi</th><td>Core Timer</td><td class="font-mono">interno</td><td>40 MHz, attese attive in µs e ms</td><td class="font-mono text-xs">TMR_Sampling</td></tr>
