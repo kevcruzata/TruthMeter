@@ -778,7 +778,7 @@
           inner.style.transform = fx ? 'scale(' + (1 - 0.05 * p).toFixed(4) + ')' : '';
           inner.style.filter = fx ? 'brightness(' + (1 - 0.4 * p).toFixed(3) + ')' : '';
           // a covered card's text fades out, so it never shows in the gaps between the cards above it
-          inner.style.setProperty('--covered', Math.max(0, 1 - p * 1.5).toFixed(3));
+          inner.style.setProperty('--covered', Math.max(0, Math.min(1, (0.95 - p) / 0.35)).toFixed(3)); // full until 60% covered, gone at 95%
         });
       }
 
