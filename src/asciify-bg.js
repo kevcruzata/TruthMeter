@@ -3,7 +3,13 @@ import { background, swell } from 'asciify-engine/kit';
 (function initTruthMeterSwell() {
   let bg = null;
   let hostEl = null;
+  let allowClickRipple = false;
   const INTERACTIVE_SELECTOR = 'button, a, input, select, summary, textarea, label';
+
+  function isStartupVisible() {
+    const landingEl = document.getElementById('landing-screen');
+    return Boolean(landingEl && !landingEl.classList.contains('hidden'));
+  }
 
   function forwardPointerMove(ev) {
     if (!hostEl || !bg) return;
@@ -19,7 +25,7 @@ import { background, swell } from 'asciify-engine/kit';
   }
 
   function forwardPointerDown(ev) {
-    if (!hostEl || !bg) return;
+    if (!hostEl || !bg || !allowClickRipple || !isStartupVisible()) return;
     if (ev.target instanceof Element && ev.target.closest(INTERACTIVE_SELECTOR)) return;
     hostEl.dispatchEvent(
       new PointerEvent('pointerdown', {
@@ -43,9 +49,10 @@ import { background, swell } from 'asciify-engine/kit';
     if (!hostEl || bg) return;
 
     try {
-      const clearTarget = document.getElementById('landing-hero-copy') || false;
+      allowClickRipple = isStartupVisible();
+      const clearTarget = allowClickRipple ? (document.getElementById('landing-hero-copy') || false) : false;
 
-      // Swell, as picked on asciify.org/backgrounds: thermal-prism ink, dots, lantern hover, ring on click
+      // Swell background: thermal-prism ink, dots, ripple hover, ring on click only on startup page
       bg = background(hostEl, {
         preset: swell,
         clear: clearTarget,
@@ -55,7 +62,7 @@ import { background, swell } from 'asciify-engine/kit';
         opacity: 0.6,
         dither: 0,
         cursor: 'ripple', // ripples where the pointer moves, then settle (no glow or tail following it)
-        tap: 'ring',
+        tap: allowClickRipple ? 'ring' : false,
         mark: 'dot',
         texture: 'letters',
         finish: 'plain',
@@ -85,19 +92,21 @@ import { background, swell } from 'asciify-engine/kit';
   }
 
   function handleEnterDashboard() {
+    allowClickRipple = false;
     if (!bg) return;
     try {
-      bg.update({ clear: false });
+      bg.update({ clear: false, tap: false });
     } catch (_err) {
       // Ignore if handle is inert
     }
   }
 
   function handleEnterStartup() {
+    allowClickRipple = true;
     if (!bg) return;
     try {
       const clearTarget = document.getElementById('landing-hero-copy') || false;
-      bg.update({ clear: clearTarget });
+      bg.update({ clear: clearTarget, tap: 'ring' });
     } catch (_err) {
       // Ignore if handle is inert
     }
