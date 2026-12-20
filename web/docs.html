@@ -88,11 +88,12 @@
     /* floating description next to the active block */
     .schema-pop { position: absolute; z-index: 5; left: 0; top: 0; width: max-content; max-width: min(300px, calc(100% - 16px)); padding: 10px 12px; border-radius: 12px; background: #1c1f25; color: #cbd5e1; font-size: 13px; line-height: 1.45; box-shadow: 0 14px 30px -8px rgba(0, 0, 0, 0.85), 0 3px 8px -2px rgba(0, 0, 0, 0.5); opacity: 0; transform: translateY(4px); pointer-events: none; transition: opacity 0.16s ease, transform 0.16s ease; }
     .schema-pop.is-shown { opacity: 1; transform: none; }
-    .schema-pop strong { display: block; margin-bottom: 2px; color: #ffffff; font-weight: 600; }
+    .schema-pop strong { display: block; color: #ffffff; font-weight: 600; }
+    .schema-pop em { display: block; margin-bottom: 4px; color: #93c5fd; font-size: 12px; font-style: normal; }
     /* interactive mode keeps it clean: block subtitles and pin labels appear only on the lit links */
     .schema-svg .sb text, .schema-svg text[data-links] { transition: opacity 0.18s ease, transform 0.18s ease; }
-    .schema-svg.is-live .sb:not(.is-hot) text:nth-of-type(2) { opacity: 0; }
-    .schema-svg.is-live .sb:not(.is-hot) text:nth-of-type(1) { transform: translateY(8px); } /* title centred while alone */
+    .schema-svg.is-live .sb text:nth-of-type(2) { opacity: 0; } /* the subtitle moves into the pop-up */
+    .schema-svg.is-live .sb text:nth-of-type(1) { transform: translateY(8px); } /* title centred while alone */
     .schema-svg.is-live.is-live.is-live text[data-links]:not(.is-hot) { opacity: 0; } /* beats the dim rule */
     .schema-svg.is-live line.is-hot { stroke: #4ade80; stroke-dasharray: 6 4; animation: schema-flow 0.8s linear infinite; }
     .schema-svg.is-live line.is-hot[marker-end] { marker-end: url(#arr-hot); }
@@ -364,7 +365,7 @@
               </g>
             </svg>
           </div>
-          <div id="schema-pop" class="schema-pop" role="status" aria-live="polite"><strong></strong><span></span></div>
+          <div id="schema-pop" class="schema-pop" role="status" aria-live="polite"><strong></strong><em></em><span></span></div>
           <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 px-2 pt-3 pb-1">
             <ul class="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate-400" aria-label="Legenda delle frecce">
               <li class="flex items-center gap-2"><svg width="34" height="10" viewBox="0 0 34 10" aria-hidden="true"><line x1="1" y1="5" x2="27" y2="5" stroke="#7c8799" stroke-width="1.5"/><path d="M26 1 33 5 26 9z" fill="#7c8799"/></svg>Segnale in un solo verso</li>
@@ -733,8 +734,10 @@
       var pop = document.getElementById('schema-pop');
       // put the pop-up next to the lit group (below, above, right, left) where it covers nothing lit
       function showPop(block) {
-        pop.firstChild.textContent = block.getAttribute('aria-label');
-        pop.lastChild.textContent = block.getAttribute('data-desc');
+        var texts = block.querySelectorAll('text');
+        pop.children[0].textContent = block.getAttribute('aria-label');
+        pop.children[1].textContent = texts[1] ? texts[1].textContent : ''; // the block subtitle
+        pop.children[2].textContent = block.getAttribute('data-desc');
         var pr = panel.getBoundingClientRect();
         var lit = items.filter(function (el) { return el.classList.contains('is-hot'); }).map(function (el) {
           var b = el.getBoundingClientRect();
