@@ -144,6 +144,12 @@
       .app-sensor.is-dragging { cursor: grabbing; }
       .app-sensor-bpm { width: 124px; top: -56px; right: 28px; }
       .app-sensor-temp { width: 90px; top: 72px; right: 236px; }
+      /* hint that the sensors can be moved; fades out after the first grab */
+      .app-hint { position: absolute; top: 16px; right: 292px; display: flex; align-items: flex-end; gap: 4px; pointer-events: none; color: #cbd5e1; font-family: 'Space Grotesk', sans-serif; font-size: 13px; font-weight: 600; transform: rotate(-4deg); transition: opacity 0.25s ease, transform 0.25s ease; }
+      .app-hint svg { width: 34px; height: 40px; margin-bottom: -34px; color: #64748b; }
+      .app-hint.is-gone { opacity: 0; transform: rotate(-4deg) translateY(-6px); }
+      @media (prefers-reduced-motion: no-preference) { .app-hint:not(.is-gone) span { animation: hint-nod 2.4s ease-in-out 1.2s 3; } }
+      @keyframes hint-nod { 0%, 100% { transform: none; } 50% { transform: translateY(-3px); } }
     }
   </style>
   <script>
@@ -205,6 +211,7 @@
               <circle class="wire-plug" data-plug="bpm" r="4" fill="#f87171"/><circle class="wire-plug" data-plug="temp" r="4" fill="#fbbf24"/>
             </svg>
             <img class="app-sensor app-sensor-bpm" data-sensor="bpm" src="img/sensor_bpm.webp" width="124" height="143" alt="Sensore di battito B29, collegato alla scheda Basys MX3" draggable="false" decoding="async">
+            <p class="app-hint" aria-hidden="true"><span>Trascina e lancia i sensori</span><svg viewBox="0 0 34 40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="3 3.5"><path d="M2 6 C 18 4, 30 14, 30 37"/></svg></p>
             <img class="app-sensor app-sensor-temp" data-sensor="temp" src="img/sensor_temp.webp" width="90" height="43" alt="Sensore di temperatura B31, collegato alla scheda Basys MX3" draggable="false" decoding="async">
           </div>
           <div class="app-flow space-y-4 text-base leading-[1.45] text-slate-300">
@@ -868,6 +875,7 @@
           plug: card.querySelector('[data-plug="' + k + '"]'), anchor: card.querySelector('[data-anchor="' + k + '"]') };
       });
       var running = false;
+      var hint = card.querySelector('.app-hint');
 
       function local(el) {
         var o = overlay.getBoundingClientRect(), r = el.getBoundingClientRect();
@@ -948,6 +956,7 @@
         w.img.addEventListener('pointerenter', function () { kick(w, (Math.random() - 0.5) * 8, 4); });
         var fly = 0, mx = 0, my = 0, last = null;
         w.img.addEventListener('pointerdown', function (e) {
+          if (hint) hint.classList.add('is-gone');
           cancelAnimationFrame(fly); mx = my = 0;
           drag = { x: e.clientX, y: e.clientY, dx: w.dx, dy: w.dy };
           last = { x: e.clientX, y: e.clientY, t: e.timeStamp };
