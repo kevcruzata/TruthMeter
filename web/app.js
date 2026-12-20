@@ -145,7 +145,6 @@
       sectionFlash: document.getElementById('section-flash'),
       sectionTerminal: document.getElementById('section-terminal'),
 
-      timerIcon: document.getElementById('timer-icon'),
       heartIcon: document.getElementById('heart-icon'),
       tempIcon: document.getElementById('temp-icon'),
       kpiBpm: document.getElementById('kpi-bpm'),
@@ -315,7 +314,6 @@
         setDisconnectedStatus();
         els.heartIcon.classList.remove('heart-beating');
         if (els.tempIcon) els.tempIcon.classList.remove('temp-animating');
-        if (els.timerIcon) els.timerIcon.classList.remove('timer-running');
         if (!state.manualDisconnect) {
           appendTerminal('SYS', reason || 'Dispositivo USB disconnesso.');
           showToast(reason || 'Dispositivo USB disconnesso.', 'warning');
@@ -789,7 +787,6 @@
       if (els.sessionTimerDot) {
         els.sessionTimerDot.className = 'h-2 w-2 rounded-full bg-green-400 shadow-[0_0_8px_rgba(74,222,128,0.85)]';
       }
-      if (els.timerIcon) els.timerIcon.classList.add('timer-running');
       els.cmdMarkQuestion.disabled = state.transport === 'none';
       updateTimerDisplay();
       syncPlayPauseButton();
@@ -807,7 +804,6 @@
       if (els.sessionTimerDot) {
         els.sessionTimerDot.className = 'h-2 w-2 rounded-full bg-slate-400';
       }
-      if (els.timerIcon) els.timerIcon.classList.remove('timer-running');
       els.cmdMarkQuestion.disabled = true;
       updateTimerDisplay();
       syncPlayPauseButton();
@@ -839,7 +835,6 @@
       if (els.sessionTimerDot) {
         els.sessionTimerDot.className = 'h-2 w-2 rounded-full bg-slate-400';
       }
-      if (els.timerIcon) els.timerIcon.classList.remove('timer-running');
       els.sessionTimer.textContent = '00:00.0';
       els.cmdMarkQuestion.disabled = true;
       syncExportButtonState();
@@ -944,7 +939,6 @@
       if (els.sessionTimerDot) {
         els.sessionTimerDot.className = 'h-2 w-2 rounded-full bg-slate-400';
       }
-      if (els.timerIcon) els.timerIcon.classList.remove('timer-running');
       els.sessionTimer.textContent = '00:00.0';
       els.cmdMarkQuestion.disabled = true;
 

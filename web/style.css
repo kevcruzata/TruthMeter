@@ -997,25 +997,10 @@ body.is-transitioning {
   #app-dashboard.dashboard-entering .dash-anim-card,
   #app-dashboard.dashboard-entering .main-header,
   #app-dashboard.dashboard-entering .control-dock,
-  .timer-running .timer-hand,
   .heart-beating svg,
   .temp-animating .temp-mercury {
     animation: none;
   }
-}
-
-/* Stopwatch Hand Sweep Animation (matches heart-beating / temp-animating pattern) */
-.timer-hand {
-  transform-origin: 12px 13px;
-}
-
-.timer-running .timer-hand {
-  animation: timer-sweep 2.4s linear infinite;
-}
-
-@keyframes timer-sweep {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
 }
 
 /* Heartbeat Animation */
