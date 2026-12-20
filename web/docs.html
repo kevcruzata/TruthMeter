@@ -119,24 +119,29 @@
       .schema-svg .sb text, .schema-svg text[data-links] { transition: none; }
       .schema-switch, .schema-switch > span { transition: none; }
     }
-    /* section 1: board + sensors figure; text follows its outline */
-    .app-flow { display: flow-root; }
-    .app-figure { position: relative; width: 420px; height: 470px; margin: 8px auto 0; zoom: 0.78; }
-    .app-board { position: absolute; right: 0; bottom: 0; width: 340px; height: auto; filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.6)); }
-    .app-sensor { position: absolute; height: auto; filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.65)); }
-    .app-sensor-bpm { width: 100px; top: -64px; right: -56px; transform: rotate(-8deg); }
-    .app-sensor-temp { width: 120px; top: 40px; left: 150px; transform: rotate(6deg); }
-    .app-wires { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-    .app-wires path { fill: none; stroke-linecap: round; }
-    .app-wires .wire-shadow { stroke: rgba(0, 0, 0, 0.55); stroke-width: 7; }
-    .app-wires .wire { stroke-width: 3.5; }
-    .app-wires .wire-bpm { stroke: #f87171; }
-    .app-wires .wire-temp { stroke: #fbbf24; }
-    .app-card { overflow: visible !important; } /* the sensors may stick out of the card */
-    @media (max-width: 639px) { .app-figure { left: -56px; } } /* phones: shift left so the B29 stays on screen, wires stay attached */
+    /* section 1: board tilted and cut by the card corner, sensors wired to its top; text follows the board edge */
+    .app-card { position: relative; overflow: visible !important; } /* the sensors may stick out of the card */
+    .app-flow { position: relative; z-index: 1; display: flow-root; }
+    .app-board-clip, .app-overlay { display: none; }
     @media (min-width: 1024px) {
-      .app-figure { float: right; zoom: 1; margin: 0 0 8px 24px;
-        shape-outside: polygon(120px 0, 100% 0, 100% 100%, 64px 100%, 64px 128px, 120px 128px); shape-margin: 14px; }
+      .app-board-clip { display: block; position: absolute; inset: 0; z-index: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
+      .app-board-wrap { position: absolute; width: 360px; height: 346px; right: -70px; bottom: -110px; transform: rotate(-45deg); }
+      .app-board { width: 100%; height: 100%; filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.6)); }
+      .app-anchor, .app-corner { position: absolute; width: 0; height: 0; }
+      .app-spacer { float: right; width: 0; height: 0; }
+      .app-overlay { display: block; position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+      .app-wires { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+      .app-wires path { fill: none; stroke-linecap: round; }
+      .app-wires .wire-shadow { stroke: rgba(0, 0, 0, 0.55); stroke-width: 7; }
+      .app-wires .wire { stroke-width: 3.5; }
+      .app-wires .wire-bpm { stroke: #f87171; }
+      .app-wires .wire-temp { stroke: #fbbf24; }
+      .app-wires .wire-hit { stroke: transparent; stroke-width: 22; pointer-events: stroke; cursor: grab; }
+      .app-sensor { position: absolute; height: auto; pointer-events: auto; cursor: grab; touch-action: none; user-select: none; filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.65)); transition: filter 0.18s ease; }
+      .app-sensor:hover { filter: drop-shadow(0 20px 24px rgba(0, 0, 0, 0.7)) brightness(1.08); }
+      .app-sensor.is-dragging { cursor: grabbing; }
+      .app-sensor-bpm { width: 100px; top: -44px; right: 36px; }
+      .app-sensor-temp { width: 120px; top: 64px; right: 230px; }
     }
   </style>
   <script>
@@ -180,25 +185,33 @@
           <div class="doc-stack-inner">
           <h2 class="doc-tab font-display">1. L'applicazione</h2>
           <div class="doc-card app-card liquid-glass rounded-3xl p-6 sm:p-8">
+          <!-- board tilted 45° and cut by the card corner; sensors and wires on top (drag the sensors) -->
+          <div class="app-board-clip" aria-hidden="true">
+            <div class="app-board-wrap">
+              <img class="app-board" src="img/board.webp" width="360" height="346" alt="" decoding="async">
+              <span class="app-anchor" data-anchor="bpm" style="left:44%;top:3%"></span>
+              <span class="app-anchor" data-anchor="temp" style="left:56%;top:3%"></span>
+              <span class="app-corner" style="left:0;top:0"></span><span class="app-corner" style="left:100%;top:0"></span>
+              <span class="app-corner" style="left:100%;top:100%"></span><span class="app-corner" style="left:0;top:100%"></span>
+            </div>
+          </div>
+          <div class="app-overlay">
+            <svg class="app-wires" aria-hidden="true">
+              <path class="wire-shadow" data-wire="bpm"/><path class="wire wire-bpm" data-wire="bpm"/>
+              <path class="wire-shadow" data-wire="temp"/><path class="wire wire-temp" data-wire="temp"/>
+              <path class="wire-hit" data-hit="bpm"/><path class="wire-hit" data-hit="temp"/>
+              <circle class="wire-plug" data-plug="bpm" r="4" fill="#f87171"/><circle class="wire-plug" data-plug="temp" r="4" fill="#fbbf24"/>
+            </svg>
+            <img class="app-sensor app-sensor-bpm" data-sensor="bpm" src="img/sensor_bpm.webp" width="100" height="115" alt="Sensore di battito B29, collegato alla scheda Basys MX3" draggable="false" decoding="async">
+            <img class="app-sensor app-sensor-temp" data-sensor="temp" src="img/sensor_temp.webp" width="120" height="57" alt="Sensore di temperatura B31, collegato alla scheda Basys MX3" draggable="false" decoding="async">
+          </div>
           <div class="app-flow space-y-4 text-base leading-[1.45] text-slate-300">
-            <!-- board with the two sensors wired to it; the text wraps around its outline -->
-            <figure class="app-figure" aria-label="La scheda Basys MX3 con il sensore di battito B29 e il sensore di temperatura B31 collegati">
-              <img class="app-board" src="img/board.webp" width="340" height="327" alt="Scheda Digilent Basys MX3" loading="lazy" decoding="async">
-              <svg class="app-wires" viewBox="0 0 420 470" aria-hidden="true">
-                <path class="wire-shadow" d="M378 27 C 318 54, 352 212, 386 268"/>
-                <path class="wire wire-bpm" d="M378 27 C 318 54, 352 212, 386 268"/>
-                <path class="wire-shadow" d="M152 72 C 112 98, 150 150, 300 148 S 392 214, 396 268"/>
-                <path class="wire wire-temp" d="M152 72 C 112 98, 150 150, 300 148 S 392 214, 396 268"/>
-                <circle cx="386" cy="268" r="3.5" fill="#f87171"/><circle cx="396" cy="268" r="3.5" fill="#fbbf24"/>
-              </svg>
-              <img class="app-sensor app-sensor-bpm" src="img/sensor_bpm.webp" width="100" height="115" alt="Sensore di battito B29" loading="lazy" decoding="async">
-              <img class="app-sensor app-sensor-temp" src="img/sensor_temp.webp" width="120" height="57" alt="Sensore di temperatura B31" loading="lazy" decoding="async">
-            </figure>
+            <div class="app-spacer" aria-hidden="true"></div>
             <p class="max-w-[68ch]">
               Sotto stress il cuore accelera e le mani si raffreddano. TruthMeter misura questi due segnali mentre la persona risponde
               alle domande e li confronta con i suoi valori a riposo.
             </p>
-            <ol class="list-decimal space-y-2 pl-5">
+            <ol class="max-w-[68ch] list-decimal space-y-2 pl-5">
               <li><strong class="text-white">Calibrazione (10 s)</strong> - la scheda fa la media di BPM e temperatura e la salva come <em>baseline</em>.</li>
               <li><strong class="text-white">Test</strong> - ogni 20 ms legge i sensori. Se i BPM superano la baseline di più di 10 o la temperatura scende di più di 0,3 °C, lo stato diventa <strong class="text-red-300">Bugia / Stress</strong>, altrimenti <strong class="text-green-300">Verità / Calmo</strong>.</li>
               <li><strong class="text-white">Movimento</strong> - se l'accelerometro rileva che la scheda si muove, la misura non è affidabile e lo stato diventa <strong class="text-amber-300">Movimento</strong>.</li>
@@ -831,6 +844,110 @@
         apply();
       });
       apply();
+    })();
+
+    // section 1: wires from the sensors to the top of the board; they sag, swing on hover and follow dragged sensors
+    (function () {
+      var card = document.querySelector('.app-card');
+      if (!card) return;
+      var overlay = card.querySelector('.app-overlay');
+      var flow = card.querySelector('.app-flow');
+      var spacer = card.querySelector('.app-spacer');
+      var still = window.matchMedia('(prefers-reduced-motion: reduce)');
+      var wide = window.matchMedia('(min-width: 1024px)');
+      // where the pins are on each sensor image (fractions of its size) and the base tilt
+      var PIN = { bpm: [0.04, 0.8], temp: [0.03, 0.45] };
+      var TILT = { bpm: -8, temp: 6 };
+      var wires = {};
+      ['bpm', 'temp'].forEach(function (k) {
+        wires[k] = { k: k, img: card.querySelector('[data-sensor="' + k + '"]'), dx: 0, dy: 0,
+          sx: 0, sy: 0, vx: 0, vy: 0, // sag offset of the cable and its speed
+          paths: card.querySelectorAll('[data-wire="' + k + '"]'), hit: card.querySelector('[data-hit="' + k + '"]'),
+          plug: card.querySelector('[data-plug="' + k + '"]'), anchor: card.querySelector('[data-anchor="' + k + '"]') };
+      });
+      var running = false;
+
+      function local(el) {
+        var o = overlay.getBoundingClientRect(), r = el.getBoundingClientRect();
+        var sc = o.width / overlay.offsetWidth || 1; // undo the card's scale (slide-in, stacking)
+        return { x: (r.left - o.left) / sc, y: (r.top - o.top) / sc, w: r.width / sc, h: r.height / sc };
+      }
+      function pinOf(w) {
+        // pin point of the sensor, rotated with the image
+        var img = w.img, cx = img.offsetLeft + img.offsetWidth / 2 + w.dx, cy = img.offsetTop + img.offsetHeight / 2 + w.dy;
+        var px = (PIN[w.k][0] - 0.5) * img.offsetWidth, py = (PIN[w.k][1] - 0.5) * img.offsetHeight;
+        var a = TILT[w.k] * Math.PI / 180;
+        return { x: cx + px * Math.cos(a) - py * Math.sin(a), y: cy + px * Math.sin(a) + py * Math.cos(a) };
+      }
+      function draw() {
+        Object.keys(wires).forEach(function (k) {
+          var w = wires[k], a = pinOf(w), b = local(w.anchor);
+          var len = Math.hypot(b.x - a.x, b.y - a.y), sag = Math.min(90, len * 0.35);
+          var d = 'M' + a.x + ' ' + a.y +
+            ' C ' + (a.x - 60 + w.sx) + ' ' + (a.y + 20 + sag + w.sy) + ', ' +
+            (b.x - 30 + w.sx * 0.6) + ' ' + (b.y - 70 + w.sy * 0.6) + ', ' + b.x + ' ' + b.y;
+          w.paths.forEach(function (p) { p.setAttribute('d', d); });
+          w.hit.setAttribute('d', d);
+          w.plug.setAttribute('cx', b.x); w.plug.setAttribute('cy', b.y);
+          w.img.style.transform = 'translate(' + w.dx + 'px,' + w.dy + 'px) rotate(' + TILT[k] + 'deg)';
+        });
+      }
+      // spring that pulls the cable back to rest
+      function step() {
+        var moving = false;
+        Object.keys(wires).forEach(function (k) {
+          var w = wires[k];
+          w.vx = (w.vx - w.sx * 0.06) * 0.9; w.vy = (w.vy - w.sy * 0.06) * 0.9;
+          w.sx += w.vx; w.sy += w.vy;
+          if (Math.abs(w.sx) + Math.abs(w.sy) + Math.abs(w.vx) + Math.abs(w.vy) > 0.2) moving = true; else { w.sx = w.sy = w.vx = w.vy = 0; }
+        });
+        draw();
+        if (moving) requestAnimationFrame(step); else running = false;
+      }
+      function kick(w, vx, vy) {
+        if (still.matches) return draw();
+        w.vx += vx; w.vy += vy;
+        if (!running) { running = true; requestAnimationFrame(step); }
+      }
+      // text follows the visible board edge: a float shaped like the board corners
+      function shape() {
+        if (!wide.matches) { spacer.style.cssText = ''; return; }
+        var f = flow.getBoundingClientRect(), sc = f.width / flow.offsetWidth || 1;
+        var pts = Array.prototype.map.call(card.querySelectorAll('.app-corner'), function (c) {
+          var r = c.getBoundingClientRect(); return { x: (r.left - f.left) / sc, y: (r.top - f.top) / sc };
+        });
+        var left = Math.max(0, Math.min.apply(null, pts.map(function (p) { return p.x; })));
+        var h = flow.scrollHeight, w = flow.offsetWidth - left;
+        if (w <= 0) return;
+        spacer.style.width = w + 'px';
+        spacer.style.height = h + 'px';
+        spacer.style.shapeOutside = 'polygon(' + pts.map(function (p) { return (p.x - left) + 'px ' + p.y + 'px'; }).join(', ') + ')';
+        spacer.style.shapeMargin = '18px';
+      }
+      function layout() { if (!wide.matches) return; shape(); draw(); }
+
+      Object.keys(wires).forEach(function (k) {
+        var w = wires[k], drag = null;
+        w.hit.addEventListener('pointerenter', function () { kick(w, (Math.random() - 0.5) * 14, 6 + Math.random() * 6); });
+        w.img.addEventListener('pointerenter', function () { kick(w, (Math.random() - 0.5) * 8, 4); });
+        w.img.addEventListener('pointerdown', function (e) {
+          drag = { x: e.clientX, y: e.clientY, dx: w.dx, dy: w.dy };
+          w.img.setPointerCapture(e.pointerId); w.img.classList.add('is-dragging');
+        });
+        w.img.addEventListener('pointermove', function (e) {
+          if (!drag) return;
+          var ndx = drag.dx + e.clientX - drag.x, ndy = drag.dy + e.clientY - drag.y;
+          kick(w, -(ndx - w.dx) * 0.35, -(ndy - w.dy) * 0.35); // the cable lags behind the sensor
+          w.dx = ndx; w.dy = ndy; draw();
+        });
+        function end() { drag = null; w.img.classList.remove('is-dragging'); }
+        w.img.addEventListener('pointerup', end);
+        w.img.addEventListener('pointercancel', end);
+      });
+      window.addEventListener('resize', layout);
+      if ('ResizeObserver' in window) new ResizeObserver(function () { requestAnimationFrame(layout); }).observe(card);
+      Array.prototype.forEach.call(card.querySelectorAll('img'), function (img) { if (!img.complete) img.addEventListener('load', layout); });
+      layout();
     })();
 
     // back-to-top button: appear after one screen of scrolling
