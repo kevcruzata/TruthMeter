@@ -48,20 +48,24 @@
     @media (min-width: 640px) { .doc-tab { left: 28px; font-size: 21px; } }
     /* video download stays greyed out until the video file is added */
     .video-download[aria-disabled="true"] { opacity: 0.45; pointer-events: none; }
-    /* section bar: appears once the title has scrolled away; one link per card, the current one lit */
-    .sec-bar { position: fixed; top: 12px; left: 0; right: 0; z-index: 40; pointer-events: none; opacity: 0; transform: translateY(-12px); transition: opacity 0.2s ease, transform 0.2s ease; }
-    .sec-bar.is-visible { opacity: 1; transform: none; }
-    .sec-bar-inner { pointer-events: auto; display: flex; align-items: center; gap: 8px; padding: 6px; border: 1px solid #22262d; border-radius: 999px; background: #111418; box-shadow: 0 12px 28px -12px rgba(0, 0, 0, 0.8); }
-    .sec-bar-home { display: flex; align-items: center; flex-shrink: 0; height: 36px; padding: 0 12px 0 10px; border-right: 1px solid #22262d; }
-    .sec-bar-links { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; }
+    /* section bar: slides down once the title has scrolled away; one link per card. The active link wears its
+       section colour, and that colour flows like a liquid from one link to the next */
+    .sec-bar { position: fixed; top: 12px; left: 0; right: 0; z-index: 40; pointer-events: none; transform: translateY(calc(-100% - 24px)); transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1); }
+    .sec-bar.is-visible { transform: none; }
+    .sec-bar::before { content: ''; position: fixed; inset: 0 0 auto; height: 96px; background: linear-gradient(180deg, rgba(8, 9, 10, 0.85), rgba(8, 9, 10, 0)); opacity: 0; transition: opacity 0.3s ease; pointer-events: none; } /* soft shade under the bar */
+    .sec-bar.is-visible::before { opacity: 1; }
+    .sec-bar-inner { position: relative; pointer-events: auto; display: flex; align-items: center; gap: 4px; padding: 6px; border-radius: 999px; background: #111418; box-shadow: 0 18px 40px -10px rgba(0, 0, 0, 0.85), 0 4px 12px rgba(0, 0, 0, 0.5); }
+    .sec-bar-home { display: flex; align-items: center; flex-shrink: 0; height: 36px; padding: 0 12px 0 10px; border-radius: 999px; }
+    .sec-bar-links { position: relative; display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; }
     .sec-bar-links::-webkit-scrollbar { display: none; }
-    .sec-link { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; min-height: 36px; padding: 0 12px; border-radius: 999px; color: #94a3b8; font-size: 13px; font-weight: 600; white-space: nowrap; transition: background-color 0.15s ease, color 0.15s ease; }
-    .sec-link::before { content: ''; width: 8px; height: 8px; border-radius: 3px; background: var(--tab); opacity: 0.55; transform: rotate(-8deg); transition: opacity 0.15s ease; }
-    .sec-link:hover { color: #e2e8f0; background: #171a20; }
-    .sec-link[aria-current="true"] { color: #ffffff; background: #1d2129; }
-    .sec-link[aria-current="true"]::before, .sec-link:hover::before { opacity: 1; }
+    .sec-ind { position: absolute; top: 0; bottom: 0; left: var(--l, 0); right: var(--r, 100%); border-radius: 999px; background: var(--c, transparent); opacity: 0; pointer-events: none;
+      transition: left 0.42s cubic-bezier(0.65, 0, 0.35, 1) var(--dl, 0s), right 0.42s cubic-bezier(0.65, 0, 0.35, 1) var(--dr, 0s), background-color 0.42s ease, opacity 0.2s ease; }
+    .sec-ind.is-on { opacity: 1; }
+    .sec-link { position: relative; z-index: 1; display: inline-flex; align-items: center; flex-shrink: 0; min-height: 36px; padding: 0 14px; border-radius: 999px; color: #94a3b8; font-size: 13px; font-weight: 600; white-space: nowrap; transition: color 0.3s ease, background-color 0.15s ease; }
+    .sec-link:hover { color: #e2e8f0; background: rgba(148, 163, 184, 0.08); }
+    .sec-link[aria-current="true"] { color: #0b0d10; background: transparent; transition-delay: 0.2s; } /* turns dark when the colour arrives */
     .sec-link:focus-visible, .sec-bar-home:focus-visible { outline: 2px solid #60a5fa; outline-offset: 2px; }
-    @media (prefers-reduced-motion: reduce) { .sec-bar, .sec-link, .sec-link::before { transition: none; } }
+    @media (prefers-reduced-motion: reduce) { .sec-bar, .sec-bar::before, .sec-ind, .sec-link { transition: none; } }
     /* back-to-top: green pill */
     .to-top-green { background: linear-gradient(180deg, #17663a 0%, #0e4026 100%); color: #ffffff; box-shadow: 0 8px 18px -6px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -2px 3px rgba(0, 0, 0, 0.4); }
     .to-top-green:hover { background: linear-gradient(180deg, #1c7a46 0%, #114a2c 100%); }
@@ -195,6 +199,7 @@
       <nav class="sec-bar-inner max-w-full" aria-label="Sezioni della documentazione">
         <a class="sec-bar-home" href="#top" aria-label="Torna all'inizio della pagina"><img src="tm_title.svg" alt="" class="h-5 w-auto"></a>
         <div class="sec-bar-links">
+          <span class="sec-ind" aria-hidden="true"></span>
         <a class="sec-link" href="#applicazione" style="--tab:#a3e635">Applicazione</a>
         <a class="sec-link" href="#schema" style="--tab:#38bdf8">Schema</a>
         <a class="sec-link" href="#pin" style="--tab:#f472b6">Pin</a>
@@ -725,7 +730,7 @@
         </section>
 
       </main>
-        <footer id="doc-end" class="doc-anim mt-16 flex min-h-[70vh] flex-col items-center justify-center gap-5 pb-20 text-center sm:pb-0">
+        <footer id="doc-end" class="doc-anim mt-24 -mb-16 flex min-h-[100svh] flex-col items-center justify-center gap-5 pb-20 text-center sm:pb-0">
           <img src="tm_title.svg" alt="TruthMeter" data-logo3d class="h-auto max-h-52 w-auto max-w-full select-none object-contain drop-shadow-[0_18px_36px_rgba(0,0,0,0.75)] sm:max-h-64">
           <ul class="font-display space-y-1 text-xl leading-tight font-bold text-white sm:text-2xl">
             <li>Voltjan Dollamaja</li>
@@ -1005,12 +1010,28 @@
       var bar = document.getElementById('sec-bar');
       if (!bar) return;
       var title = document.querySelector('h1');
+      var end = document.getElementById('doc-end');
       var links = Array.prototype.slice.call(bar.querySelectorAll('.sec-link'));
       var secs = links.map(function (a) { return document.querySelector(a.getAttribute('href')); });
       var current = null, queued = false;
+      var ind = bar.querySelector('.sec-ind');
+      // the coloured pill: the edge in the direction of travel leaves first, the other follows (liquid stretch)
+      function move(a) {
+        if (!a) { ind.classList.remove('is-on'); return; }
+        var l = a.offsetLeft, r = ind.parentNode.clientWidth - l - a.offsetWidth; // 'right' counts from the visible width, may go negative
+        var prevL = parseFloat(ind.style.getPropertyValue('--l')) || 0;
+        var right = l > prevL;
+        ind.style.setProperty('--dl', right ? '0.09s' : '0s');
+        ind.style.setProperty('--dr', right ? '0s' : '0.09s');
+        ind.style.setProperty('--l', l + 'px');
+        ind.style.setProperty('--r', r + 'px');
+        ind.style.setProperty('--c', getComputedStyle(a).getPropertyValue('--tab'));
+        ind.classList.add('is-on');
+      }
       function update() {
         queued = false;
-        var show = title.getBoundingClientRect().bottom < 0;
+        // shown between the title and the credits; the credits get the screen to themselves
+        var show = title.getBoundingClientRect().bottom < 0 && (!end || end.getBoundingClientRect().top > window.innerHeight * 0.5);
         bar.classList.toggle('is-visible', show);
         if (show) bar.removeAttribute('inert'); else bar.setAttribute('inert', '');
         // the card whose top passed a line a third down the screen
@@ -1025,10 +1046,11 @@
             if (ar.left < br.left || ar.right > br.right) box.scrollLeft += ar.left - br.left - 12;
           }
           current = active;
+          move(active);
         }
       }
       window.addEventListener('scroll', function () { if (!queued) { queued = true; requestAnimationFrame(update); } }, { passive: true });
-      window.addEventListener('resize', update);
+      window.addEventListener('resize', function () { move(current); update(); });
       update();
     })();
 
