@@ -760,6 +760,7 @@
         // closing block fills one screen, so logo and credits end up in the middle
         end.style.minHeight = vh + 'px';
         update();
+        if (typeof readTops === 'function') readTops();
       }
 
       function update() {
@@ -791,6 +792,44 @@
         if (!queued) { queued = true; requestAnimationFrame(update); }
       }
       window.addEventListener('scroll', queue, { passive: true });
+
+      // short pause when a card lands: scrolling down stops there for a moment, so a fast scroll
+      // shows each card instead of flying past it
+      var HOLD_MS = 450;
+      var hold = null, prevY = window.scrollY, prevTops = [];
+      function readTops() { prevTops = sections.map(function (sec) { return sec.getBoundingClientRect().top; }); prevY = window.scrollY; }
+      function jump(y) { window.scrollTo({ top: y, behavior: 'instant' }); }
+      function onScroll() {
+        if (!wide.matches) return;
+        var y = window.scrollY;
+        if (hold) {
+          if (performance.now() < hold.until) { if (y > hold.y) jump(hold.y); return; }
+          hold = null; readTops(); return;
+        }
+        if (y > prevY) {
+          for (var i = 1; i < sections.length; i++) {
+            var stick = parseFloat(sections[i].style.top) || 0;
+            var top = sections[i].getBoundingClientRect().top;
+            if (prevTops[i] > stick + 1 && top <= stick + 1) {
+              // where the card landed exactly (it moved 1:1 with the page until it stuck)
+              var land = Math.round(prevY + (prevTops[i] - stick));
+              hold = { y: land, until: performance.now() + HOLD_MS };
+              jump(land);
+              return;
+            }
+          }
+        }
+        readTops();
+      }
+      window.addEventListener('scroll', onScroll, { passive: true });
+      // during the pause, wheel and touch scrolling down is ignored
+      function block(e) {
+        if (!hold || performance.now() >= hold.until) return;
+        if (e.type === 'wheel' && e.deltaY <= 0) return;
+        e.preventDefault();
+      }
+      window.addEventListener('wheel', block, { passive: false });
+      window.addEventListener('touchmove', block, { passive: false });
       window.addEventListener('resize', setTops);
       if ('ResizeObserver' in window) {
         var ro = new ResizeObserver(function () { requestAnimationFrame(setTops); });
