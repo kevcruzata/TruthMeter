@@ -6,7 +6,7 @@
   <title>TruthMeter - Documentazione</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Arvo:wght@400;700&family=Lato:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     if (window.tailwind) {
@@ -14,9 +14,9 @@
         theme: {
           extend: {
             fontFamily: {
-              sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'Helvetica', 'Arial', 'sans-serif'],
-              display: ['"Space Grotesk"', 'Inter', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'Helvetica', 'Arial', 'sans-serif'],
-              mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
+              sans: ['Lato', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'Helvetica', 'Arial', 'sans-serif'],
+              display: ['Arvo', 'Georgia', 'serif'],
+              mono: ['Lato', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'Helvetica', 'Arial', 'sans-serif']
             }
           }
         }
@@ -27,57 +27,49 @@
   <script src="asciify-bg.js" defer></script>
   <script src="title3d.js" defer></script>
   <style>
+    :root {
+      --font-head: 'Arvo', Georgia, serif;
+      --font-body: 'Lato', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'Lato', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    body { font-family: var(--font-body) !important; line-height: 1.65; }
+    h1, h2, h3, .font-display { font-family: var(--font-head) !important; letter-spacing: -0.01em; }
+    code, pre, .font-mono { font-family: var(--font-body) !important; font-variant-numeric: tabular-nums; }
     .doc-section { scroll-margin-top: 84px; } /* clears the fixed section bar */
-    .doc-stack .doc-section { padding-top: 44px; }
-    .doc-stack .doc-section + .doc-section { margin-top: 56px; }
+    .doc-stack .doc-section { padding-top: 46px; }
+    .doc-stack .doc-section + .doc-section { margin-top: 64px; }
     .doc-stack-inner { position: relative; }
-    .doc-card { position: relative; z-index: 1; background: linear-gradient(180deg, #16191e 0%, #0d0f12 100%); padding: 24px; }
-    @media (min-width: 640px) { .doc-card { padding: 34px 36px; } }
+    .doc-card { position: relative; z-index: 1; background: linear-gradient(180deg, #16191e 0%, #0d0f12 100%); padding: 26px; }
+    @media (min-width: 640px) { .doc-card { padding: 38px 40px; } }
     .doc-card > :first-child { margin-top: 0; }
-    .doc-lead { max-width: 68ch; font-size: 16px; line-height: 1.6; color: #cbd5e1; }
-    .doc-note { margin-top: 14px; max-width: 68ch; font-size: 13px; font-style: italic; line-height: 1.5; color: #7c8799; }
+    .doc-lead { max-width: none; font-family: var(--font-body); font-size: 16px; font-weight: 400; line-height: 1.7; color: #cbd5e1; }
+    .app-flow .doc-lead { max-width: 64ch; }
+    .doc-note { margin-top: 16px; max-width: none; font-family: var(--font-body); font-size: 13.5px; font-style: italic; line-height: 1.6; color: #7c8799; }
     .doc-sub {
-      margin-top: 34px; margin-bottom: 14px; padding-bottom: 10px;
-      font-family: 'Space Grotesk', Inter, sans-serif; font-size: 19px; font-weight: 700; line-height: 1.25; color: #ffffff;
+      margin-top: 38px; margin-bottom: 16px; padding-bottom: 11px;
+      font-family: var(--font-head); font-size: 20px; font-weight: 700; line-height: 1.25; letter-spacing: -0.018em; color: #ffffff;
       position: relative;
     }
-    @media (min-width: 640px) { .doc-sub { font-size: 21px; } }
+    @media (min-width: 640px) { .doc-sub { font-size: 22px; } }
     .doc-sub::after {
       content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; border-radius: 999px;
       background: linear-gradient(90deg, var(--tab, #38bdf8) 0%, rgba(148, 163, 184, 0.16) 36%, rgba(148, 163, 184, 0.04) 100%);
     }
     .doc-card > .doc-sub:first-child { margin-top: 0; }
     /* section 1: circled numbers list */
-    .app-steps { counter-reset: app-step; list-style: none; padding: 0; margin: 18px 0 0; display: grid; gap: 14px; max-width: 66ch; }
-    .app-steps > li { counter-increment: app-step; position: relative; padding-left: 38px; line-height: 1.55; }
+    .app-steps { counter-reset: app-step; list-style: none; padding: 0; margin: 22px 0 0; display: grid; gap: 16px; max-width: 66ch; font-family: var(--font-body); font-size: 15.5px; }
+    .app-steps > li { counter-increment: app-step; position: relative; padding-left: 40px; line-height: 1.65; }
     .app-steps > li::before {
-      content: counter(app-step); position: absolute; left: 0; top: 1px;
+      content: counter(app-step); position: absolute; left: 0; top: 2px;
       width: 26px; height: 26px; border-radius: 999px;
       display: inline-flex; align-items: center; justify-content: center;
       background: rgba(163, 230, 53, 0.16); color: #bef264;
-      font-family: 'Space Grotesk', Inter, sans-serif; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums;
+      font-family: var(--font-mono); font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums;
     }
-    /* section 4: UART protocol cards */
-    .uart-grid { margin-top: 16px; display: grid; gap: 16px; }
-    @media (min-width: 768px) { .uart-grid { grid-template-columns: 1fr 1.15fr; } }
-    .uart-card { border-radius: 16px; background: #11151d; overflow: hidden; display: flex; flex-direction: column; }
-    .uart-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px; background: #181e29; }
-    .uart-dir { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #e2e8f0; }
-    .uart-pill { font-size: 11px; font-weight: 600; color: #fcd34d; background: rgba(251, 191, 36, 0.14); padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
-    .uart-body { padding: 16px; display: flex; flex-direction: column; gap: 12px; flex: 1; }
-    .uart-code { margin: 0; padding: 12px 14px; border-radius: 12px; background: #0b0e14; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13.5px; line-height: 1.65; color: #93c5fd; overflow-x: auto; }
-    .uart-code .uart-sample { color: #5eead4; }
-    .uart-fields { display: flex; flex-wrap: wrap; gap: 6px; }
-    .uart-field { font-size: 11px; font-weight: 600; color: #94a3b8; background: #171d27; padding: 3px 9px; border-radius: 999px; }
-    .uart-field b { color: #e2e8f0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; margin-right: 4px; }
-    .uart-cmds { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
-    .uart-cmds li { display: grid; grid-template-columns: 32px minmax(0, 1fr); align-items: center; gap: 10px; font-size: 13.5px; color: #cbd5e1; }
-    .uart-cmds-wide li { grid-template-columns: 58px minmax(0, 1fr); }
     .file-list { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 10px; font-size: 14px; color: #cbd5e1; }
     .file-list li { display: grid; grid-template-columns: 154px minmax(0, 1fr); align-items: baseline; gap: 12px; line-height: 1.45; }
     .file-list-web li { grid-template-columns: 118px minmax(0, 1fr); }
     .file-list .chip { justify-self: start; }
-    .uart-key { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 26px; border-radius: 8px; background: #1b2435; color: #93c5fd; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; font-weight: 700; }
     .led-dot { display: inline-block; width: 9px; height: 9px; border-radius: 999px; margin-right: 7px; vertical-align: middle; }
     /* block diagram: never taller than the screen allows, so the state row is seen before card 3 slides over it */
     @media (min-width: 640px) { .schema-svg { max-height: max(420px, calc(100dvh - 370px)); width: auto; max-width: 100%; } }
@@ -99,8 +91,6 @@
     }
     @media (min-width: 640px) { .doc-tab { left: 28px; font-size: 21px; } }
     @media (prefers-reduced-motion: reduce) { .doc-tab, .doc-stack.has-focus .doc-section:not(.is-current) .doc-tab { transition: none; } }
-    /* video download stays greyed out until the video file is added */
-    .video-download[aria-disabled="true"] { opacity: 0.45; pointer-events: none; }
     /* section bar: slides down once the title has scrolled away; one link per card. The active link wears its
        section colour, and that colour flows like a liquid from one link to the next */
     .sec-bar { position: fixed; top: 12px; left: 0; right: 0; z-index: 40; pointer-events: none; transform: translateY(calc(-100% - 24px)); transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1); }
@@ -126,7 +116,7 @@
     .doc-card { transition: box-shadow 0.4s ease; }
     @media (prefers-reduced-motion: reduce) { .doc-stack-inner, .doc-card { transition: none; } }
     /* guide: board labels look like the white print on the blue board */
-    .silk { display: inline-block; padding: 0 6px; border-radius: 4px; background: #1b3f86; color: #ffffff; font-size: 0.82em; font-weight: 700; letter-spacing: 0.04em; line-height: 1.6; white-space: nowrap; }
+    .silk { display: inline-block; padding: 1px 6px; border-radius: 4px; background: #1b3f86; color: #ffffff; font-family: var(--font-mono); font-size: 0.8em; font-weight: 700; letter-spacing: 0.03em; line-height: 1.55; white-space: nowrap; }
     /* step slider: all steps share one grid cell, so the box keeps the height of the tallest step */
     .guide { padding: 20px; border-radius: 20px; background: #101318; border: none; }
     .guide-track { display: grid; }
@@ -190,7 +180,7 @@
     .boot-debug { left: -108px; top: 58.2%; }
     .boot-uart { left: -103px; top: 68.5%; }
     .boot-power-ring { position: absolute; left: 7.2%; top: 45.2%; width: 13.5%; height: 9%; border-radius: 8px; border: 2px solid #22c55e; box-shadow: 0 0 12px rgba(34, 197, 94, 0.75); opacity: 0; pointer-events: none; }
-    .boot-lcd { position: absolute; left: 28.5%; top: 10.2%; width: 39%; height: 11.2%; border-radius: 3px; background: #3f6212; border: none; display: flex; flex-direction: column; justify-content: center; padding: 0 6px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: clamp(7px, 0.85vw, 10px); line-height: 1.2; font-weight: 700; color: #d9f99d; text-align: left; letter-spacing: 0.02em; text-shadow: 0 0 4px rgba(190, 242, 100, 0.4); opacity: 0; pointer-events: none; }
+    .boot-lcd { position: absolute; left: 28.5%; top: 10.2%; width: 39%; height: 11.2%; border-radius: 3px; background: #3f6212; border: none; display: flex; flex-direction: column; justify-content: center; padding: 0 6px; font-family: var(--font-body); font-variant-numeric: tabular-nums; font-size: clamp(7px, 0.85vw, 10px); line-height: 1.2; font-weight: 700; color: #d9f99d; text-align: left; letter-spacing: 0.02em; text-shadow: 0 0 4px rgba(190, 242, 100, 0.4); opacity: 0; pointer-events: none; }
     .boot-led { position: absolute; left: 29.2%; top: 63.5%; width: 16px; height: 16px; border-radius: 999px; background: radial-gradient(circle, #86efac 0%, #22c55e 45%, rgba(34,197,94,0) 75%); transform: translate(-50%, -50%); opacity: 0; pointer-events: none; }
     .boot-beep { position: absolute; left: 12%; top: 16%; width: 36px; height: 36px; border-radius: 999px; border: 2px solid #5eead4; opacity: 0; pointer-events: none; transform: translate(-50%, -50%) scale(0.4); }
     .boot-beep-label { position: absolute; left: 12%; top: 7%; transform: translateX(-50%); font-size: 10px; font-weight: 800; color: #5eead4; letter-spacing: 0.08em; opacity: 0; pointer-events: none; }
@@ -212,8 +202,7 @@
     .webui-stage { position: relative; width: 100%; height: 100%; background: transparent; display: flex; flex-direction: column; }
     .webui-chrome { display: flex; align-items: center; gap: 6px; padding: 7px 12px; background: #161b24; border-bottom: none; flex-shrink: 0; }
     .webui-dot { width: 8px; height: 8px; border-radius: 999px; background: #334155; }
-    .webui-url { margin-left: 6px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .webui-live-pill { margin-left: auto; display: inline-flex; align-items: center; gap: 5px; font-size: 10px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: #5eead4; background: rgba(45, 212, 191, 0.14); border: none; padding: 2px 8px; border-radius: 999px; }
+    .webui-url { margin-left: 6px; font-family: var(--font-body); font-variant-numeric: tabular-nums; font-size: 11px; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     /* Mini Basys MX3 + finger-on-sensor PiP overlay (Steps 5, 6, 7) */
     .hw-pip-backdrop { position: absolute; inset: 0; z-index: 5; background: rgba(5, 8, 14, 0.72); backdrop-filter: blur(4px); opacity: 0; pointer-events: none; }
     .guide-slide.is-active .hw-pip-backdrop { animation: pip-backdrop-fade 3.3s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
@@ -232,7 +221,7 @@
     .hw-finger-b31 { left: 24%; top: 38%; width: 20px; height: 26px; transform: translate(-50%, -130%) rotate(12deg); }
     .hw-pip-board { position: relative; width: 132px; flex-shrink: 0; }
     .hw-pip-board img { width: 100%; height: auto; display: block; border-radius: 6px; }
-    .hw-pip-lcd { position: absolute; left: 28.5%; top: 10.2%; width: 39%; height: 11.2%; border-radius: 2px; background: #3f6212; display: flex; flex-direction: column; justify-content: center; padding: 0 3px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 5.5px; line-height: 1.15; font-weight: 700; color: #ecfccb; text-align: left; overflow: hidden; white-space: nowrap; }
+    .hw-pip-lcd { position: absolute; left: 28.5%; top: 10.2%; width: 39%; height: 11.2%; border-radius: 2px; background: #3f6212; display: flex; flex-direction: column; justify-content: center; padding: 0 3px; font-family: var(--font-body); font-variant-numeric: tabular-nums; font-size: 5.5px; line-height: 1.15; font-weight: 700; color: #ecfccb; text-align: left; overflow: hidden; white-space: nowrap; }
     /* RGB LED color states synced directly with the real WebUI via postMessage */
     .hw-pip-led { position: absolute; left: 29.2%; top: 63.5%; width: 14px; height: 14px; border-radius: 999px; transform: translate(-50%, -50%); background: #22d3ee; box-shadow: 0 0 12px #22d3ee, 0 0 24px #22d3ee; transition: background-color 0.25s ease, box-shadow 0.25s ease; }
     .hw-pip-led[data-led="calibrating"] { background: #3b82f6; box-shadow: 0 0 12px #3b82f6, 0 0 26px #3b82f6; }
@@ -264,51 +253,6 @@
     .webui-replay { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #5eead4; background: rgba(45, 212, 191, 0.14); border: none; padding: 3px 9px; border-radius: 999px; cursor: pointer; transition: background-color 0.2s ease, color 0.2s ease; }
     .webui-replay:hover { background: rgba(45, 212, 191, 0.26); color: #ffffff; }
     .guide-clip-webui { background: #090b10 !important; min-height: 0 !important; max-height: none !important; aspect-ratio: auto !important; align-self: center; }
-    /* Clean self-contained TruthMeter UI mockup cards (no live iframe drift) */
-    .mu-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid rgba(148,163,184,0.12); }
-    .mu-logo { height: 16px; width: auto; }
-    .mu-btn { display: inline-flex; align-items: center; gap: 5px; padding: 5px 11px; border-radius: 999px; font-size: 11px; font-weight: 700; color: #f8fafc; background: rgba(30,41,59,0.9); white-space: nowrap; }
-    .mu-btn-blue { background: #2563eb; }
-    .mu-btn-red { background: #dc2626; }
-    .mu-btn-green { background: #16a34a; }
-    .mu-btn-teal { background: #0d9488; }
-    .mu-btn-amber { background: #d97706; }
-    .mu-row { display: grid; grid-template-columns: 1.25fr 0.85fr 0.9fr; gap: 8px; }
-    .mu-card { background: rgba(20,25,35,0.95); border-radius: 12px; padding: 9px 11px; text-align: left; }
-    .mu-k { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #94a3b8; }
-    .mu-v { font-size: 18px; font-weight: 800; color: #f8fafc; line-height: 1.15; margin-top: 2px; font-variant-numeric: tabular-nums; }
-    .mu-sub { font-size: 9px; color: #94a3b8; margin-top: 2px; }
-    .mu-card-green { background: rgba(20, 83, 45, 0.45); }
-    .mu-card-red { background: rgba(127, 29, 29, 0.5); }
-    .mu-card-blue { background: rgba(30, 58, 138, 0.45); }
-    .mu-chart { background: rgba(15,20,29,0.95); border-radius: 12px; padding: 8px 11px; flex: 1; min-height: 76px; display: flex; flex-direction: column; justify-content: space-between; text-align: left; }
-    .mu-chart svg { width: 100%; height: 48px; display: block; }
-    .mu-chart-head { display: flex; justify-content: space-between; align-items: center; font-size: 10px; font-weight: 700; color: #cbd5e1; }
-    .mu-badge { font-size: 9px; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: rgba(45,212,191,0.16); color: #5eead4; }
-    .mu-dock { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 6px 10px; border-radius: 999px; background: rgba(20,25,35,0.95); width: fit-content; margin: 0 auto; }
-    .mu-ring { box-shadow: 0 0 0 2px #2dd4bf, 0 0 18px rgba(45,212,191,0.45); }
-    .mu-picker { position: absolute; left: 50%; top: 52px; transform: translateX(-50%); width: 280px; max-width: 86%; border-radius: 12px; background: #1e232c; padding: 12px; text-align: left; box-shadow: 0 20px 44px rgba(0,0,0,0.78); z-index: 6; opacity: 0; pointer-events: none; }
-    .mu-picker-row { margin-top: 8px; padding: 8px 10px; border-radius: 8px; background: rgba(59,130,246,0.22); font-size: 11px; font-weight: 700; color: #fff; display: flex; justify-content: space-between; }
-    .mu-picker-actions { display: flex; justify-content: flex-end; gap: 6px; margin-top: 10px; }
-    /* Step 4 animation: picker appears -> disappears -> connected dashboard + chart highlights */
-    .guide-slide.is-active .mu-s4-picker { animation: mu-picker-flow 2.4s ease 0.25s forwards; }
-    .guide-slide.is-active .mu-s4-btn-connect { animation: mu-hide 0.2s ease 2.45s forwards; }
-    .guide-slide.is-active .mu-s4-btn-disc { opacity: 0; animation: mu-show 0.25s ease 2.45s forwards; }
-    .guide-slide.is-active .mu-s4-ppg { animation: mu-pulse-ring 1.6s ease 2.9s forwards; }
-    .guide-slide.is-active .mu-s4-trend { animation: mu-pulse-ring 1.6s ease 4.1s forwards; }
-    /* Step 5: big finger-on-sensor intro fades to corner, then Calibra badge pulses */
-    .guide-slide.is-active .mu-s5-cal { animation: mu-pulse-ring 2.0s ease 3.4s forwards; }
-    /* Step 6: Calmo -> Stress highlight */
-    .guide-slide.is-active .mu-s6-d2 { animation: mu-pulse-ring 1.8s ease 2.2s forwards; }
-    /* Step 7: Flash panel expanded, Scarica -> stats -> Esporta CSV highlight */
-    .guide-slide.is-active .mu-s7-export { animation: mu-pulse-ring 2.2s ease 1.4s forwards; }
-    .mu-table { display: grid; gap: 4px; margin-top: 6px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; color: #cbd5e1; }
-    .mu-tr { display: grid; grid-template-columns: 1fr 1fr 1fr 1.2fr; padding: 4px 8px; border-radius: 6px; background: rgba(30,41,59,0.55); }
-    .mu-tr-head { background: rgba(15,23,42,0.8); color: #94a3b8; font-weight: 700; font-family: Inter, system-ui, sans-serif; font-size: 9px; text-transform: uppercase; }
-    @keyframes mu-picker-flow { 0% { opacity: 0; transform: translate(-50%, -6px); } 15%, 78% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, -6px); } }
-    @keyframes mu-show { from { opacity: 0; } to { opacity: 1; } }
-    @keyframes mu-hide { from { opacity: 1; } to { opacity: 0; display: none; } }
-    @keyframes mu-pulse-ring { 0%, 100% { box-shadow: 0 0 0 0 rgba(45,212,191,0); } 25%, 75% { box-shadow: 0 0 0 2px #2dd4bf, 0 0 18px rgba(45,212,191,0.45); } }
     @media (prefers-reduced-motion: reduce) {
       .guide-slide.is-active .hw-wire-1, .guide-slide.is-active .hw-wire-2, .guide-slide.is-active .hw-wire-3,
       .guide-slide.is-active .hw-dot-1, .guide-slide.is-active .hw-dot-2, .guide-slide.is-active .hw-dot-3,
@@ -317,25 +261,25 @@
       .guide-slide.is-active .boot-uart { animation: none !important; opacity: 1; stroke-dashoffset: 0; }
     }
     .guide-title {
-      margin: 0 0 14px; padding-bottom: 10px; position: relative;
-      font-family: 'Space Grotesk', Inter, sans-serif; font-size: 20px; font-weight: 700; line-height: 1.25; color: #ffffff;
+      margin: 0 0 14px; padding-bottom: 11px; position: relative;
+      font-family: var(--font-head); font-size: 21px; font-weight: 700; line-height: 1.25; letter-spacing: -0.018em; color: #ffffff;
     }
     @media (min-width: 640px) { .guide-title { font-size: 24px; } }
     .guide-title::after {
       content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; border-radius: 999px;
       background: linear-gradient(90deg, #2dd4bf 0%, rgba(148, 163, 184, 0.16) 42%, rgba(148, 163, 184, 0.04) 100%);
     }
-    .guide-desc { margin: 0; font-size: 14.5px; line-height: 1.5; color: #94a3b8; }
-    .guide-list { margin-top: 18px; display: grid; gap: 12px; max-width: 60ch; padding-left: 20px; list-style: disc; color: #cbd5e1; font-size: 15.5px; line-height: 1.55; }
+    .guide-desc { margin: 0; font-family: var(--font-body); font-size: 15px; line-height: 1.6; color: #94a3b8; }
+    .guide-list { margin-top: 20px; display: grid; gap: 13px; max-width: 60ch; padding-left: 20px; list-style: disc; font-family: var(--font-body); color: #cbd5e1; font-size: 15.5px; line-height: 1.65; }
     .guide-list li::marker { color: #2dd4bf; }
-    .guide-tip { margin-top: 20px; max-width: 60ch; padding: 12px 14px; border-radius: 12px; background: rgba(45, 212, 191, 0.1); border: none; color: #cbd5e1; font-size: 14px; line-height: 1.5; }
-    .guide-nav { margin-top: 22px; padding-top: 16px; border-top: none; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .guide-tip { margin-top: 22px; max-width: 60ch; padding: 13px 16px; border-radius: 12px; background: rgba(45, 212, 191, 0.1); border: none; font-family: var(--font-body); color: #cbd5e1; font-size: 14px; line-height: 1.6; }
+    .guide-nav { margin-top: 24px; padding-top: 16px; border-top: none; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
     .guide-nav button:disabled { opacity: 0.4; cursor: default; }
-    .guide-progress { flex: 1; max-width: 340px; min-width: 140px; display: flex; flex-direction: column; gap: 7px; }
+    .guide-progress { flex: 1; max-width: 340px; min-width: 140px; display: flex; flex-direction: column; gap: 8px; }
     .guide-progress-track { position: relative; height: 8px; border-radius: 999px; background: #1e232c; overflow: hidden; }
     .guide-progress-fill { height: 100%; width: 14.2857%; border-radius: 999px; background: linear-gradient(90deg, #14b8a6, #5eead4); transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
     .guide-pages { display: flex; justify-content: center; align-items: center; gap: 4px; }
-    .guide-page-btn { min-width: 24px; height: 24px; padding: 0 6px; border-radius: 999px; background: transparent; color: #64748b; font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; cursor: pointer; transition: background-color 0.2s ease, color 0.2s ease; }
+    .guide-page-btn { min-width: 26px; height: 26px; padding: 0 6px; border-radius: 999px; background: transparent; color: #64748b; font-family: var(--font-mono); font-size: 11.5px; font-weight: 700; font-variant-numeric: tabular-nums; cursor: pointer; transition: background-color 0.2s ease, color 0.2s ease; }
     .guide-page-btn:hover { background: rgba(148, 163, 184, 0.14); color: #e2e8f0; }
     .guide-page-btn[aria-current="step"] { background: rgba(45, 212, 191, 0.2); color: #5eead4; }
     .guide-page-btn:focus-visible { outline: 2px solid #60a5fa; outline-offset: 2px; }
@@ -365,9 +309,9 @@
     /* tables: borderless tonal surface, stepped rows for clean contrast; words never break mid-word */
     .doc-table-wrap { overflow-x: auto; border: none; border-radius: 16px; background: #11151d; scrollbar-width: thin; scrollbar-color: #3a404b transparent; }
     .doc-table { border-collapse: separate; border-spacing: 0; hyphens: none; overflow-wrap: normal; word-break: keep-all; }
-    .doc-table th { font-weight: 600; color: #f8fafc; text-align: left; }
-    .doc-table td, .doc-table th { padding: 15px 18px; border-top: none; vertical-align: top; line-height: 1.5; }
-    .doc-table thead th { border-top: none; background: #191f2a; color: #94a3b8; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; padding-top: 13px; padding-bottom: 13px; }
+    .doc-table th { font-family: var(--font-head); font-weight: 600; color: #f8fafc; text-align: left; }
+    .doc-table td, .doc-table th { padding: 16px 18px; border-top: none; vertical-align: top; line-height: 1.55; }
+    .doc-table thead th { border-top: none; background: #191f2a; color: #94a3b8; font-family: var(--font-head); font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; padding-top: 14px; padding-bottom: 14px; }
     .doc-table tbody tr { background: #11151d; transition: background-color 0.16s ease; }
     .doc-table tbody tr:nth-child(even) { background: #151a24; }
     .doc-table tbody tr:hover { background: #1c2330; }
@@ -376,7 +320,7 @@
     /* pins: one line each, the pin name as a small chip and its role beside it */
     .pin-list { display: grid; gap: 6px; white-space: nowrap; }
     .pin-list > span { display: flex; align-items: baseline; gap: 8px; color: #94a3b8; font-size: 12px; }
-    .chip { display: inline-block; padding: 2px 8px; border-radius: 6px; background: #1b2435; color: #bfdbfe; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; }
+    .chip { display: inline-block; padding: 2px 8px; border-radius: 6px; background: #1b2435; color: #bfdbfe; font-family: var(--font-mono); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
     .chip-file { background: #191f2a; border: none; color: #94a3b8; font-weight: 500; }
     @media (prefers-reduced-motion: reduce) { .doc-table tbody tr { transition: none; } }
     .doc-link { text-decoration: underline; text-decoration-color: #3b4252; text-underline-offset: 3px; transition: text-decoration-color 0.2s ease, color 0.2s ease; }
@@ -408,10 +352,10 @@
     .schema-svg.is-live .sb.is-current { transform: scale(1.06); }
     .schema-scroll:focus, .schema-svg:focus, .schema-svg .sb:focus { outline: none; }
     /* info box in the empty bottom-left corner of the diagram: what the hovered function does */
-    .schema-info-box { display: none; height: 100%; padding: 14px 16px; border-radius: 12px; background: #16191e; color: #cbd5e1; font-family: Inter, 'Segoe UI', sans-serif; font-size: 13px; line-height: 1.45; }
+    .schema-info-box { display: none; height: 100%; padding: 14px 16px; border-radius: 12px; background: #16191e; color: #cbd5e1; font-family: var(--font-body); font-size: 13px; line-height: 1.55; }
     .schema-svg.is-live .schema-info-box { display: block; }
     .schema-svg:not(.is-live) #schema-info-wrap { display: none; } /* no info card when interactive mode is off */
-    .schema-info-box b { display: block; margin-bottom: 10px; color: #ffffff; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 16px; font-weight: 700; line-height: 1.2; }
+    .schema-info-box b { display: block; margin-bottom: 10px; color: #ffffff; font-family: var(--font-head); font-size: 16px; font-weight: 700; line-height: 1.2; letter-spacing: -0.015em; }
     .schema-info-box b::after { content: ''; display: block; width: 100%; height: 2px; margin-top: 10px; border-radius: 999px; background: linear-gradient(90deg, var(--tab, #38bdf8) 0%, rgba(148, 163, 184, 0.16) 45%, rgba(148, 163, 184, 0.04) 100%); }
     .schema-svg.is-live .schema-info-box.is-idle { display: flex; align-items: center; justify-content: center; text-align: center; color: #94a3b8; } /* hint in the middle of the box */
     /* interactive mode keeps it clean: block subtitles and pin labels appear only on the lit links */
@@ -444,37 +388,116 @@
     /* section 1: board tilted and cut by the card corner, sensors wired to its top; text follows the board edge */
     .app-card { position: relative; overflow: visible !important; } /* the sensors may stick out of the card */
     .app-flow { position: relative; z-index: 1; display: flow-root; }
-    .app-board-clip, .app-overlay, .app-wires-under { display: none; }
+    .app-board-clip { display: block; position: absolute; inset: 0; z-index: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
+    .app-board-clip::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(120% 90% at 50% 100%, rgba(0, 0, 0, 0.52) 0%, rgba(0, 0, 0, 0.16) 24%, transparent 46%); box-shadow: inset 0 -14px 24px rgba(0, 0, 0, 0.45); }
+    .app-board-wrap { position: absolute; width: 236px; height: 226px; left: 50%; bottom: -44px; transform: translateX(-50%) rotate(-12deg); }
+    .app-board { width: 100%; height: 100%; filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.6)); }
+    .app-anchor, .app-corner { position: absolute; width: 0; height: 0; }
+    .app-spacer { display: none; }
+    .app-wires-under { display: block; position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+    .app-overlay { display: block; position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+    .app-wires { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+    .app-wires path { fill: none; stroke-linecap: round; }
+    .app-wires .wire-shadow { stroke: rgba(0, 0, 0, 0.55); stroke-width: 7; }
+    .app-wires .wire { stroke-width: 3.5; }
+    .app-wires .wire-vcc { stroke: #ef4444; } /* 3V3 red, GND dark, analog signal yellow */
+    .app-wires .wire-gnd { stroke: #3f4a5c; }
+    .app-wires .wire-sig { stroke: #facc15; }
+    .app-wires .wire-plug { fill: #e2e8f0; stroke-width: 2; } /* the plug on the board pin */
+    .app-wires .wire-hit { stroke: transparent; stroke-width: 22; pointer-events: stroke; cursor: grab; }
+    .app-sensor { position: absolute; height: auto; pointer-events: auto; cursor: grab; touch-action: none; user-select: none; filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.65)); transition: filter 0.18s ease; }
+    .app-sensor:hover { filter: drop-shadow(0 20px 24px rgba(0, 0, 0, 0.7)) brightness(1.08); }
+    .app-sensor.is-dragging { cursor: grabbing; }
+    .app-sensor-bpm { width: 88px; bottom: 170px; right: 20px; }
+    .app-sensor-temp { width: 72px; bottom: 186px; left: 22px; }
+    .app-hint { position: absolute; bottom: 256px; left: 50%; display: flex; align-items: flex-end; gap: 4px; pointer-events: none; color: #cbd5e1; font-family: var(--font-head); font-size: 12.5px; font-weight: 600; white-space: nowrap; transform: translateX(-50%) rotate(-2deg); transition: opacity 0.25s ease, transform 0.25s ease; }
+    .app-hint svg { display: none; }
+    .app-hint.is-gone { opacity: 0; transform: translateX(-50%) rotate(-2deg) translateY(-6px); }
+    @media (max-width: 1023px) { .app-card { padding-bottom: 300px !important; } }
     @media (min-width: 1024px) {
-      .app-board-clip { display: block; position: absolute; inset: 0; z-index: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
-      /* soft shade over the corner, as if the board slides under the card edge */
-      .app-board-clip::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(120% 90% at 100% 100%, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0.18) 22%, transparent 42%); box-shadow: inset -10px -12px 24px rgba(0, 0, 0, 0.45); }
-      .app-board-wrap { position: absolute; width: 360px; height: 346px; right: -70px; bottom: -110px; transform: rotate(-45deg); }
-      .app-board { width: 100%; height: 100%; filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.6)); }
-      .app-anchor, .app-corner { position: absolute; width: 0; height: 0; }
-      .app-spacer { float: right; width: 0; height: 0; }
-      .app-wires-under { display: block; position: absolute; inset: 0; z-index: 0; pointer-events: none; }
-      .app-overlay { display: block; position: absolute; inset: 0; z-index: 2; pointer-events: none; }
-      .app-wires { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-      .app-wires path { fill: none; stroke-linecap: round; }
-      .app-wires .wire-shadow { stroke: rgba(0, 0, 0, 0.55); stroke-width: 7; }
-      .app-wires .wire { stroke-width: 3.5; }
-      .app-wires .wire-vcc { stroke: #ef4444; } /* 3V3 red, GND dark, analog signal yellow */
-      .app-wires .wire-gnd { stroke: #3f4a5c; }
-      .app-wires .wire-sig { stroke: #facc15; }
-      .app-wires .wire-plug { fill: #e2e8f0; stroke-width: 2; } /* the plug on the board pin */
-      .app-wires .wire-hit { stroke: transparent; stroke-width: 22; pointer-events: stroke; cursor: grab; }
-      .app-sensor { position: absolute; height: auto; pointer-events: auto; cursor: grab; touch-action: none; user-select: none; filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.65)); transition: filter 0.18s ease; }
-      .app-sensor:hover { filter: drop-shadow(0 20px 24px rgba(0, 0, 0, 0.7)) brightness(1.08); }
-      .app-sensor.is-dragging { cursor: grabbing; }
-      .app-sensor-bpm { width: 124px; top: -56px; right: 28px; }
-      .app-sensor-temp { width: 90px; top: 72px; right: 236px; }
-      /* hint that the sensors can be moved; fades out after the first grab */
-      .app-hint { position: absolute; top: 2px; right: 292px; display: flex; align-items: flex-end; gap: 4px; pointer-events: none; color: #cbd5e1; font-family: 'Space Grotesk', sans-serif; font-size: 13px; font-weight: 600; transform: rotate(-4deg); transition: opacity 0.25s ease, transform 0.25s ease; }
-      .app-hint svg { width: 34px; height: 54px; margin-bottom: -48px; color: #64748b; }
+      .app-board-clip::after { background: radial-gradient(120% 90% at 100% 100%, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0.18) 22%, transparent 42%); box-shadow: inset -10px -12px 24px rgba(0, 0, 0, 0.45); }
+      .app-board-wrap { width: 360px; height: 346px; left: auto; right: -70px; bottom: -110px; transform: rotate(-45deg); }
+      .app-spacer { display: block; float: right; width: 0; height: 0; }
+      .app-sensor-bpm { width: 124px; top: -56px; bottom: auto; right: 28px; }
+      .app-sensor-temp { width: 90px; top: 72px; bottom: auto; left: auto; right: 236px; }
+      .app-hint { top: 2px; bottom: auto; left: auto; right: 292px; font-size: 13px; transform: rotate(-4deg); }
+      .app-hint svg { display: block; width: 34px; height: 54px; margin-bottom: -48px; color: #64748b; }
       .app-hint.is-gone { opacity: 0; transform: rotate(-4deg) translateY(-6px); }
-      @media (prefers-reduced-motion: no-preference) { .app-hint:not(.is-gone) span { animation: hint-nod 2.4s ease-in-out 1.2s 3; } }
-      @keyframes hint-nod { 0%, 100% { transform: none; } 50% { transform: translateY(-3px); } }
+    }
+    @media (prefers-reduced-motion: no-preference) { .app-hint:not(.is-gone) span { animation: hint-nod 2.4s ease-in-out 1.2s 3; } }
+    @keyframes hint-nod { 0%, 100% { transform: none; } 50% { transform: translateY(-3px); } }
+    /* Easter egg in credits footer: BONUS! dashed hint, liquid-btn CLICK ME, dancing cats + X close button */
+    .cats-stage { position: relative; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .cats-trigger-wrap { position: relative; display: inline-flex; flex-direction: column; align-items: center; transition: opacity 0.22s ease; }
+    .cats-bonus {
+      position: absolute; bottom: calc(100% + 2px); right: calc(50% + 18px);
+      display: flex; align-items: flex-end; gap: 4px; pointer-events: none;
+      color: #cbd5e1; font-family: var(--font-head); font-size: 13px; font-weight: 600;
+      transform: rotate(-4deg); white-space: nowrap; opacity: 0;
+    }
+    .cats-bonus svg { width: 30px; height: 42px; margin-bottom: -24px; color: #64748b; }
+    .cats-stage.is-seen .cats-bonus { animation: cats-bonus-fade 4.6s cubic-bezier(0.22, 1, 0.36, 1) 0.4s forwards; }
+    @keyframes cats-bonus-fade {
+      0% { opacity: 0; transform: rotate(-4deg) translateY(6px); }
+      14%, 74% { opacity: 1; transform: rotate(-4deg) translateY(0); }
+      100% { opacity: 0; transform: rotate(-4deg) translateY(-6px); }
+    }
+    .cats-stage.is-playing .cats-trigger-wrap { opacity: 0; pointer-events: none; }
+    .cats-logo-wrap { position: relative; display: inline-flex; align-items: center; justify-content: center; }
+    .cats-overlay { position: absolute; left: 50%; bottom: -28px; z-index: 20; display: flex; flex-direction: column; align-items: center; pointer-events: none; opacity: 0; transform: translateX(-50%) scale(0.84); transition: opacity 0.28s ease, transform 0.34s cubic-bezier(0.22, 1, 0.36, 1); }
+    .cats-overlay.is-dancing { opacity: 1; transform: translateX(-50%) scale(1); }
+    .cats-close { pointer-events: auto; margin-bottom: -10px; z-index: 22; width: 32px; height: 32px; border-radius: 999px; background: rgba(15, 23, 42, 0.88); color: #e2e8f0; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.6); transition: background-color 0.18s ease, color 0.18s ease, transform 0.18s ease; }
+    .cats-close:hover { background: rgba(239, 68, 68, 0.85); color: #ffffff; transform: scale(1.08); }
+    .cats-close:focus-visible { outline: 2px solid #60a5fa; outline-offset: 2px; }
+    .cats-video { width: 280px; max-width: 82vw; height: auto; pointer-events: none; filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.6)); }
+    @media (min-width: 640px) { .cats-video { width: 360px; } .cats-overlay { bottom: -38px; } }
+    @media (prefers-reduced-motion: reduce) { .cats-stage.is-seen .cats-bonus { animation: none; opacity: 0; } .cats-overlay { transition: none; } }
+    /* Mobile responsive refinements (< 640px) */
+    @media (max-width: 639px) {
+      .doc-stack .doc-section { padding-top: 40px; }
+      .doc-stack .doc-section + .doc-section { margin-top: 44px; }
+      .doc-card { padding: 20px 18px; border-radius: 22px; }
+      .doc-tab { left: 14px; top: -36px; font-size: 16px; padding: 9px 14px 30px; max-width: calc(100% - 28px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .doc-sub { margin-top: 28px; font-size: 18px; }
+      .doc-lead { font-size: 15px; line-height: 1.65; }
+      .doc-table td, .doc-table th { padding: 12px 13px; font-size: 13px; }
+      .app-steps { gap: 12px; font-size: 14.5px; }
+      .app-steps > li { padding-left: 34px; }
+      .app-steps > li::before { width: 24px; height: 24px; font-size: 12px; }
+      .guide { padding: 16px 14px; border-radius: 18px; }
+      .guide-slide { gap: 16px; }
+      .guide-title { font-size: 19px; }
+      .guide-list { margin-top: 14px; gap: 10px; font-size: 14.5px; }
+      .guide-clip { min-height: 240px; aspect-ratio: 4 / 3; }
+      .hw-stage { padding: 10px 8px 34px; }
+      .hw-layout { gap: 6px; }
+      .hw-badge { font-size: 8.5px; padding: 2px 6px; }
+      .hw-caption { gap: 4px; bottom: 6px; font-size: 9.5px; }
+      .hw-chip { padding: 2px 7px; }
+      .hw-item-board-lg { width: min(230px, 66%); }
+      .boot-cable-line { width: 32px; height: 5px; }
+      .boot-cable-plug { width: 14px; height: 10px; }
+      .boot-cable-tag { font-size: 8.5px; padding: 1px 5px; margin-right: 4px; }
+      .boot-debug { left: -66px; }
+      .boot-uart { left: -62px; }
+      .hw-pip { transform: scale(0.66); transform-origin: 100% 100%; right: 6px; bottom: 6px; }
+      .guide-slide.is-active .pip-s5 { animation-name: pip-hero-to-corner-sm; }
+      @keyframes pip-hero-to-corner-sm {
+        0%, 76% { transform: translate(50%, 50%) scale(0.95); right: 50%; bottom: 50%; transform-origin: 50% 50%; }
+        100% { transform: translate(0, 0) scale(0.66); right: 6px; bottom: 6px; transform-origin: 100% 100%; }
+      }
+      .guide-nav { flex-wrap: wrap; gap: 12px; margin-top: 18px; }
+      .guide-progress { order: -1; flex: 1 0 100%; max-width: none; }
+      .guide-prev, .guide-next { flex: 1; justify-content: center; min-height: 42px; }
+      .file-list li, .file-list-web li { grid-template-columns: 1fr; gap: 4px; }
+      .cats-bonus { right: auto; left: 50%; transform: translateX(-50%) rotate(-3deg); }
+      .cats-bonus svg { display: none; }
+      @keyframes cats-bonus-fade {
+        0% { opacity: 0; transform: translateX(-50%) rotate(-3deg) translateY(6px); }
+        14%, 74% { opacity: 1; transform: translateX(-50%) rotate(-3deg) translateY(0); }
+        100% { opacity: 0; transform: translateX(-50%) rotate(-3deg) translateY(-6px); }
+      }
+      #to-top, #start-test-fab { height: 40px; padding-left: 12px; padding-right: 14px; font-size: 12.5px; }
     }
   </style>
   <script>
@@ -585,7 +608,7 @@
 
           <div id="schema-panel" class="relative rounded-2xl bg-[#0d0f12] p-3">
           <div class="schema-scroll overflow-x-auto">
-            <svg viewBox="0 0 960 560" class="schema-svg mx-auto block h-auto w-full min-w-[760px]" role="group" aria-label="Schema a blocchi del sistema TruthMeter" aria-describedby="schema-desc" font-family="Inter, 'Segoe UI', sans-serif">
+            <svg viewBox="0 0 960 560" class="schema-svg mx-auto block h-auto w-full min-w-[760px]" role="group" aria-label="Schema a blocchi del sistema TruthMeter" aria-describedby="schema-desc" font-family="Lato, sans-serif">
               <desc id="schema-desc">Sensore battito B29 e sensore temperatura B31 entrano nell'ADC1, l'accelerometro MMA8652FC comunica via I2C1. Nel PIC32 Timer1 dà il ritmo a 50 Hz. UART4 comunica con la web app sul PC, SPI1 (SCK RF6, MOSI RF2, MISO RF7, CS RF8) con la Flash S25FL132K, PMP in master mode 1 (RS su PMA0, E su PMENB, R/W su PMRD/PMWR) pilota l'LCD, OC1 con Timer3 (OCTSEL = 1) l'altoparlante, GPIO il LED RGB.</desc>
               <defs>
                 <marker id="arr-hot" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
@@ -750,7 +773,7 @@
               </g>
 
               <!-- pin labels -->
-              <g font-size="10.5" fill="#cbd5e1" font-family="ui-monospace, Consolas, monospace" text-anchor="middle">
+              <g font-size="10.5" fill="#cbd5e1" font-family="Lato, sans-serif" text-anchor="middle">
                 <text data-links="pulse" x="254" y="100">RB3 / AN3</text>
                 <text data-links="temp" x="254" y="180">RB5 / AN5</text>
                 <text data-links="accel" x="254" y="260">SCL1 RG2</text>
@@ -880,38 +903,104 @@
           <p class="doc-lead">
             La scheda e la web app si scambiano righe di testo ASCII sulla porta UART. La scheda invia continuamente i dati dei sensori e riceve comandi da un solo carattere.
           </p>
-          <div class="uart-grid">
-            <div class="uart-card">
-              <div class="uart-head">
-                <span class="uart-dir">Scheda → PC</span>
-                <span class="uart-pill">1 riga CSV ogni 20 ms</span>
-              </div>
-              <div class="uart-body">
-                <pre class="uart-code"><span style="color:#64748b">Formato:</span> ADC,BPM,TEMP,STATO\n
-<span style="color:#64748b">Esempio:</span> <span class="uart-sample">512,74,32.4,2</span></pre>
-                <ul class="uart-cmds uart-cmds-wide">
-                  <li><span class="uart-key" style="width:100%;font-size:11px;">ADC</span><span>Valore grezzo del battito (0–1023, es. <code class="font-mono text-xs text-teal-300">512</code>)</span></li>
-                  <li><span class="uart-key" style="width:100%;font-size:11px;">BPM</span><span>Battiti al minuto calcolati (es. <code class="font-mono text-xs text-teal-300">74</code>)</span></li>
-                  <li><span class="uart-key" style="width:100%;font-size:11px;">TEMP</span><span>Temperatura cutanea in °C (es. <code class="font-mono text-xs text-teal-300">32.4</code>)</span></li>
-                  <li><span class="uart-key" style="width:100%;font-size:11px;">STATO</span><span>Codice dello stato attuale 0–4 (es. <code class="font-mono text-xs text-teal-300">2</code> = Calmo)</span></li>
-                </ul>
-              </div>
-            </div>
-            <div class="uart-card">
-              <div class="uart-head">
-                <span class="uart-dir">PC → Scheda</span>
-                <span class="uart-pill">1 carattere</span>
-              </div>
-              <div class="uart-body">
-                <ul class="uart-cmds">
-                  <li><span class="uart-key">R</span><span>Avvia la calibrazione della baseline (10 s)</span></li>
-                  <li><span class="uart-key">S</span><span>Avvia il test e cancella la sessione precedente in Flash</span></li>
-                  <li><span class="uart-key">P</span><span>Ferma il test e riporta la scheda in stato Pronto</span></li>
-                  <li><span class="uart-key">D</span><span>Scarica i campioni dalla Flash (<code class="font-mono text-xs text-slate-400">FLASH_START … FLASH_END</code>)</span></li>
-                  <li><span class="uart-key">E</span><span>Cancella tutta la memoria Flash</span></li>
-                </ul>
-              </div>
-            </div>
+          <div class="mt-4 overflow-x-auto rounded-2xl bg-[#101318] p-4 sm:p-5">
+            <svg viewBox="0 0 920 336" class="mx-auto block h-auto w-full min-w-[700px]" role="img" aria-label="Diagramma del protocollo UART tra Basys MX3 e PC" font-family="Lato, sans-serif">
+              <defs>
+                <marker id="uart-arr-tx" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                  <path d="M0 0 10 5 0 10z" fill="#2dd4bf"></path>
+                </marker>
+                <marker id="uart-arr-rx" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                  <path d="M10 0 0 5 10 10z" fill="#fbbf24"></path>
+                </marker>
+              </defs>
+
+              <!-- Left endpoint: Basys MX3 -->
+              <rect x="12" y="24" width="152" height="288" rx="18" fill="#171d29"></rect>
+              <text x="88" y="144" text-anchor="middle" font-family="Arvo, Georgia, serif" font-size="16" font-weight="700" fill="#ffffff">Basys MX3</text>
+              <text x="88" y="166" text-anchor="middle" font-size="11.5" fill="#94a3b8">PIC32 (UART4)</text>
+              <rect x="24" y="182" width="128" height="26" rx="13" fill="#1f293b"></rect>
+              <text x="88" y="199" text-anchor="middle" font-family="Lato, sans-serif" font-size="10.5" font-weight="600" fill="#93c5fd">TX RF12 / RX RF13</text>
+
+              <!-- Right endpoint: PC Web App -->
+              <rect x="756" y="24" width="152" height="288" rx="18" fill="#171d29"></rect>
+              <text x="832" y="144" text-anchor="middle" font-family="Arvo, Georgia, serif" font-size="16" font-weight="700" fill="#ffffff">PC (Web App)</text>
+              <text x="832" y="166" text-anchor="middle" font-size="11.5" fill="#94a3b8">Chrome / Edge</text>
+              <rect x="768" y="182" width="128" height="26" rx="13" fill="#1f293b"></rect>
+              <text x="832" y="199" text-anchor="middle" font-family="Lato, sans-serif" font-size="10.5" font-weight="600" fill="#5eead4">Web Serial API</text>
+
+              <!-- Top lane: every 20 ms -->
+              <text x="460" y="34" text-anchor="middle" font-size="11.5" font-weight="700" letter-spacing="0.8" fill="#5eead4">1 RIGA CSV OGNI 20 MS (50 HZ)</text>
+              <line x1="176" y1="52" x2="742" y2="52" stroke="#2dd4bf" stroke-width="2.2" marker-end="url(#uart-arr-tx)"></line>
+
+              <!-- Packet breakdown boxes -->
+              <g>
+                <!-- ADC -->
+                <rect x="196" y="70" width="114" height="74" rx="12" fill="#16202d"></rect>
+                <text x="253" y="92" text-anchor="middle" font-family="Lato, sans-serif" font-size="11" font-weight="700" fill="#93c5fd">ADC</text>
+                <text x="253" y="114" text-anchor="middle" font-family="Lato, sans-serif" font-size="17" font-weight="700" fill="#ffffff">512</text>
+                <text x="253" y="133" text-anchor="middle" font-size="10.5" fill="#94a3b8">battito 0–1023</text>
+
+                <text x="321" y="113" text-anchor="middle" font-family="Lato, sans-serif" font-size="18" font-weight="700" fill="#475569">,</text>
+
+                <!-- BPM -->
+                <rect x="332" y="70" width="114" height="74" rx="12" fill="#16202d"></rect>
+                <text x="389" y="92" text-anchor="middle" font-family="Lato, sans-serif" font-size="11" font-weight="700" fill="#fda4af">BPM</text>
+                <text x="389" y="114" text-anchor="middle" font-family="Lato, sans-serif" font-size="17" font-weight="700" fill="#ffffff">74</text>
+                <text x="389" y="133" text-anchor="middle" font-size="10.5" fill="#94a3b8">battiti / min</text>
+
+                <text x="457" y="113" text-anchor="middle" font-family="Lato, sans-serif" font-size="18" font-weight="700" fill="#475569">,</text>
+
+                <!-- TEMP -->
+                <rect x="468" y="70" width="114" height="74" rx="12" fill="#16202d"></rect>
+                <text x="525" y="92" text-anchor="middle" font-family="Lato, sans-serif" font-size="11" font-weight="700" fill="#7dd3fc">TEMP</text>
+                <text x="525" y="114" text-anchor="middle" font-family="Lato, sans-serif" font-size="17" font-weight="700" fill="#ffffff">32.4</text>
+                <text x="525" y="133" text-anchor="middle" font-size="10.5" fill="#94a3b8">pelle in °C</text>
+
+                <text x="593" y="113" text-anchor="middle" font-family="Lato, sans-serif" font-size="18" font-weight="700" fill="#475569">,</text>
+
+                <!-- STATO -->
+                <rect x="604" y="70" width="82" height="74" rx="12" fill="#16202d"></rect>
+                <text x="645" y="92" text-anchor="middle" font-family="Lato, sans-serif" font-size="11" font-weight="700" fill="#86efac">STATO</text>
+                <text x="645" y="114" text-anchor="middle" font-family="Lato, sans-serif" font-size="17" font-weight="700" fill="#ffffff">2</text>
+                <text x="645" y="133" text-anchor="middle" font-size="10.5" fill="#94a3b8">codice 0–4</text>
+
+                <!-- \n -->
+                <rect x="694" y="84" width="38" height="46" rx="10" fill="#1a2230"></rect>
+                <text x="713" y="112" text-anchor="middle" font-family="Lato, sans-serif" font-size="13" font-weight="700" fill="#94a3b8">\n</text>
+              </g>
+
+              <!-- Bottom lane: 1 char commands -->
+              <text x="460" y="192" text-anchor="middle" font-size="11.5" font-weight="700" letter-spacing="0.8" fill="#fcd34d">COMANDI DA 1 CARATTERE</text>
+              <line x1="178" y1="210" x2="744" y2="210" stroke="#fbbf24" stroke-width="2.2" marker-start="url(#uart-arr-rx)"></line>
+
+              <!-- Command tiles -->
+              <g>
+                <rect x="192" y="228" width="100" height="80" rx="12" fill="#1b1c22"></rect>
+                <text x="242" y="259" text-anchor="middle" font-family="Lato, sans-serif" font-size="18" font-weight="700" fill="#fcd34d">R</text>
+                <text x="242" y="283" text-anchor="middle" font-size="11.5" font-weight="600" fill="#f1f5f9">Calibra</text>
+                <text x="242" y="298" text-anchor="middle" font-size="10" fill="#94a3b8">baseline 10 s</text>
+
+                <rect x="301" y="228" width="100" height="80" rx="12" fill="#1b1c22"></rect>
+                <text x="351" y="259" text-anchor="middle" font-family="Lato, sans-serif" font-size="18" font-weight="700" fill="#fcd34d">S</text>
+                <text x="351" y="283" text-anchor="middle" font-size="11.5" font-weight="600" fill="#f1f5f9">Avvia test</text>
+                <text x="351" y="298" text-anchor="middle" font-size="10" fill="#94a3b8">svuota Flash</text>
+
+                <rect x="410" y="228" width="100" height="80" rx="12" fill="#1b1c22"></rect>
+                <text x="460" y="259" text-anchor="middle" font-family="Lato, sans-serif" font-size="18" font-weight="700" fill="#fcd34d">P</text>
+                <text x="460" y="283" text-anchor="middle" font-size="11.5" font-weight="600" fill="#f1f5f9">Pausa</text>
+                <text x="460" y="298" text-anchor="middle" font-size="10" fill="#94a3b8">torna Pronto</text>
+
+                <rect x="519" y="228" width="100" height="80" rx="12" fill="#1b1c22"></rect>
+                <text x="569" y="259" text-anchor="middle" font-family="Lato, sans-serif" font-size="18" font-weight="700" fill="#fcd34d">D</text>
+                <text x="569" y="283" text-anchor="middle" font-size="11.5" font-weight="600" fill="#f1f5f9">Scarica</text>
+                <text x="569" y="298" text-anchor="middle" font-size="10" fill="#94a3b8">dump Flash</text>
+
+                <rect x="628" y="228" width="100" height="80" rx="12" fill="#1b1c22"></rect>
+                <text x="678" y="259" text-anchor="middle" font-family="Lato, sans-serif" font-size="18" font-weight="700" fill="#fcd34d">E</text>
+                <text x="678" y="283" text-anchor="middle" font-size="11.5" font-weight="600" fill="#f1f5f9">Cancella</text>
+                <text x="678" y="298" text-anchor="middle" font-size="10" fill="#94a3b8">azzera Flash</text>
+              </g>
+            </svg>
           </div>
           <p class="doc-note">
             In Flash ogni campione occupa 4 byte (ADC alto, ADC basso, BPM, stato). Sono riservati 8 KB, cioè 1200 campioni = 24 s di test a 50 Hz.
@@ -1216,18 +1305,14 @@
           <div class="doc-stack-inner">
           <h2 class="doc-tab font-display">6. Video demo</h2>
           <div class="doc-card liquid-glass rounded-3xl">
-          <!-- To add the video: replace the placeholder div with
-               <video controls class="aspect-video w-full rounded-2xl" src="demo.mp4"></video>
-               and on the download button set href to the file and remove aria-disabled and tabindex. -->
-          <div class="flex aspect-video w-full flex-col items-center justify-center gap-3 rounded-2xl bg-[#11151d] text-center">
-            <span class="inline-flex h-14 w-14 items-center justify-center rounded-full bg-[#1a1d23] text-slate-400" aria-hidden="true">
-              <svg class="ml-1 h-6 w-6" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5.14v14l11-7-11-7z"></path></svg>
-            </span>
-            <p class="text-base font-semibold text-slate-200">[Video demo, da inserire]</p>
-            <p class="max-w-sm px-4 text-sm text-slate-400">Calibrazione, test con domande, verdetto e download dei dati dalla Flash.</p>
+          <p class="doc-lead">
+            Dimostrazione completa del sistema: calibrazione della baseline, test con domande, verdetto in tempo reale e download dei dati dalla Flash.
+          </p>
+          <div class="mt-5 overflow-hidden rounded-2xl bg-[#080a0e]">
+            <video controls playsinline preload="metadata" src="videos/demo.mp4" class="block w-full h-auto" style="aspect-ratio: 2600 / 1080;" aria-label="Video dimostrativo di TruthMeter"></video>
           </div>
           <div class="mt-4 flex justify-end">
-            <a href="demo.mp4" download aria-disabled="true" tabindex="-1" title="Il video non è ancora disponibile" class="video-download liquid-btn inline-flex min-h-[44px] items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400">
+            <a href="videos/demo.mp4" download="truthmeter-demo.mp4" class="liquid-btn inline-flex min-h-[44px] items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400">
               <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
               Scarica il video
             </a>
@@ -1286,7 +1371,21 @@
 
       </main>
         <footer id="doc-end" class="doc-anim mt-24 -mb-16 flex min-h-[100svh] flex-col items-center justify-center gap-5 pb-20 text-center sm:pb-0">
-          <img src="tm_title.svg" alt="TruthMeter" data-logo3d class="h-auto max-h-52 w-auto max-w-full select-none object-contain drop-shadow-[0_18px_36px_rgba(0,0,0,0.75)] sm:max-h-64">
+          <div id="cats-stage" class="cats-stage">
+            <div class="cats-trigger-wrap">
+              <p class="cats-bonus" aria-hidden="true"><span>Bonus.</span><svg viewBox="0 0 34 54" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="3 3.5"><path d="M2 6 C 18 4, 30 18, 30 51"/></svg></p>
+              <button type="button" id="btn-cats-dance" class="liquid-btn inline-flex min-h-[40px] items-center gap-2 rounded-full px-5 py-2 text-xs font-bold tracking-wider text-slate-100 uppercase focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400">Click me</button>
+            </div>
+            <div class="cats-logo-wrap">
+              <img src="tm_title.svg" alt="TruthMeter" data-logo3d class="h-auto max-h-52 w-auto max-w-full select-none object-contain drop-shadow-[0_18px_36px_rgba(0,0,0,0.75)] sm:max-h-64">
+              <div id="cats-overlay" class="cats-overlay" aria-hidden="true">
+                <button type="button" id="btn-cats-close" class="cats-close" aria-label="Chiudi video" title="Chiudi">
+                  <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </button>
+                <video id="cats-dance-video" class="cats-video" src="videos/cats_dance.webm" loop playsinline preload="metadata"></video>
+              </div>
+            </div>
+          </div>
           <ul class="font-display space-y-1 text-xl leading-tight font-bold text-white sm:text-2xl">
             <li>Voltjan Dollamaja</li>
             <li>Kevin Cruzata</li>
@@ -1297,10 +1396,16 @@
     </div>
   </div>
 
-  <a href="#top" id="to-top" class="to-top to-top-green fixed right-4 bottom-4 z-50 inline-flex h-11 items-center gap-2 rounded-full pr-5 pl-4 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-300 sm:right-6 sm:bottom-6" tabindex="-1">
-    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"></path><path d="m5 12 7-7 7 7"></path></svg>
-    Torna su
-  </a>
+  <div class="pointer-events-none fixed right-4 bottom-4 z-50 flex items-center gap-2.5 sm:right-6 sm:bottom-6">
+    <a href="index.html?start=1" id="start-test-fab" class="to-top liquid-btn liquid-btn-primary inline-flex h-11 items-center gap-2 rounded-full pr-5 pl-4 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-300" tabindex="-1">
+      <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5.14v14l11-7-11-7z"></path></svg>
+      Inizia il test
+    </a>
+    <a href="#top" id="to-top" class="to-top to-top-green inline-flex h-11 items-center gap-2 rounded-full pr-5 pl-4 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-300" tabindex="-1">
+      <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"></path><path d="m5 12 7-7 7 7"></path></svg>
+      Torna su
+    </a>
+  </div>
 
   <script>
     // slide each block in when it first comes into view; the first ones on screen go one after another
@@ -1512,7 +1617,7 @@
         spacer.style.shapeOutside = 'polygon(' + pts.map(function (p) { return (p.x - left) + 'px ' + p.y + 'px'; }).join(', ') + ')';
         spacer.style.shapeMargin = '18px';
       }
-      function layout() { if (!wide.matches) return; shape(); draw(); }
+      function layout() { shape(); draw(); }
 
       Object.keys(wires).forEach(function (k) {
         var w = wires[k], drag = null;
@@ -1808,14 +1913,64 @@
       });
     })();
 
-    // back-to-top button: appear after one screen of scrolling
+    // Easter egg in credits footer: BONUS! label fades in on view, CLICK ME starts dancing cats, X closes
+    (function () {
+      var stage = document.getElementById('cats-stage');
+      var btn = document.getElementById('btn-cats-dance');
+      var closeBtn = document.getElementById('btn-cats-close');
+      var overlay = document.getElementById('cats-overlay');
+      var vid = document.getElementById('cats-dance-video');
+      if (!stage || !btn || !closeBtn || !overlay || !vid) return;
+
+      if ('IntersectionObserver' in window) {
+        var obs = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (!entry.isIntersecting) return;
+            stage.classList.add('is-seen');
+            obs.disconnect();
+          });
+        }, { threshold: 0.4 });
+        obs.observe(stage);
+      } else {
+        stage.classList.add('is-seen');
+      }
+
+      function stopCats() {
+        vid.pause();
+        vid.currentTime = 0;
+        overlay.classList.remove('is-dancing');
+        overlay.setAttribute('aria-hidden', 'true');
+        stage.classList.remove('is-playing');
+      }
+
+      btn.addEventListener('click', function () {
+        vid.currentTime = 0;
+        vid.muted = false;
+        vid.volume = 0.85;
+        vid.play().catch(function () {});
+        overlay.classList.add('is-dancing');
+        overlay.removeAttribute('aria-hidden');
+        stage.classList.add('is-playing');
+      });
+
+      closeBtn.addEventListener('click', stopCats);
+    })();
+
+    // back-to-top button: appear after one screen of scrolling; Inizia il test appears at the very bottom
     (function () {
       var btn = document.getElementById('to-top');
+      var startBtn = document.getElementById('start-test-fab');
+      var end = document.getElementById('doc-end');
       if (!btn) return;
       function update() {
         var show = window.scrollY > window.innerHeight * 0.6;
         btn.classList.toggle('is-visible', show);
         btn.tabIndex = show ? 0 : -1;
+        if (startBtn && end) {
+          var atBottom = end.getBoundingClientRect().top < window.innerHeight * 0.55;
+          startBtn.classList.toggle('is-visible', atBottom);
+          startBtn.tabIndex = atBottom ? 0 : -1;
+        }
       }
       btn.addEventListener('click', function (e) {
         e.preventDefault();

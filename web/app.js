@@ -558,7 +558,7 @@
       }
       if (st === 4) {
         // MOTO
-        setVerdict('motion', '⚠ Misura disturbata', null, 'Movimento');
+        setVerdict('motion', 'Misura disturbata', null, 'Movimento');
         return false;
       }
       // 0 = PRONTO (or unknown code)
@@ -1919,10 +1919,14 @@
     setDisconnectedStatus();
     appendTerminal('SYS', 'TruthMeter pronto. Seleziona Connetti USB o Simulatore.');
 
-    // Repeatable step demos when embedded in docs.html (?guide=4..7)
-    var guideParam = new URLSearchParams(global.location.search).get('guide');
+    // Repeatable step demos when embedded in docs.html (?guide=4..7), or direct jump to test (?start=1)
+    var params = new URLSearchParams(global.location.search);
+    var guideParam = params.get('guide');
     if (guideParam === '4' || guideParam === '5' || guideParam === '6' || guideParam === '7') {
       runGuideDemo(guideParam);
+    } else if (params.get('start') === '1') {
+      var directStart = document.getElementById('btn-start-testing');
+      if (directStart) directStart.click();
     }
   }
 

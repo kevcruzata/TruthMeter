@@ -17,7 +17,7 @@ Progetti in ProMC 2026-2027 di Voltjan Dollamaja | Kevin Cruzata | Natalia Cvetk
 
 1. **Frequenza Cardiaca & Temperatura** — Letture in tempo reale dal sensore ottico **B29** e dal termistore **B31 (NTC 10k)** con riferimento Baseline.
 2. **Valutazione Stress / Verdetto** — Indice di Stress (%) combinato su $\Delta\text{BPM}$ (`+10 BPM` default, finestra di stabilità **2 s**) e $\Delta T$ (`-0.3 °C` default), con sospensione automatica su artefatto motorio (`STATO === 1`, $> 0.12\text{ g}$).
-3. **Cronometro Sessione & Marcatori Domanda (`🚩 Segna Domanda`)** — Timer ad alta precisione (`performance.now()`, `MM:SS.d`) e marcatori `D1, D2...` disegnati come linee verticali tratteggiate ambra sui grafici per evidenziare la latenza fisiologica (3–10 s).
+3. **Cronometro Sessione & Marcatori Domanda (`Segna Domanda`)** — Timer ad alta precisione (`performance.now()`, `MM:SS.d`) e marcatori `D1, D2...` disegnati come linee verticali tratteggiate ambra sui grafici per evidenziare la latenza fisiologica (3–10 s).
 4. **Oscilloscopio & Andamento BPM / Temperatura** — Tracciato ottico PPG grezzo (`0–1023`) e grafico a doppio asse con linee di riferimento Baseline, Soglie e marcatori domanda.
 5. **Salvataggio (Flash SPI)** — Download dalla memoria Flash (`S25FL132K`), ricostruzione automatica dei timestamp in base alla frequenza di campionamento (`100/50/25/10 Hz`), cancellazione protetta ed esportazione CSV.
 6. **Terminale Seriale & Esportazione CSV** — Log `[HH:MM:SS.mmm]` UART4 ed export `.csv` con colonne:
