@@ -56,6 +56,8 @@
     .doc-stack.is-stacked .doc-tab { transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
     .doc-stack.is-stacked .doc-section.tab-hidden .doc-tab { transform: translateY(30px); }
     @media (prefers-reduced-motion: reduce) { .doc-stack.is-stacked .doc-tab { transition: none; } }
+    /* video download stays greyed out until the video file is added */
+    .video-download[aria-disabled="true"] { opacity: 0.45; pointer-events: none; }
     /* back-to-top: green pill */
     .to-top-green { background: linear-gradient(180deg, #17663a 0%, #0e4026 100%); color: #ffffff; box-shadow: 0 8px 18px -6px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -2px 3px rgba(0, 0, 0, 0.4); }
     .to-top-green:hover { background: linear-gradient(180deg, #1c7a46 0%, #114a2c 100%); }
@@ -609,7 +611,7 @@
           <div class="doc-card liquid-glass rounded-3xl p-6 sm:p-8">
           <!-- To add the video: replace the placeholder div with
                <video controls class="aspect-video w-full rounded-2xl" src="demo.mp4"></video>
-               or set the link below to the download URL. -->
+               and on the download button set href to the file and remove aria-disabled and tabindex. -->
           <div class="mt-5 flex aspect-video w-full flex-col items-center justify-center gap-3 rounded-2xl bg-[#0d0f12] text-center" style="outline: 1px dashed #2a2e36; outline-offset: -1px;">
             <span class="inline-flex h-14 w-14 items-center justify-center rounded-full bg-[#1a1d23] text-slate-400" aria-hidden="true">
               <svg class="ml-1 h-6 w-6" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5.14v14l11-7-11-7z"></path></svg>
@@ -617,7 +619,12 @@
             <p class="text-base font-semibold text-slate-200">[Video demo, da inserire]</p>
             <p class="max-w-sm px-4 text-sm text-slate-400">Calibrazione, test con domande, verdetto e download dei dati dalla Flash.</p>
           </div>
-          <p class="mt-4 text-sm text-slate-400">Link per scaricare il video - [da inserire]</p>
+          <div class="mt-4 flex justify-end">
+            <a href="demo.mp4" download aria-disabled="true" tabindex="-1" title="Il video non è ancora disponibile" class="video-download liquid-btn inline-flex min-h-[44px] items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400">
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
+              Scarica il video
+            </a>
+          </div>
           </div>
           </div>
         </section>
