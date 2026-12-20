@@ -5,7 +5,7 @@
 
   var DEFAULT_BAUD_RATE = 115200;
 
-  // Firmware (mplab/src/main.c) physiological thresholds — informational only, the PIC32 decides STATE
+  // Firmware (mplab/src/main.c) physiological thresholds (informational only, the PIC32 decides STATE)
   var FW_BPM_DELTA = 10;
   var FW_TEMP_DROP = 0.3;
 
