@@ -89,7 +89,7 @@
     .schema-info-box { display: none; height: 100%; padding: 14px 16px; border-radius: 12px; background: #16191e; color: #cbd5e1; font-family: Inter, 'Segoe UI', sans-serif; font-size: 13px; line-height: 1.45; }
     .schema-svg.is-live .schema-info-box { display: block; }
     .schema-svg:not(.is-live) #schema-info-wrap { display: none; } /* no info card when interactive mode is off */
-    .schema-info-box b { display: block; margin-bottom: 6px; color: #86efac; font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; }
+    .schema-info-box b { display: block; margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid #2a2e36; color: #86efac; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 16px; font-weight: 700; line-height: 1.2; } /* function title, then a rule, then the text */
     .schema-svg.is-live .schema-info-box.is-idle { display: flex; align-items: center; justify-content: center; text-align: center; color: #94a3b8; } /* hint in the middle of the box */
     /* interactive mode keeps it clean: block subtitles and pin labels appear only on the lit links */
     .schema-svg .sb text, .schema-svg text[data-links] { transition: opacity 0.18s ease, transform 0.18s ease; }
