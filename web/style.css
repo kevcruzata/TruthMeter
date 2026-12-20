@@ -26,8 +26,13 @@ body {
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
-  background-color: #08090a;
+  background: #08090a url('img/bg_fallback.jpg') center bottom / cover no-repeat;
   transform: translate3d(0, 0, 0);
+}
+
+/* the image shows only until the ascii background draws its canvas */
+#page-bg.bg-live {
+  background-image: none;
 }
 
 .font-display,
