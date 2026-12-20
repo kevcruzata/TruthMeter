@@ -51,6 +51,10 @@
       box-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.7);
     }
     @media (min-width: 640px) { .doc-tab { left: 28px; font-size: 21px; } }
+    /* labels of cards 2+ wait behind their card and rise out only once the cards start moving up */
+    .doc-stack.is-stacked .doc-tab { transition: transform 0.24s ease, opacity 0.24s ease; }
+    .doc-stack.is-stacked .doc-section.tab-hidden .doc-tab { transform: rotate(-2.5deg) translateY(40px); opacity: 0; }
+    @media (prefers-reduced-motion: reduce) { .doc-stack.is-stacked .doc-tab { transition: none; } }
     /* back-to-top: green pill */
     .to-top-green { background: linear-gradient(180deg, #17663a 0%, #0e4026 100%); color: #ffffff; box-shadow: 0 8px 18px -6px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -2px 3px rgba(0, 0, 0, 0.4); }
     .to-top-green:hover { background: linear-gradient(180deg, #1c7a46 0%, #114a2c 100%); }
@@ -754,7 +758,13 @@
 
       function update() {
         queued = false;
-        if (!wide.matches) return;
+        if (!wide.matches) { sections.forEach(function (sec) { sec.classList.remove('tab-hidden'); }); return; }
+        // labels of cards 2+ stay hidden until the page is scrolled and the card is on screen
+        var moving = window.scrollY > 4;
+        sections.forEach(function (sec, i) {
+          var top = sec.firstElementChild.getBoundingClientRect().top;
+          sec.classList.toggle('tab-hidden', i > 0 && !(moving && top < window.innerHeight - 60));
+        });
         sections.forEach(function (sec, i) {
           var inner = sec.firstElementChild;
           var next = sections[i + 1];
