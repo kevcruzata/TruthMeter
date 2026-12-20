@@ -31,12 +31,58 @@
     .doc-stack .doc-section { padding-top: 44px; }
     .doc-stack .doc-section + .doc-section { margin-top: 56px; }
     .doc-stack-inner { position: relative; }
-    .doc-card { position: relative; z-index: 1; background: linear-gradient(180deg, #16191e 0%, #0d0f12 100%); }
+    .doc-card { position: relative; z-index: 1; background: linear-gradient(180deg, #16191e 0%, #0d0f12 100%); padding: 24px; }
+    @media (min-width: 640px) { .doc-card { padding: 34px 36px; } }
     .doc-card > :first-child { margin-top: 0; }
+    .doc-lead { max-width: 68ch; font-size: 16px; line-height: 1.6; color: #cbd5e1; }
+    .doc-note { margin-top: 14px; max-width: 68ch; font-size: 13px; font-style: italic; line-height: 1.5; color: #7c8799; }
+    .doc-sub {
+      margin-top: 34px; margin-bottom: 14px; padding-bottom: 10px;
+      font-family: 'Space Grotesk', Inter, sans-serif; font-size: 19px; font-weight: 700; line-height: 1.25; color: #ffffff;
+      position: relative;
+    }
+    @media (min-width: 640px) { .doc-sub { font-size: 21px; } }
+    .doc-sub::after {
+      content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; border-radius: 999px;
+      background: linear-gradient(90deg, var(--tab, #38bdf8) 0%, rgba(148, 163, 184, 0.16) 36%, rgba(148, 163, 184, 0.04) 100%);
+    }
+    .doc-card > .doc-sub:first-child { margin-top: 0; }
+    /* section 1: circled numbers list */
+    .app-steps { counter-reset: app-step; list-style: none; padding: 0; margin: 18px 0 0; display: grid; gap: 14px; max-width: 66ch; }
+    .app-steps > li { counter-increment: app-step; position: relative; padding-left: 38px; line-height: 1.55; }
+    .app-steps > li::before {
+      content: counter(app-step); position: absolute; left: 0; top: 1px;
+      width: 26px; height: 26px; border-radius: 999px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: rgba(163, 230, 53, 0.16); color: #bef264;
+      font-family: 'Space Grotesk', Inter, sans-serif; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums;
+    }
+    /* section 4: UART protocol cards */
+    .uart-grid { margin-top: 16px; display: grid; gap: 16px; }
+    @media (min-width: 768px) { .uart-grid { grid-template-columns: 1fr 1.15fr; } }
+    .uart-card { border-radius: 16px; background: #11151d; overflow: hidden; display: flex; flex-direction: column; }
+    .uart-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px; background: #181e29; }
+    .uart-dir { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #e2e8f0; }
+    .uart-pill { font-size: 11px; font-weight: 600; color: #fcd34d; background: rgba(251, 191, 36, 0.14); padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
+    .uart-body { padding: 16px; display: flex; flex-direction: column; gap: 12px; flex: 1; }
+    .uart-code { margin: 0; padding: 12px 14px; border-radius: 12px; background: #0b0e14; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13.5px; line-height: 1.65; color: #93c5fd; overflow-x: auto; }
+    .uart-code .uart-sample { color: #5eead4; }
+    .uart-fields { display: flex; flex-wrap: wrap; gap: 6px; }
+    .uart-field { font-size: 11px; font-weight: 600; color: #94a3b8; background: #171d27; padding: 3px 9px; border-radius: 999px; }
+    .uart-field b { color: #e2e8f0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; margin-right: 4px; }
+    .uart-cmds { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+    .uart-cmds li { display: grid; grid-template-columns: 32px minmax(0, 1fr); align-items: center; gap: 10px; font-size: 13.5px; color: #cbd5e1; }
+    .uart-cmds-wide li { grid-template-columns: 58px minmax(0, 1fr); }
+    .file-list { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 10px; font-size: 14px; color: #cbd5e1; }
+    .file-list li { display: grid; grid-template-columns: 154px minmax(0, 1fr); align-items: baseline; gap: 12px; line-height: 1.45; }
+    .file-list-web li { grid-template-columns: 118px minmax(0, 1fr); }
+    .file-list .chip { justify-self: start; }
+    .uart-key { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 26px; border-radius: 8px; background: #1b2435; color: #93c5fd; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; font-weight: 700; }
+    .led-dot { display: inline-block; width: 9px; height: 9px; border-radius: 999px; margin-right: 7px; vertical-align: middle; }
     /* block diagram: never taller than the screen allows, so the state row is seen before card 3 slides over it */
     @media (min-width: 640px) { .schema-svg { max-height: max(420px, calc(100dvh - 370px)); width: auto; max-width: 100%; } }
     /* each card fits the screen ('max-height' set by the script); longer content scrolls inside it */
-    /* section title: a coloured label tucked behind the card's top-left corner */
+    /* section title: tucked down to a coloured strip when inactive; pops up and tilts left when emphasized */
     .doc-tab {
       position: absolute; z-index: 0; top: -40px; left: 20px;
       padding: 10px 20px 34px; border-radius: 12px 12px 0 0;
@@ -44,8 +90,15 @@
       font-size: 18px; font-weight: 700; line-height: 1.2; letter-spacing: 0.01em;
       transform: rotate(-2.5deg); transform-origin: 0 100%;
       box-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.7);
+      transition: transform 0.44s cubic-bezier(0.22, 1, 0.36, 1), color 0.25s ease 0.1s;
+    }
+    .doc-stack.has-focus .doc-section:not(.is-current) .doc-tab {
+      transform: translateY(28px) rotate(0deg);
+      color: transparent;
+      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), color 0.15s ease;
     }
     @media (min-width: 640px) { .doc-tab { left: 28px; font-size: 21px; } }
+    @media (prefers-reduced-motion: reduce) { .doc-tab, .doc-stack.has-focus .doc-section:not(.is-current) .doc-tab { transition: none; } }
     /* video download stays greyed out until the video file is added */
     .video-download[aria-disabled="true"] { opacity: 0.45; pointer-events: none; }
     /* section bar: slides down once the title has scrolled away; one link per card. The active link wears its
@@ -135,8 +188,8 @@
     .boot-cable-plug { width: 20px; height: 14px; border-radius: 3px; background: #cbd5e1; box-shadow: 0 2px 6px rgba(0,0,0,0.5); }
     .boot-cable-tag { margin-right: 6px; font-size: 10px; font-weight: 700; letter-spacing: 0.05em; color: #e2e8f0; background: rgba(15, 23, 42, 0.9); border: none; padding: 2px 7px; border-radius: 6px; white-space: nowrap; }
     .boot-debug { left: -108px; top: 58.2%; }
-    .boot-uart { left: -108px; top: 68.5%; }
-    .boot-power-ring { position: absolute; left: 7.2%; top: 43.2%; width: 13.5%; height: 9%; border-radius: 8px; border: 2px solid #22c55e; box-shadow: 0 0 12px rgba(34, 197, 94, 0.75); opacity: 0; pointer-events: none; }
+    .boot-uart { left: -103px; top: 68.5%; }
+    .boot-power-ring { position: absolute; left: 7.2%; top: 45.2%; width: 13.5%; height: 9%; border-radius: 8px; border: 2px solid #22c55e; box-shadow: 0 0 12px rgba(34, 197, 94, 0.75); opacity: 0; pointer-events: none; }
     .boot-lcd { position: absolute; left: 28.5%; top: 10.2%; width: 39%; height: 11.2%; border-radius: 3px; background: #3f6212; border: none; display: flex; flex-direction: column; justify-content: center; padding: 0 6px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: clamp(7px, 0.85vw, 10px); line-height: 1.2; font-weight: 700; color: #d9f99d; text-align: left; letter-spacing: 0.02em; text-shadow: 0 0 4px rgba(190, 242, 100, 0.4); opacity: 0; pointer-events: none; }
     .boot-led { position: absolute; left: 29.2%; top: 63.5%; width: 16px; height: 16px; border-radius: 999px; background: radial-gradient(circle, #86efac 0%, #22c55e 45%, rgba(34,197,94,0) 75%); transform: translate(-50%, -50%); opacity: 0; pointer-events: none; }
     .boot-beep { position: absolute; left: 12%; top: 16%; width: 36px; height: 36px; border-radius: 999px; border: 2px solid #5eead4; opacity: 0; pointer-events: none; transform: translate(-50%, -50%) scale(0.4); }
@@ -206,7 +259,8 @@
     }
     .webui-stage { position: relative; width: 100%; height: 100%; background: #090c12; display: flex; flex-direction: column; }
     .webui-viewport { position: relative; flex: none; width: 100%; aspect-ratio: 1320 / 820; overflow: hidden; background: #090b10; }
-    .webui-frame { position: absolute; top: 0; left: 0; width: 1320px; height: 820px; border: 0; transform-origin: 0 0; pointer-events: none; background: #090b10; }
+    .webui-frame { position: absolute; top: 0; left: 0; width: 1320px; height: 820px; border: 0; transform-origin: 0 0; pointer-events: none; background: #090b10; color-scheme: dark; opacity: 0; visibility: hidden; transition: none; }
+    .webui-frame.is-ready { opacity: 1; visibility: visible; transition: opacity 0.26s ease; }
     .webui-replay { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #5eead4; background: rgba(45, 212, 191, 0.14); border: none; padding: 3px 9px; border-radius: 999px; cursor: pointer; transition: background-color 0.2s ease, color 0.2s ease; }
     .webui-replay:hover { background: rgba(45, 212, 191, 0.26); color: #ffffff; }
     .guide-clip-webui { background: #090b10 !important; min-height: 0 !important; max-height: none !important; aspect-ratio: auto !important; align-self: center; }
@@ -262,7 +316,17 @@
       .guide-slide.is-active .boot-led, .guide-slide.is-active .boot-beep, .guide-slide.is-active .boot-beep-label,
       .guide-slide.is-active .boot-uart { animation: none !important; opacity: 1; stroke-dashoffset: 0; }
     }
-    .guide-list { margin-top: 16px; display: grid; gap: 10px; max-width: 60ch; padding-left: 20px; list-style: disc; color: #cbd5e1; font-size: 16px; line-height: 1.55; }
+    .guide-title {
+      margin: 0 0 14px; padding-bottom: 10px; position: relative;
+      font-family: 'Space Grotesk', Inter, sans-serif; font-size: 20px; font-weight: 700; line-height: 1.25; color: #ffffff;
+    }
+    @media (min-width: 640px) { .guide-title { font-size: 24px; } }
+    .guide-title::after {
+      content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; border-radius: 999px;
+      background: linear-gradient(90deg, #2dd4bf 0%, rgba(148, 163, 184, 0.16) 42%, rgba(148, 163, 184, 0.04) 100%);
+    }
+    .guide-desc { margin: 0; font-size: 14.5px; line-height: 1.5; color: #94a3b8; }
+    .guide-list { margin-top: 18px; display: grid; gap: 12px; max-width: 60ch; padding-left: 20px; list-style: disc; color: #cbd5e1; font-size: 15.5px; line-height: 1.55; }
     .guide-list li::marker { color: #2dd4bf; }
     .guide-tip { margin-top: 20px; max-width: 60ch; padding: 12px 14px; border-radius: 12px; background: rgba(45, 212, 191, 0.1); border: none; color: #cbd5e1; font-size: 14px; line-height: 1.5; }
     .guide-nav { margin-top: 22px; padding-top: 16px; border-top: none; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
@@ -298,22 +362,22 @@
     /* back-to-top: green pill */
     .to-top-green { background: linear-gradient(180deg, #17663a 0%, #0e4026 100%); color: #ffffff; box-shadow: 0 8px 18px -6px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -2px 3px rgba(0, 0, 0, 0.4); }
     .to-top-green:hover { background: linear-gradient(180deg, #1c7a46 0%, #114a2c 100%); }
-    /* tables: borderless tonal surface, darker/lighter rows for contrast; words never break mid-word */
-    .doc-table-wrap { overflow-x: auto; border: none; border-radius: 16px; background: #101318; scrollbar-width: thin; scrollbar-color: #3a404b transparent; }
+    /* tables: borderless tonal surface, stepped rows for clean contrast; words never break mid-word */
+    .doc-table-wrap { overflow-x: auto; border: none; border-radius: 16px; background: #11151d; scrollbar-width: thin; scrollbar-color: #3a404b transparent; }
     .doc-table { border-collapse: separate; border-spacing: 0; hyphens: none; overflow-wrap: normal; word-break: keep-all; }
-    .doc-table th { font-weight: 600; color: #f1f5f9; text-align: left; }
-    .doc-table td, .doc-table th { padding: 14px 16px; border-top: none; vertical-align: top; line-height: 1.45; }
-    .doc-table thead th { border-top: none; background: #181d25; color: #94a3b8; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; padding-top: 12px; padding-bottom: 12px; }
-    .doc-table tbody tr { transition: background-color 0.15s ease; }
-    .doc-table tbody tr:nth-child(even) { background: rgba(148, 163, 184, 0.04); }
-    .doc-table tbody tr:hover { background: rgba(148, 163, 184, 0.08); }
-    .doc-table .sub { display: block; margin-top: 2px; color: #8b95a5; font-size: 12px; font-weight: 500; }
+    .doc-table th { font-weight: 600; color: #f8fafc; text-align: left; }
+    .doc-table td, .doc-table th { padding: 15px 18px; border-top: none; vertical-align: top; line-height: 1.5; }
+    .doc-table thead th { border-top: none; background: #191f2a; color: #94a3b8; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; padding-top: 13px; padding-bottom: 13px; }
+    .doc-table tbody tr { background: #11151d; transition: background-color 0.16s ease; }
+    .doc-table tbody tr:nth-child(even) { background: #151a24; }
+    .doc-table tbody tr:hover { background: #1c2330; }
+    .doc-table .sub { display: block; margin-top: 3px; color: #7c8799; font-size: 12px; font-weight: 500; }
     .doc-table .nw { white-space: nowrap; }
     /* pins: one line each, the pin name as a small chip and its role beside it */
     .pin-list { display: grid; gap: 6px; white-space: nowrap; }
     .pin-list > span { display: flex; align-items: baseline; gap: 8px; color: #94a3b8; font-size: 12px; }
-    .chip { display: inline-block; padding: 1px 7px; border-radius: 6px; background: #1a1e25; color: #bfdbfe; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; }
-    .chip-file { background: #191f29; border: none; color: #94a3b8; font-weight: 500; }
+    .chip { display: inline-block; padding: 2px 8px; border-radius: 6px; background: #1b2435; color: #bfdbfe; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; }
+    .chip-file { background: #191f2a; border: none; color: #94a3b8; font-weight: 500; }
     @media (prefers-reduced-motion: reduce) { .doc-table tbody tr { transition: none; } }
     .doc-link { text-decoration: underline; text-decoration-color: #3b4252; text-underline-offset: 3px; transition: text-decoration-color 0.2s ease, color 0.2s ease; }
     .doc-link:hover { color: #ffffff; text-decoration-color: #93c5fd; }
@@ -347,8 +411,8 @@
     .schema-info-box { display: none; height: 100%; padding: 14px 16px; border-radius: 12px; background: #16191e; color: #cbd5e1; font-family: Inter, 'Segoe UI', sans-serif; font-size: 13px; line-height: 1.45; }
     .schema-svg.is-live .schema-info-box { display: block; }
     .schema-svg:not(.is-live) #schema-info-wrap { display: none; } /* no info card when interactive mode is off */
-    .schema-info-box b { display: block; margin-bottom: 10px; color: #86efac; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 16px; font-weight: 700; line-height: 1.2; } /* function title, then a short rule, then the text */
-    .schema-info-box b::after { content: ''; display: block; width: 25%; height: 3px; margin-top: 10px; border-radius: 999px; background: #3a404b; }
+    .schema-info-box b { display: block; margin-bottom: 10px; color: #ffffff; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 16px; font-weight: 700; line-height: 1.2; }
+    .schema-info-box b::after { content: ''; display: block; width: 100%; height: 2px; margin-top: 10px; border-radius: 999px; background: linear-gradient(90deg, var(--tab, #38bdf8) 0%, rgba(148, 163, 184, 0.16) 45%, rgba(148, 163, 184, 0.04) 100%); }
     .schema-svg.is-live .schema-info-box.is-idle { display: flex; align-items: center; justify-content: center; text-align: center; color: #94a3b8; } /* hint in the middle of the box */
     /* interactive mode keeps it clean: block subtitles and pin labels appear only on the lit links */
     .schema-svg .sb text, .schema-svg text[data-links] { transition: opacity 0.18s ease, transform 0.18s ease; }
@@ -472,7 +536,7 @@
         <section id="applicazione" class="doc-section doc-anim" style="--tab:#a3e635">
           <div class="doc-stack-inner">
           <h2 class="doc-tab font-display">1. L'applicazione</h2>
-          <div class="doc-card app-card liquid-glass rounded-3xl p-6 sm:p-8">
+          <div class="doc-card app-card liquid-glass rounded-3xl">
           <!-- board tilted 45° and cut by the card corner; sensors and wires on top (drag the sensors) -->
           <svg class="app-wires app-wires-under" aria-hidden="true"></svg>
           <div class="app-board-clip" aria-hidden="true">
@@ -495,18 +559,18 @@
             <p class="app-hint" aria-hidden="true"><span>Trascina e lancia i sensori</span><svg viewBox="0 0 34 54" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="3 3.5"><path d="M2 6 C 18 4, 30 18, 30 51"/></svg></p>
             <img class="app-sensor app-sensor-temp" data-sensor="temp" src="img/sensor_temp.webp" width="90" height="43" alt="Sensore di temperatura B31, collegato alla scheda Basys MX3" draggable="false" decoding="async">
           </div>
-          <div class="app-flow space-y-4 text-base leading-[1.45] text-slate-300">
+          <div class="app-flow text-base leading-[1.55] text-slate-300">
             <div class="app-spacer" aria-hidden="true"></div>
-            <p class="max-w-[68ch]">
+            <p class="doc-lead">
               Sotto stress il cuore accelera e le mani si raffreddano. TruthMeter misura questi due segnali mentre la persona risponde
               alle domande e li confronta con i suoi valori a riposo.
             </p>
-            <ol class="max-w-[68ch] list-decimal space-y-2 pl-5">
-              <li><strong class="text-white">Calibrazione (10 s)</strong> - la scheda fa la media di BPM e temperatura e la salva come <em>baseline</em>.</li>
-              <li><strong class="text-white">Test</strong> - ogni 20 ms legge i sensori. Se i BPM superano la baseline di più di 10 o la temperatura scende di più di 0,3 °C, lo stato diventa <strong class="text-red-300">Bugia / Stress</strong>, altrimenti <strong class="text-green-300">Verità / Calmo</strong>.</li>
-              <li><strong class="text-white">Movimento</strong> - se l'accelerometro rileva che la scheda si muove, la misura non è affidabile e lo stato diventa <strong class="text-amber-300">Movimento</strong>.</li>
-              <li><strong class="text-white">Feedback</strong> - LED RGB, display LCD e altoparlante mostrano lo stato sulla scheda; la web app mostra grafici, verdetto e marcatori delle domande.</li>
-              <li><strong class="text-white">Salvataggio</strong> - durante il test i campioni vengono scritti nella Flash SPI e possono essere scaricati ed esportati in CSV.</li>
+            <ol class="app-steps">
+              <li><strong class="text-white">Calibrazione (10 s):</strong> la scheda fa la media di BPM e temperatura e la salva come <em>baseline</em>.</li>
+              <li><strong class="text-white">Test:</strong> ogni 20 ms legge i sensori. Se i BPM superano la baseline di più di 10 o la temperatura scende di più di 0,3 °C, lo stato diventa <strong class="text-red-300">Bugia / Stress</strong>, altrimenti <strong class="text-green-300">Verità / Calmo</strong>.</li>
+              <li><strong class="text-white">Movimento:</strong> se l'accelerometro rileva che la scheda si muove, la misura non è affidabile e lo stato diventa <strong class="text-amber-300">Movimento</strong>.</li>
+              <li><strong class="text-white">Feedback:</strong> LED RGB, display LCD e altoparlante mostrano lo stato sulla scheda. La web app mostra grafici, verdetto e marcatori delle domande.</li>
+              <li><strong class="text-white">Salvataggio:</strong> durante il test i campioni vengono scritti nella Flash SPI e possono essere scaricati ed esportati in CSV.</li>
             </ol>
           </div>
           </div>
@@ -517,9 +581,9 @@
         <section id="schema" class="doc-section doc-anim" style="--tab:#38bdf8">
           <div class="doc-stack-inner">
           <h2 class="doc-tab font-display">2. Schema a blocchi</h2>
-          <div class="doc-card liquid-glass rounded-3xl p-6 sm:p-8">
+          <div class="doc-card liquid-glass rounded-3xl">
 
-          <div id="schema-panel" class="relative mt-6 rounded-2xl bg-[#0d0f12] p-3">
+          <div id="schema-panel" class="relative rounded-2xl bg-[#0d0f12] p-3">
           <div class="schema-scroll overflow-x-auto">
             <svg viewBox="0 0 960 560" class="schema-svg mx-auto block h-auto w-full min-w-[760px]" role="group" aria-label="Schema a blocchi del sistema TruthMeter" aria-describedby="schema-desc" font-family="Inter, 'Segoe UI', sans-serif">
               <desc id="schema-desc">Sensore battito B29 e sensore temperatura B31 entrano nell'ADC1, l'accelerometro MMA8652FC comunica via I2C1. Nel PIC32 Timer1 dà il ritmo a 50 Hz. UART4 comunica con la web app sul PC, SPI1 (SCK RF6, MOSI RF2, MISO RF7, CS RF8) con la Flash S25FL132K, PMP in master mode 1 (RS su PMA0, E su PMENB, R/W su PMRD/PMWR) pilota l'LCD, OC1 con Timer3 (OCTSEL = 1) l'altoparlante, GPIO il LED RGB.</desc>
@@ -728,12 +792,12 @@
         <section id="pin" class="doc-section doc-anim" style="--tab:#f472b6">
           <div class="doc-stack-inner">
           <h2 class="doc-tab font-display">3. Mappa delle periferiche e dei pin</h2>
-          <div class="doc-card liquid-glass rounded-3xl p-6 sm:p-8">
-          <p class="mt-3 max-w-[68ch] text-base leading-[1.45] text-slate-300">
-            Microcontrollore PIC32MX370F512L. Clock di sistema 80 MHz (quarzo 8 MHz con PLL), clock delle periferiche 20 MHz. Tutti i valori sono presi dal firmware in <code class="font-mono text-sm text-blue-200">mplab/src</code>.
+          <div class="doc-card liquid-glass rounded-3xl">
+          <p class="doc-lead">
+            Microcontrollore PIC32MX370F512L. Clock di sistema 80 MHz (quarzo 8 MHz con PLL), clock delle periferiche 20 MHz.
           </p>
 
-          <div class="doc-table-wrap mt-6">
+          <div class="doc-table-wrap mt-5">
             <table class="doc-table w-full min-w-[820px] text-sm text-slate-300 tabular-nums">
               <colgroup><col style="width:19%"><col style="width:14%"><col style="width:22%"><col><col style="width:13%"></colgroup>
               <thead>
@@ -754,11 +818,11 @@
             </table>
           </div>
 
-          <h3 class="mt-8 text-base font-semibold text-white">Collegamento dei sensori esterni</h3>
-          <p class="mt-2 max-w-[68ch] text-base leading-[1.45] text-slate-300">
+          <h3 class="doc-sub">Collegamento dei sensori esterni</h3>
+          <p class="doc-lead">
             I segnali dei sensori entrano su RB3 e RB5, che escono sul connettore di debug 2×15 sul retro della scheda, quello pensato per l'Analog Discovery 2. Sulla Basys MX3 questi due pin servono anche al driver dei motori (AIN1 e BIN2), quindi il driver non va usato insieme ai sensori.
           </p>
-          <div class="doc-table-wrap mt-4">
+          <div class="doc-table-wrap mt-5">
             <table class="doc-table w-full min-w-[640px] text-sm text-slate-300 tabular-nums">
               <colgroup><col style="width:24%"><col style="width:18%"><col style="width:26%"><col></colgroup>
               <thead><tr><th>Sensore</th><th>Pin del sensore</th><th>Pin della scheda</th><th>Connettore</th></tr></thead>
@@ -772,7 +836,7 @@
               </tbody>
             </table>
           </div>
-          <p class="mt-3 max-w-[68ch] text-sm leading-[1.45] text-slate-400">
+          <p class="doc-note">
             L'ADC confronta con 3,3 V, quindi i sensori vanno alimentati a 3,3 V anche se il pin è marcato +5V. Così il segnale non supera mai il fondo scala.
           </p>
           </div>
@@ -783,53 +847,73 @@
         <section id="firmware" class="doc-section doc-anim" style="--tab:#fbbf24">
           <div class="doc-stack-inner">
           <h2 class="doc-tab font-display">4. Firmware e protocollo</h2>
-          <div class="doc-card liquid-glass rounded-3xl p-6 sm:p-8">
+          <div class="doc-card liquid-glass rounded-3xl">
 
-          <h3 class="mt-6 text-base font-semibold text-white">Ciclo principale</h3>
-          <p class="mt-2 max-w-[68ch] text-base leading-[1.45] text-slate-300">
-            Il main controlla i comandi ricevuti; ogni volta che Timer1 alza il flag dei 20 ms legge i sensori, aggiorna i BPM,
-            esegue la macchina a stati, salva il campione in Flash (solo durante il test) e invia una riga al PC. L'LCD si aggiorna ogni 300 ms.
+          <h3 class="doc-sub">Ciclo principale</h3>
+          <p class="doc-lead">
+            Il main controlla i comandi ricevuti dal PC. Ogni volta che Timer1 alza il flag dei 20 ms legge i sensori, aggiorna i BPM,
+            esegue la macchina a stati, salva il campione in Flash (solo durante il test) e invia una riga via UART. L'LCD si aggiorna ogni 300 ms.
           </p>
 
-          <h3 class="mt-6 text-base font-semibold text-white">Stati</h3>
-          <div class="doc-table-wrap mt-3">
+          <h3 class="doc-sub">Stati</h3>
+          <div class="doc-table-wrap mt-4">
             <table class="doc-table w-full min-w-[640px] text-sm text-slate-300 tabular-nums">
               <thead><tr><th>Codice</th><th>Stato</th><th>LED</th><th>LCD</th><th>Quando</th></tr></thead>
               <tbody>
-                <tr><td class="font-mono">0</td><th class="nw">Pronto</th><td class="nw">spento / ciano</td><td class="font-mono">PRONTO</td><td>All'avvio, dopo Pausa o a calibrazione finita</td></tr>
-                <tr><td class="font-mono">1</td><th class="nw">Calibrazione</th><td>blu</td><td class="font-mono">CALIBRA</td><td><span class="nw">10&nbsp;s (500&nbsp;campioni)</span> per calcolare la baseline</td></tr>
-                <tr><td class="font-mono">2</td><th class="nw">Verità / Calmo</th><td>verde</td><td class="font-mono">VERITA</td><td>Valori vicini alla baseline</td></tr>
-                <tr><td class="font-mono">3</td><th class="nw">Bugia / Stress</th><td>rosso</td><td class="font-mono">BUGIA</td><td><span class="nw">BPM &gt; baseline + 10</span> oppure <span class="nw">temperatura &lt; baseline − 0,3&nbsp;°C</span></td></tr>
-                <tr><td class="font-mono">4</td><th class="nw">Movimento</th><td>giallo</td><td class="font-mono">MOTO</td><td>L'accelerometro rileva movimento <span class="nw">(ha la priorità)</span></td></tr>
+                <tr><td class="font-mono text-slate-400">0</td><th class="nw">Pronto</th><td class="nw"><span class="led-dot" style="background:#22d3ee"></span>spento / ciano</td><td class="font-mono text-blue-200">PRONTO</td><td>All'avvio, dopo Pausa o a calibrazione finita</td></tr>
+                <tr><td class="font-mono text-slate-400">1</td><th class="nw">Calibrazione</th><td class="nw"><span class="led-dot" style="background:#3b82f6"></span>blu</td><td class="font-mono text-blue-200">CALIBRA</td><td><span class="nw">10&nbsp;s (500&nbsp;campioni)</span> per calcolare la baseline</td></tr>
+                <tr><td class="font-mono text-slate-400">2</td><th class="nw">Verità / Calmo</th><td class="nw"><span class="led-dot" style="background:#22c55e"></span>verde</td><td class="font-mono text-blue-200">VERITA</td><td>Valori vicini alla baseline</td></tr>
+                <tr><td class="font-mono text-slate-400">3</td><th class="nw">Bugia / Stress</th><td class="nw"><span class="led-dot" style="background:#ef4444"></span>rosso</td><td class="font-mono text-blue-200">BUGIA</td><td><span class="nw">BPM &gt; baseline + 10</span> oppure <span class="nw">temperatura &lt; baseline − 0,3&nbsp;°C</span></td></tr>
+                <tr><td class="font-mono text-slate-400">4</td><th class="nw">Movimento</th><td class="nw"><span class="led-dot" style="background:#facc15"></span>giallo</td><td class="font-mono text-blue-200">MOTO</td><td>L'accelerometro rileva movimento <span class="nw">(ha la priorità)</span></td></tr>
               </tbody>
             </table>
           </div>
 
-          <h3 class="mt-6 text-base font-semibold text-white">Calcolo dei BPM</h3>
-          <p class="mt-2 max-w-[68ch] text-base leading-[1.45] text-slate-300">
-            Una media lenta toglie la componente continua dal segnale del B29. Un battito viene contato quando il segnale sale
-            sopra la media e sono passati almeno 360 ms dal precedente; il tempo tra due battiti dà i BPM (validi da 30 a 166), mediati col valore precedente.
+          <h3 class="doc-sub">Calcolo dei BPM</h3>
+          <p class="doc-lead">
+            Il segnale analogico del sensore B29 viene filtrato sottraendo una media mobile lenta per eliminare la componente continua.
+            Quando il segnale supera la media e sono trascorsi almeno 360 ms dal battito precedente, il firmware conta un nuovo battito.
+            L'intervallo tra due battiti consecutivi viene convertito in BPM (valori accettati da 30 a 166) e smussato con la misura precedente.
           </p>
 
-          <h3 class="mt-6 text-base font-semibold text-white">Protocollo UART (115200 baud, 8N1)</h3>
-          <div class="mt-3 grid gap-4 md:grid-cols-2">
-            <div class="rounded-2xl bg-[#0d0f12] p-4">
-              <p class="text-xs font-semibold tracking-wide text-slate-400 uppercase">Scheda → PC, ogni 20 ms</p>
-              <pre class="mt-2 overflow-x-auto font-mono text-sm text-blue-200">ADC,BPM,TEMP,STATO\n
-512,74,32.4,2</pre>
+          <h3 class="doc-sub">Protocollo UART (115200 baud, 8N1)</h3>
+          <p class="doc-lead">
+            La scheda e la web app si scambiano righe di testo ASCII sulla porta UART. La scheda invia continuamente i dati dei sensori e riceve comandi da un solo carattere.
+          </p>
+          <div class="uart-grid">
+            <div class="uart-card">
+              <div class="uart-head">
+                <span class="uart-dir">Scheda → PC</span>
+                <span class="uart-pill">1 riga CSV ogni 20 ms</span>
+              </div>
+              <div class="uart-body">
+                <pre class="uart-code"><span style="color:#64748b">Formato:</span> ADC,BPM,TEMP,STATO\n
+<span style="color:#64748b">Esempio:</span> <span class="uart-sample">512,74,32.4,2</span></pre>
+                <ul class="uart-cmds uart-cmds-wide">
+                  <li><span class="uart-key" style="width:100%;font-size:11px;">ADC</span><span>Valore grezzo del battito (0–1023, es. <code class="font-mono text-xs text-teal-300">512</code>)</span></li>
+                  <li><span class="uart-key" style="width:100%;font-size:11px;">BPM</span><span>Battiti al minuto calcolati (es. <code class="font-mono text-xs text-teal-300">74</code>)</span></li>
+                  <li><span class="uart-key" style="width:100%;font-size:11px;">TEMP</span><span>Temperatura cutanea in °C (es. <code class="font-mono text-xs text-teal-300">32.4</code>)</span></li>
+                  <li><span class="uart-key" style="width:100%;font-size:11px;">STATO</span><span>Codice dello stato attuale 0–4 (es. <code class="font-mono text-xs text-teal-300">2</code> = Calmo)</span></li>
+                </ul>
+              </div>
             </div>
-            <div class="rounded-2xl bg-[#0d0f12] p-4">
-              <p class="text-xs font-semibold tracking-wide text-slate-400 uppercase">PC → scheda, 1 carattere</p>
-              <ul class="mt-2 space-y-1 font-mono text-sm text-slate-300">
-                <li><span class="text-blue-200">R</span> calibra (10 s)</li>
-                <li><span class="text-blue-200">S</span> avvia il test e svuota la Flash</li>
-                <li><span class="text-blue-200">P</span> pausa</li>
-                <li><span class="text-blue-200">D</span> scarica la Flash (FLASH_START … FLASH_END)</li>
-                <li><span class="text-blue-200">E</span> cancella la Flash</li>
-              </ul>
+            <div class="uart-card">
+              <div class="uart-head">
+                <span class="uart-dir">PC → Scheda</span>
+                <span class="uart-pill">1 carattere</span>
+              </div>
+              <div class="uart-body">
+                <ul class="uart-cmds">
+                  <li><span class="uart-key">R</span><span>Avvia la calibrazione della baseline (10 s)</span></li>
+                  <li><span class="uart-key">S</span><span>Avvia il test e cancella la sessione precedente in Flash</span></li>
+                  <li><span class="uart-key">P</span><span>Ferma il test e riporta la scheda in stato Pronto</span></li>
+                  <li><span class="uart-key">D</span><span>Scarica i campioni dalla Flash (<code class="font-mono text-xs text-slate-400">FLASH_START … FLASH_END</code>)</span></li>
+                  <li><span class="uart-key">E</span><span>Cancella tutta la memoria Flash</span></li>
+                </ul>
+              </div>
             </div>
           </div>
-          <p class="mt-4 max-w-[68ch] text-base leading-[1.45] text-slate-300">
+          <p class="doc-note">
             In Flash ogni campione occupa 4 byte (ADC alto, ADC basso, BPM, stato). Sono riservati 8 KB, cioè 1200 campioni = 24 s di test a 50 Hz.
           </p>
           </div>
@@ -840,8 +924,8 @@
         <section id="guida" class="doc-section doc-anim" style="--tab:#2dd4bf">
           <div class="doc-stack-inner">
           <h2 class="doc-tab font-display">5. Guida all'utilizzo</h2>
-          <div class="doc-card liquid-glass rounded-3xl p-6 sm:p-8">
-          <p class="mt-3 max-w-[68ch] text-base leading-[1.45] text-slate-300">
+          <div class="doc-card liquid-glass rounded-3xl">
+          <p class="doc-lead">
             Serve - un PC Windows con Chrome o Edge aggiornati, MPLAB X IDE con il compilatore XC32, la scheda Basys MX3, i sensori B29 e B31, sei cavetti jumper e due cavi micro-USB.
           </p>
 
@@ -849,8 +933,8 @@
             <div class="guide-track" aria-live="polite">
             <div class="guide-slide" role="group" aria-roledescription="passo" aria-label="Passo 1 di 7">
               <div class="guide-body">
-                <h3 class="font-display mt-0 text-xl font-bold text-white sm:text-2xl">Sensore battito B29</h3>
-                <p class="mt-1.5 text-sm text-slate-400">Tre fili dal B29 alla scheda. Il pin DOUT resta libero.</p>
+                <h3 class="guide-title">Sensore battito B29</h3>
+                <p class="guide-desc">Tre fili dal B29 alla scheda. Il pin DOUT resta libero.</p>
                 <ul class="guide-list"><li><b class="silk">+5V</b> del sensore va su <b class="silk">3V3</b> dell'header <b class="silk">I2C</b>, colonna destra.</li><li><b class="silk">GND</b> del sensore va su <b class="silk">GND</b> dell'header <b class="silk">I2C</b>, colonna destra.</li><li><b class="silk">AOUT</b> va sul pin <b class="silk">AIN1</b> (RB3) sul retro: connettore Analog Discovery 2 in alto, <strong>fila superiore</strong> (pin metallici sul bordo), 4° pin da sinistra.</li></ul>
               </div>
               <div class="guide-media">
@@ -882,8 +966,8 @@
             </div>
             <div class="guide-slide" role="group" aria-roledescription="passo" aria-label="Passo 2 di 7" aria-hidden="true" inert>
               <div class="guide-body">
-                <h3 class="font-display mt-0 text-xl font-bold text-white sm:text-2xl">Sensore temperatura B31</h3>
-                <p class="mt-1.5 text-sm text-slate-400">Stessi fili, nella colonna accanto.</p>
+                <h3 class="guide-title">Sensore temperatura B31</h3>
+                <p class="guide-desc">Stessi fili, nella colonna accanto.</p>
                 <ul class="guide-list"><li><b class="silk">+5V</b> del sensore va su <b class="silk">3V3</b> dell'header <b class="silk">I2C</b>, colonna sinistra.</li><li>Il pin centrale (GND) va su <b class="silk">GND</b> dell'header <b class="silk">I2C</b>, colonna sinistra.</li><li><b class="silk">OUT</b> va sul pin <b class="silk">BIN2</b> (RB5) sul retro: connettore Analog Discovery 2 in alto, <strong>fila superiore</strong> (pin metallici sul bordo), 1° pin da sinistra.</li></ul>
               </div>
               <div class="guide-media">
@@ -915,8 +999,8 @@
             </div>
             <div class="guide-slide" role="group" aria-roledescription="passo" aria-label="Passo 3 di 7" aria-hidden="true" inert>
               <div class="guide-body">
-                <h3 class="font-display mt-0 text-xl font-bold text-white sm:text-2xl">Programma la scheda e collega UART</h3>
-                <p class="mt-1.5 text-sm text-slate-400">Carica il firmware dalla porta di debug, poi collega la porta per parlare con la web app.</p>
+                <h3 class="guide-title">Programma la scheda e collega UART</h3>
+                <p class="guide-desc">Carica il firmware dalla porta di debug, poi collega la porta per parlare con la web app.</p>
                 <ul class="guide-list"><li>Collega un cavo micro-USB alla porta <b class="silk">DEBUG</b>, sul lato sinistro della scheda.</li><li>Porta l'interruttore <b class="silk">POWER</b> su <b class="silk">ON</b>.</li><li>In MPLAB X apri la cartella <code class="font-mono text-sm text-blue-200">mplab</code>, poi <em>Clean and Build</em> e <em>Make and Program Device</em>.</li><li>L'LCD mostra <span class="font-mono text-sm">TruthMeter Ready</span>, poi senti un beep e il LED lampeggia verde.</li><li>Con un secondo cavo micro-USB collega la porta <b class="silk">UART</b>, subito sotto <b class="silk">DEBUG</b>.</li></ul>
               </div>
               <div class="guide-media">
@@ -949,8 +1033,8 @@
             </div>
             <div class="guide-slide" role="group" aria-roledescription="passo" aria-label="Passo 4 di 7" aria-hidden="true" inert>
               <div class="guide-body">
-                <h3 class="font-display mt-0 text-xl font-bold text-white sm:text-2xl">Apri la web app e connetti</h3>
-                <p class="mt-1.5 text-sm text-slate-400">Non serve installare nulla.</p>
+                <h3 class="guide-title">Apri la web app e connetti</h3>
+                <p class="guide-desc">Non serve installare nulla.</p>
                 <ul class="guide-list"><li>Apri <a class="doc-link font-semibold text-blue-200" href="index.html">TruthMeter</a> con Chrome o Edge e premi <strong class="text-white">Inizia il test</strong>.</li><li>Premi <strong class="text-white">Connetti USB</strong> e scegli la <strong class="text-white">Basys MX3</strong> (su Windows appare come <span class="font-mono text-sm">USB Serial Port (COM…)</span>).</li><li>Controlla l'interfaccia: nel grafico in alto compare il segnale del battito e nelle schede vedi in tempo reale <strong class="text-white">BPM</strong>, <strong class="text-white">Temperatura</strong>, <strong class="text-white">Stato</strong> (e <strong class="text-white">Stress %</strong>), oltre al grafico <strong class="text-white">BPM e Temperatura</strong>.</li></ul>
               </div>
               <div class="guide-media">
@@ -970,8 +1054,8 @@
             </div>
             <div class="guide-slide" role="group" aria-roledescription="passo" aria-label="Passo 5 di 7" aria-hidden="true" inert>
               <div class="guide-body">
-                <h3 class="font-display mt-0 text-xl font-bold text-white sm:text-2xl">Calibra</h3>
-                <p class="mt-1.5 text-sm text-slate-400">Dieci secondi a riposo per salvare i valori di partenza. Chi è controllato deve restare fermo.</p>
+                <h3 class="guide-title">Calibra</h3>
+                <p class="guide-desc">Dieci secondi a riposo per salvare i valori di partenza. Chi è controllato deve restare fermo.</p>
                 <ul class="guide-list"><li>Chi viene controllato appoggia il dito sul B29, fermo, e tiene il B31 a contatto con la pelle.</li><li>Chi fa il controllo (l'operatore) preme <strong class="text-white">Calibra</strong> nella web app. Il LED <b class="silk">LD8</b> resta blu per 10 s.</li><li>Quando diventa ciano con un beep, la baseline è salvata.</li></ul>
               </div>
               <div class="guide-media">
@@ -1012,8 +1096,8 @@
             </div>
             <div class="guide-slide" role="group" aria-roledescription="passo" aria-label="Passo 6 di 7" aria-hidden="true" inert>
               <div class="guide-body">
-                <h3 class="font-display mt-0 text-xl font-bold text-white sm:text-2xl">Fai il test</h3>
-                <p class="mt-1.5 text-sm text-slate-400">L'operatore gestisce i pulsanti sulla web app, così chi viene controllato resta fermo e la scheda non si muove.</p>
+                <h3 class="guide-title">Fai il test</h3>
+                <p class="guide-desc">L'operatore gestisce i pulsanti sulla web app, così chi viene controllato resta fermo e la scheda non si muove.</p>
                 <ul class="guide-list">
                   <li>L'operatore preme il pulsante verde di avvio nel dock e fa le domande.</li>
                   <li>A ogni domanda preme <strong class="text-white">Segna Domanda</strong> (<code>D1</code>, <code>D2</code>…).</li>
@@ -1045,8 +1129,8 @@
             </div>
             <div class="guide-slide" role="group" aria-roledescription="passo" aria-label="Passo 7 di 7" aria-hidden="true" inert>
               <div class="guide-body">
-                <h3 class="font-display mt-0 text-xl font-bold text-white sm:text-2xl">Ferma e salva</h3>
-                <p class="mt-1.5 text-sm text-slate-400">I campioni restano nella Flash della scheda.</p>
+                <h3 class="guide-title">Ferma e salva</h3>
+                <p class="guide-desc">I campioni restano nella Flash della scheda.</p>
                 <ul class="guide-list"><li>L'operatore preme il pulsante rosso per fermare.</li><li>Apre <strong class="text-white">Salvataggio</strong> e preme Scarica per leggere i dati dalla Flash.</li><li>Preme <strong class="text-white">Esporta CSV</strong> per salvarli sul PC.</li></ul>
                 <p class="guide-tip">
                   Senza scheda il pulsante <strong class="text-slate-100">Simulatore</strong> genera dati finti (calmo, stress, movimento) per provare l'interfaccia.
@@ -1131,11 +1215,11 @@
         <section id="video" class="doc-section doc-anim" style="--tab:#fb923c">
           <div class="doc-stack-inner">
           <h2 class="doc-tab font-display">6. Video demo</h2>
-          <div class="doc-card liquid-glass rounded-3xl p-6 sm:p-8">
+          <div class="doc-card liquid-glass rounded-3xl">
           <!-- To add the video: replace the placeholder div with
                <video controls class="aspect-video w-full rounded-2xl" src="demo.mp4"></video>
                and on the download button set href to the file and remove aria-disabled and tabindex. -->
-          <div class="mt-5 flex aspect-video w-full flex-col items-center justify-center gap-3 rounded-2xl bg-[#0d0f12] text-center" style="outline: 1px dashed #2a2e36; outline-offset: -1px;">
+          <div class="flex aspect-video w-full flex-col items-center justify-center gap-3 rounded-2xl bg-[#11151d] text-center">
             <span class="inline-flex h-14 w-14 items-center justify-center rounded-full bg-[#1a1d23] text-slate-400" aria-hidden="true">
               <svg class="ml-1 h-6 w-6" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5.14v14l11-7-11-7z"></path></svg>
             </span>
@@ -1156,33 +1240,43 @@
         <section id="file" class="doc-section doc-anim" style="--tab:#c084fc">
           <div class="doc-stack-inner">
           <h2 class="doc-tab font-display">7. File del progetto</h2>
-          <div class="doc-card liquid-glass rounded-3xl p-6 sm:p-8">
-          <div class="mt-5 grid gap-6 md:grid-cols-[3fr_2fr]">
+          <div class="doc-card liquid-glass rounded-3xl">
+          <div class="grid gap-8 md:grid-cols-[3fr_2fr]">
             <div>
-              <h3 class="text-base font-semibold text-white">Firmware - <span class="font-mono text-sm text-blue-200">mplab/src</span></h3>
-              <ul class="mt-3 space-y-2 text-sm text-slate-300">
-                <li><span class="font-mono text-slate-100">main.c</span> ciclo principale, stati, BPM, comandi</li>
-                <li><span class="font-mono text-slate-100">SYS_Config.h</span> clock e bit di configurazione</li>
-                <li><span class="font-mono text-slate-100">ADC_Sensors.c/.h</span> lettura B29 e B31</li>
-                <li><span class="font-mono text-slate-100">I2C_Accel.c/.h</span> accelerometro e movimento</li>
-                <li><span class="font-mono text-slate-100">UART_Serial.c/.h</span> comunicazione con il PC</li>
-                <li><span class="font-mono text-slate-100">SPI_Flash.c/.h</span> lettura e scrittura Flash</li>
-                <li><span class="font-mono text-slate-100">PMP_Lcd.c/.h</span> display LCD</li>
-                <li><span class="font-mono text-slate-100">PWM_Audio.c/.h</span> altoparlante</li>
-                <li><span class="font-mono text-slate-100">GPIO_RgbLed.c/.h</span> LED RGB</li>
-                <li><span class="font-mono text-slate-100">TMR_Sampling.c/.h</span> timer 50 Hz e ritardi</li>
+              <h3 class="doc-sub flex items-center justify-between gap-3" style="margin-top:0">
+                <span>Firmware <span class="chip ml-2 align-middle">mplab/src</span></span>
+                <a href="downloads/truthmeter-mplab.zip" download="truthmeter-mplab.zip" title="Scarica MPLAB (.zip)" aria-label="Scarica MPLAB (.zip)" class="liquid-btn inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-slate-200 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-400">
+                  <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
+                </a>
+              </h3>
+              <ul class="file-list">
+                <li><span class="chip">main.c</span><span>ciclo principale, stati, BPM, comandi</span></li>
+                <li><span class="chip">SYS_Config.h</span><span>clock e bit di configurazione</span></li>
+                <li><span class="chip">ADC_Sensors.c/.h</span><span>lettura B29 e B31</span></li>
+                <li><span class="chip">I2C_Accel.c/.h</span><span>accelerometro e movimento</span></li>
+                <li><span class="chip">UART_Serial.c/.h</span><span>comunicazione con il PC</span></li>
+                <li><span class="chip">SPI_Flash.c/.h</span><span>lettura e scrittura Flash</span></li>
+                <li><span class="chip">PMP_Lcd.c/.h</span><span>display LCD</span></li>
+                <li><span class="chip">PWM_Audio.c/.h</span><span>altoparlante</span></li>
+                <li><span class="chip">GPIO_RgbLed.c/.h</span><span>LED RGB</span></li>
+                <li><span class="chip">TMR_Sampling.c/.h</span><span>timer 50 Hz e ritardi</span></li>
               </ul>
             </div>
             <div>
-              <h3 class="text-base font-semibold text-white">Web app - <span class="font-mono text-sm text-blue-200">web</span></h3>
-              <ul class="mt-3 space-y-2 text-sm text-slate-300">
-                <li><span class="font-mono text-slate-100">index.html</span> interfaccia</li>
-                <li><span class="font-mono text-slate-100">app.js</span> logica e verdetto</li>
-                <li><span class="font-mono text-slate-100">serial.js</span> Web Serial e protocollo</li>
-                <li><span class="font-mono text-slate-100">chart.js</span> grafici</li>
-                <li><span class="font-mono text-slate-100">simulator.js</span> dati simulati</li>
-                <li><span class="font-mono text-slate-100">style.css</span> stile</li>
-                <li><span class="font-mono text-slate-100">docs.html</span> questa pagina</li>
+              <h3 class="doc-sub flex items-center justify-between gap-3" style="margin-top:0">
+                <span>Web app <span class="chip ml-2 align-middle">web</span></span>
+                <a href="downloads/truthmeter-web.zip" download="truthmeter-web.zip" title="Scarica Web app (.zip)" aria-label="Scarica Web app (.zip)" class="liquid-btn inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-slate-200 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-400">
+                  <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
+                </a>
+              </h3>
+              <ul class="file-list file-list-web">
+                <li><span class="chip">index.html</span><span>interfaccia</span></li>
+                <li><span class="chip">app.js</span><span>logica e verdetto</span></li>
+                <li><span class="chip">serial.js</span><span>Web Serial e protocollo</span></li>
+                <li><span class="chip">chart.js</span><span>grafici</span></li>
+                <li><span class="chip">simulator.js</span><span>dati simulati</span></li>
+                <li><span class="chip">style.css</span><span>stile</span></li>
+                <li><span class="chip">docs.html</span><span>questa pagina</span></li>
               </ul>
             </div>
           </div>
@@ -1609,6 +1703,14 @@
           fr.style.transform = 'translate(' + ox + 'px, ' + oy + 'px) scale(' + s + ')';
         });
       }
+      root.querySelectorAll('iframe.webui-frame').forEach(function (fr) {
+        fr.addEventListener('load', function () {
+          if (!fr.getAttribute('src')) return;
+          setTimeout(function () {
+            if (fr.getAttribute('src')) fr.classList.add('is-ready');
+          }, 120);
+        });
+      });
       function go(i) {
         cur = Math.max(0, Math.min(total - 1, i));
         slides.forEach(function (s, k) {
@@ -1621,8 +1723,13 @@
           if (v) { if (on) v.play().catch(function () {}); else v.pause(); }
           var fr = s.querySelector('iframe.webui-frame');
           if (fr) {
-            if (on) fr.setAttribute('src', fr.getAttribute('data-src'));
-            else fr.removeAttribute('src');
+            if (fr._unloadTimer) { clearTimeout(fr._unloadTimer); fr._unloadTimer = null; }
+            fr.classList.remove('is-ready');
+            if (on) {
+              fr.setAttribute('src', fr.getAttribute('data-src'));
+            } else if (fr.getAttribute('src')) {
+              fr._unloadTimer = setTimeout(function () { fr.removeAttribute('src'); }, 340);
+            }
           }
         });
         var step = cur + 1;
@@ -1648,6 +1755,7 @@
           if (!slide) return;
           var fr = slide.querySelector('iframe.webui-frame');
           if (fr) {
+            fr.classList.remove('is-ready');
             fr.removeAttribute('src');
             requestAnimationFrame(function () { fr.setAttribute('src', fr.getAttribute('data-src')); });
           }
