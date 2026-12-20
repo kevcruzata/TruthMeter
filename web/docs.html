@@ -27,21 +27,15 @@
   <script src="asciify-bg.js" defer></script>
   <script src="title3d.js" defer></script>
   <style>
-    .doc-section { scroll-margin-top: 96px; }
-    /* cards stack on scroll: each one sticks and the next slides over it ('top' is set by the script) */
+    .doc-section { scroll-margin-top: 84px; } /* clears the fixed section bar */
     .doc-stack .doc-section { padding-top: 44px; }
-    .doc-stack.is-stacked .doc-section { position: sticky; top: 24px; pointer-events: none; }
-    .doc-stack.is-stacked .doc-stack-inner { pointer-events: auto; }
-    .doc-stack.is-stacked { display: flow-root; }
-    .doc-stack .doc-section + .doc-section { margin-top: 48px; }
-    .doc-stack-inner { position: relative; transform-origin: 50% 0; will-change: transform; }
+    .doc-stack .doc-section + .doc-section { margin-top: 56px; }
+    .doc-stack-inner { position: relative; }
     .doc-card { position: relative; z-index: 1; background: linear-gradient(180deg, #16191e 0%, #0d0f12 100%); }
     .doc-card > :first-child { margin-top: 0; }
-    .doc-stack.is-stacked .doc-card > * { opacity: var(--covered, 1); }
     /* block diagram: never taller than the screen allows, so the state row is seen before card 3 slides over it */
     @media (min-width: 640px) { .schema-svg { max-height: max(420px, calc(100dvh - 370px)); width: auto; max-width: 100%; } }
     /* each card fits the screen ('max-height' set by the script); longer content scrolls inside it */
-    .is-stacked .doc-card { overflow-y: auto; overscroll-behavior: auto; scrollbar-width: thin; scrollbar-color: #3a404b transparent; }
     /* section title: a coloured label tucked behind the card's top-left corner */
     .doc-tab {
       position: absolute; z-index: 0; top: -40px; left: 20px;
@@ -52,12 +46,22 @@
       box-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.7);
     }
     @media (min-width: 640px) { .doc-tab { left: 28px; font-size: 21px; } }
-    /* labels of cards 2+ wait flat behind their card, showing a strip of colour; when it is the card's turn they rise and tilt */
-    .doc-stack.is-stacked .doc-tab { transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
-    .doc-stack.is-stacked .doc-section.tab-hidden .doc-tab { transform: translateY(30px); }
-    @media (prefers-reduced-motion: reduce) { .doc-stack.is-stacked .doc-tab { transition: none; } }
     /* video download stays greyed out until the video file is added */
     .video-download[aria-disabled="true"] { opacity: 0.45; pointer-events: none; }
+    /* section bar: appears once the title has scrolled away; one link per card, the current one lit */
+    .sec-bar { position: fixed; top: 12px; left: 0; right: 0; z-index: 40; pointer-events: none; opacity: 0; transform: translateY(-12px); transition: opacity 0.2s ease, transform 0.2s ease; }
+    .sec-bar.is-visible { opacity: 1; transform: none; }
+    .sec-bar-inner { pointer-events: auto; display: flex; align-items: center; gap: 8px; padding: 6px; border: 1px solid #22262d; border-radius: 999px; background: #111418; box-shadow: 0 12px 28px -12px rgba(0, 0, 0, 0.8); }
+    .sec-bar-home { display: flex; align-items: center; flex-shrink: 0; height: 36px; padding: 0 12px 0 10px; border-right: 1px solid #22262d; }
+    .sec-bar-links { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; }
+    .sec-bar-links::-webkit-scrollbar { display: none; }
+    .sec-link { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; min-height: 36px; padding: 0 12px; border-radius: 999px; color: #94a3b8; font-size: 13px; font-weight: 600; white-space: nowrap; transition: background-color 0.15s ease, color 0.15s ease; }
+    .sec-link::before { content: ''; width: 8px; height: 8px; border-radius: 3px; background: var(--tab); opacity: 0.55; transform: rotate(-8deg); transition: opacity 0.15s ease; }
+    .sec-link:hover { color: #e2e8f0; background: #171a20; }
+    .sec-link[aria-current="true"] { color: #ffffff; background: #1d2129; }
+    .sec-link[aria-current="true"]::before, .sec-link:hover::before { opacity: 1; }
+    .sec-link:focus-visible, .sec-bar-home:focus-visible { outline: 2px solid #60a5fa; outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) { .sec-bar, .sec-link, .sec-link::before { transition: none; } }
     /* back-to-top: green pill */
     .to-top-green { background: linear-gradient(180deg, #17663a 0%, #0e4026 100%); color: #ffffff; box-shadow: 0 8px 18px -6px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -2px 3px rgba(0, 0, 0, 0.4); }
     .to-top-green:hover { background: linear-gradient(180deg, #1c7a46 0%, #114a2c 100%); }
@@ -184,6 +188,24 @@
 </head>
 <body class="min-h-screen overflow-x-clip font-sans text-slate-100 antialiased selection:bg-blue-500/30 selection:text-white">
   <div id="page-bg" aria-hidden="true"></div>
+
+  <!-- section bar: shows after the title, jumps to each card -->
+  <div id="sec-bar" class="sec-bar" inert>
+    <div class="mx-auto flex w-full max-w-[1200px] justify-center px-4 sm:px-6">
+      <nav class="sec-bar-inner max-w-full" aria-label="Sezioni della documentazione">
+        <a class="sec-bar-home" href="#top" aria-label="Torna all'inizio della pagina"><img src="tm_title.svg" alt="" class="h-5 w-auto"></a>
+        <div class="sec-bar-links">
+        <a class="sec-link" href="#applicazione" style="--tab:#a3e635">Applicazione</a>
+        <a class="sec-link" href="#schema" style="--tab:#38bdf8">Schema</a>
+        <a class="sec-link" href="#pin" style="--tab:#f472b6">Pin</a>
+        <a class="sec-link" href="#firmware" style="--tab:#fbbf24">Firmware</a>
+        <a class="sec-link" href="#guida" style="--tab:#2dd4bf">Guida</a>
+        <a class="sec-link" href="#video" style="--tab:#fb923c">Video</a>
+        <a class="sec-link" href="#file" style="--tab:#c084fc">File</a>
+        </div>
+      </nav>
+    </div>
+  </div>
 
   <div class="relative z-10 mx-auto w-full max-w-[1200px] px-4 pt-6 pb-16 sm:px-6">
 
@@ -539,11 +561,11 @@
             <table class="doc-table w-full min-w-[640px] text-sm text-slate-300 tabular-nums">
               <thead><tr><th>Codice</th><th>Stato</th><th>LED</th><th>LCD</th><th>Quando</th></tr></thead>
               <tbody>
-                <tr><td class="font-mono">0</td><th>Pronto</th><td>spento / ciano</td><td class="font-mono">PRONTO</td><td>All'avvio, dopo Pausa o a calibrazione finita</td></tr>
-                <tr><td class="font-mono">1</td><th>Calibrazione</th><td>blu</td><td class="font-mono">CALIBRA</td><td><span class="nw">10&nbsp;s (500&nbsp;campioni)</span> per calcolare la baseline</td></tr>
-                <tr><td class="font-mono">2</td><th>Verità / Calmo</th><td>verde</td><td class="font-mono">VERITA</td><td>Valori vicini alla baseline</td></tr>
-                <tr><td class="font-mono">3</td><th>Bugia / Stress</th><td>rosso</td><td class="font-mono">BUGIA</td><td><span class="nw">BPM &gt; baseline + 10</span> oppure <span class="nw">temperatura &lt; baseline − 0,3&nbsp;°C</span></td></tr>
-                <tr><td class="font-mono">4</td><th>Movimento</th><td>giallo</td><td class="font-mono">MOTO</td><td>L'accelerometro rileva movimento <span class="nw">(ha la priorità)</span></td></tr>
+                <tr><td class="font-mono">0</td><th class="nw">Pronto</th><td class="nw">spento / ciano</td><td class="font-mono">PRONTO</td><td>All'avvio, dopo Pausa o a calibrazione finita</td></tr>
+                <tr><td class="font-mono">1</td><th class="nw">Calibrazione</th><td>blu</td><td class="font-mono">CALIBRA</td><td><span class="nw">10&nbsp;s (500&nbsp;campioni)</span> per calcolare la baseline</td></tr>
+                <tr><td class="font-mono">2</td><th class="nw">Verità / Calmo</th><td>verde</td><td class="font-mono">VERITA</td><td>Valori vicini alla baseline</td></tr>
+                <tr><td class="font-mono">3</td><th class="nw">Bugia / Stress</th><td>rosso</td><td class="font-mono">BUGIA</td><td><span class="nw">BPM &gt; baseline + 10</span> oppure <span class="nw">temperatura &lt; baseline − 0,3&nbsp;°C</span></td></tr>
+                <tr><td class="font-mono">4</td><th class="nw">Movimento</th><td>giallo</td><td class="font-mono">MOTO</td><td>L'accelerometro rileva movimento <span class="nw">(ha la priorità)</span></td></tr>
               </tbody>
             </table>
           </div>
@@ -703,7 +725,7 @@
         </section>
 
       </main>
-        <footer id="doc-end" class="doc-anim mt-16 flex flex-col items-center justify-center gap-5 pb-20 text-center sm:pb-0">
+        <footer id="doc-end" class="doc-anim mt-16 flex min-h-[70vh] flex-col items-center justify-center gap-5 pb-20 text-center sm:pb-0">
           <img src="tm_title.svg" alt="TruthMeter" data-logo3d class="h-auto max-h-52 w-auto max-w-full select-none object-contain drop-shadow-[0_18px_36px_rgba(0,0,0,0.75)] sm:max-h-64">
           <ul class="font-display space-y-1 text-xl leading-tight font-bold text-white sm:text-2xl">
             <li>Voltjan Dollamaja</li>
@@ -743,153 +765,6 @@
         firstBatch = false;
       }, { threshold: 0, rootMargin: '0px 0px -6% 0px' }); // any part on screen (the contents column is very tall)
       items.forEach(function (el) { observer.observe(el); });
-    })();
-
-    // stack the cards: each sticks near the top; a tall card first scrolls to its end, then sticks.
-    // the card being covered shrinks and dims a little
-    (function () {
-      var sections = Array.prototype.slice.call(document.querySelectorAll('.doc-stack .doc-section'));
-      if (!sections.length) return;
-      var still = window.matchMedia('(prefers-reduced-motion: reduce)');
-      var queued = false;
-
-      var main = document.querySelector('.doc-stack');
-      var end = document.getElementById('doc-end');
-      var wide = window.matchMedia('(min-width: 640px)'); // phones: plain cards, no stacking
-
-      function setTops() {
-        var vh = window.innerHeight;
-        var stacked = wide.matches;
-        main.classList.toggle('is-stacked', stacked);
-        if (!stacked) {
-          sections.forEach(function (sec) {
-            sec.style.top = '';
-            sec.querySelector('.doc-card').style.maxHeight = '';
-            sec.firstElementChild.style.transform = '';
-            sec.firstElementChild.style.filter = '';
-            sec.querySelector('.doc-card').style.clipPath = '';
-          });
-          sections.forEach(function (sec) { sec.style.minHeight = ''; sec.style.marginTop = ''; });
-          end.style.minHeight = '';
-          return;
-        }
-        var TOP = 40, BOTTOM = 40; // free space kept above and below the stopped cards
-        var GAP = BOTTOM + 72; // the next card (with its label) starts below the screen while the current one is in place
-        // every sticky box reaches the same bottom line (vh - BOTTOM), so the whole stack lets go at once:
-        // when the last card reaches the top of the stack, all cards scroll up together
-        sections.forEach(function (sec, i) {
-          var top = TOP + i * 8;
-          var card = sec.querySelector('.doc-card');
-          // whole card always on screen: label room (44) above, BOTTOM below
-          card.style.maxHeight = Math.max(240, vh - top - 44 - BOTTOM) + 'px';
-          sec.style.top = top + 'px';
-          sec.style.minHeight = '';
-          sec.style.marginTop = '';
-        });
-        // every card, the last one too, stops at its place with the next thing still below the screen;
-        // then all cards leave together
-        sections.forEach(function (sec, i) {
-          var next = sections[i + 1];
-          var top = TOP + i * 8;
-          var extra = Math.max(0, vh - top - BOTTOM - sec.offsetHeight);
-          sec.style.minHeight = (sec.offsetHeight + extra) + 'px';
-          if (next) next.style.marginTop = Math.max(GAP - extra, BOTTOM + 12) + 'px'; // pulled up, but never onto the screen while this card is in place
-        });
-        // closing block fills one screen, so logo and credits end up in the middle
-        end.style.minHeight = vh + 'px';
-        update();
-      }
-
-      function update() {
-        queued = false;
-        if (!wide.matches) { sections.forEach(function (sec) { sec.classList.remove('tab-hidden'); }); return; }
-        // labels of cards 2+ stay tucked until the card comes up into the upper half of the screen (its turn)
-        sections.forEach(function (sec, i) {
-          var top = sec.firstElementChild.getBoundingClientRect().top;
-          sec.classList.toggle('tab-hidden', i > 0 && top > window.innerHeight * 0.55);
-        });
-        sections.forEach(function (sec, i) {
-          var inner = sec.firstElementChild;
-          var next = sections[i + 1];
-          var p = 0;
-          if (next) {
-            var r = sec.firstElementChild.getBoundingClientRect();
-            var nr = next.firstElementChild.getBoundingClientRect();
-            p = Math.max(0, Math.min(1, (r.bottom - nr.top) / Math.max(1, r.height * 0.8)));
-          }
-          var fx = p && !still.matches; // no shrink or dim with reduced motion, only the text fade
-          inner.style.transform = fx ? 'scale(' + (1 - 0.05 * p).toFixed(4) + ')' : '';
-          inner.style.filter = fx ? 'brightness(' + (1 - 0.4 * p).toFixed(3) + ')' : '';
-          // a covered card's text fades out, so it never shows in the gaps between the cards above it
-          inner.style.setProperty('--covered', Math.max(0, Math.min(1, (0.95 - p) / 0.35)).toFixed(3)); // full until 60% covered, gone at 95%
-        });
-        // a covered card never sticks out below the card on top of it: cut it at that card's bottom
-        var limit = Infinity;
-        for (var n = sections.length - 1; n >= 0; n--) {
-          var cardEl = sections[n].querySelector('.doc-card');
-          var rc = cardEl.getBoundingClientRect(), cut = 0;
-          if (limit < rc.bottom) cut = (rc.bottom - limit + 12) / (rc.height / cardEl.offsetHeight || 1);
-          cardEl.style.clipPath = cut > 0 ? 'inset(0 0 ' + cut.toFixed(1) + 'px 0 round 24px)' : '';
-          limit = Math.min(rc.bottom, limit);
-        }
-      }
-
-      function queue() {
-        if (!queued) { queued = true; requestAnimationFrame(update); }
-      }
-      window.addEventListener('scroll', queue, { passive: true });
-
-      // scrolling down stops where each card lands; the next wheel gesture is absorbed and the one
-      // after moves on, so a fast scroll shows every card. No stop after the last card (credits scroll freely)
-      var GAP = 180; // ms of quiet that ends one wheel gesture
-      var lock = null, lastWheel = 0, expected = window.scrollY;
-      function nextLanding(from) {
-        var best = null;
-        for (var i = 1; i < sections.length - 1; i++) {
-          var stick = parseFloat(sections[i].style.top) || 0;
-          var top = sections[i].getBoundingClientRect().top;
-          if (top > stick + 1) {
-            var land = Math.round(window.scrollY + top - stick);
-            if (land > from - 1 && (best === null || land < best)) best = land;
-          }
-        }
-        return best;
-      }
-      function onWheel(e) {
-        if (!wide.matches || e.ctrlKey) return;
-        // a long card scrolls its own content first; leave that alone
-        var inner = e.target.closest && e.target.closest('.doc-card');
-        if (inner && inner.scrollHeight > inner.clientHeight + 1 &&
-            (e.deltaY > 0 ? inner.scrollTop + inner.clientHeight < inner.scrollHeight - 1 : inner.scrollTop > 0)) { lastWheel = performance.now(); return; }
-        var now = performance.now(), newGesture = now - lastWheel > GAP;
-        lastWheel = now;
-        if (lock) {
-          if (e.deltaY <= 0) { lock = null; return; } // going back up is always free
-          if (newGesture) lock.gestures++;
-          if (lock.gestures < 2) { e.preventDefault(); return; } // first new gesture is absorbed
-          lock = null;
-          expected = window.scrollY;
-        }
-        if (e.deltaY <= 0) { expected = window.scrollY; return; }
-        if (newGesture) expected = window.scrollY;
-        var dy = e.deltaMode === 1 ? e.deltaY * 40 : e.deltaMode === 2 ? e.deltaY * window.innerHeight : e.deltaY;
-        var land = nextLanding(window.scrollY);
-        if (land !== null && expected + dy >= land - 2) {
-          e.preventDefault();
-          window.scrollTo({ top: land, behavior: still.matches ? 'auto' : 'smooth' });
-          lock = { gestures: 0 };
-          expected = land;
-          return;
-        }
-        expected += dy;
-      }
-      window.addEventListener('wheel', onWheel, { passive: false });
-      window.addEventListener('resize', setTops);
-      if ('ResizeObserver' in window) {
-        var ro = new ResizeObserver(function () { requestAnimationFrame(setTops); });
-        sections.forEach(function (sec) { ro.observe(sec.querySelector('.doc-card')); });
-      }
-      setTops();
     })();
 
     // block diagram: hover or focus a block to show its links; the switch turns this on or off
@@ -1123,6 +998,38 @@
       if ('ResizeObserver' in window) new ResizeObserver(function () { requestAnimationFrame(layout); }).observe(card);
       Array.prototype.forEach.call(card.querySelectorAll('img'), function (img) { if (!img.complete) img.addEventListener('load', layout); });
       layout();
+    })();
+
+    // section bar: visible once the title is gone; the link of the card in view is lit
+    (function () {
+      var bar = document.getElementById('sec-bar');
+      if (!bar) return;
+      var title = document.querySelector('h1');
+      var links = Array.prototype.slice.call(bar.querySelectorAll('.sec-link'));
+      var secs = links.map(function (a) { return document.querySelector(a.getAttribute('href')); });
+      var current = null, queued = false;
+      function update() {
+        queued = false;
+        var show = title.getBoundingClientRect().bottom < 0;
+        bar.classList.toggle('is-visible', show);
+        if (show) bar.removeAttribute('inert'); else bar.setAttribute('inert', '');
+        // the card whose top passed a line a third down the screen
+        var line = window.innerHeight * 0.33, active = null;
+        secs.forEach(function (sec, i) { if (sec && sec.getBoundingClientRect().top < line) active = links[i]; });
+        if (active !== current) {
+          if (current) current.removeAttribute('aria-current');
+          if (active) {
+            active.setAttribute('aria-current', 'true');
+            // keep the lit link visible when the bar scrolls sideways (phones)
+            var box = active.parentNode, br = box.getBoundingClientRect(), ar = active.getBoundingClientRect();
+            if (ar.left < br.left || ar.right > br.right) box.scrollLeft += ar.left - br.left - 12;
+          }
+          current = active;
+        }
+      }
+      window.addEventListener('scroll', function () { if (!queued) { queued = true; requestAnimationFrame(update); } }, { passive: true });
+      window.addEventListener('resize', update);
+      update();
     })();
 
     // back-to-top button: appear after one screen of scrolling
