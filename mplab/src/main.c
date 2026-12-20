@@ -1,4 +1,4 @@
-// main.c - TruthMeter (lie detector) for the Basys MX3
+// main.c - TruthMeter (lie detector)
 //
 // sends to PC every 20 ms: "ADC,BPM,TEMP,STATE\n"
 // commands from PC: R = calibrate (10 s), S = start test, P = pause,
@@ -163,15 +163,17 @@ int main(void) {
   INTCONbits.MVEC = 1;
   __builtin_enable_interrupts();
 
-  // beep and green flash at start
+  // show startup screen for 2 s before the beep
+  PMP_LcdInit();
+  PMP_LcdPrintAt(0, 0, "TruthMeter Ready");
+  PMP_LcdPrintAt(1, 0, "Waiting USB...  ");
+  TMR_DelayMs(2000);
+
+  // beep and green flash once ready
   GPIO_RgbSetColor(0, 1, 0);
   PWM_AudioBeep(1200, 100);
   TMR_DelayMs(200);
   GPIO_RgbSetColor(0, 0, 0);
-
-  PMP_LcdInit();
-  PMP_LcdPrintAt(0, 0, "TruthMeter Ready");
-  PMP_LcdPrintAt(1, 0, "Waiting USB...  ");
 
   while (1) {
     HandleCommands();
