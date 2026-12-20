@@ -172,7 +172,13 @@
         return;
       }
       this.timerId = setInterval(() => {
-        this._tick();
+        var n = Math.max(1, Number(global.__tmGuideTicksPerStep) || 1);
+        for (var i = 0; i < n; i++) {
+          this._tick();
+          if (!this.active || !this.streaming || global.__tmGuidePaused) {
+            break;
+          }
+        }
       }, this.tickMs);
     }
 
@@ -192,6 +198,9 @@
     }
 
     _tick() {
+      if (global.__tmGuidePaused) {
+        return;
+      }
       if (!this.active || !this.streaming) {
         return;
       }

@@ -1917,6 +1917,315 @@
     updateConnectionUI();
     setDisconnectedStatus();
     appendTerminal('SYS', 'TruthMeter pronto. Seleziona Connetti USB o Simulatore.');
+
+    // Repeatable step demos when embedded in docs.html (?guide=4..7)
+    var guideParam = new URLSearchParams(global.location.search).get('guide');
+    if (guideParam === '4' || guideParam === '5' || guideParam === '6' || guideParam === '7') {
+      runGuideDemo(guideParam);
+    }
+  }
+
+  function runGuideDemo(step) {
+    var cursor = document.createElement('div');
+    cursor.setAttribute('aria-hidden', 'true');
+    cursor.style.cssText = [
+      'position:fixed', 'left:0', 'top:0', 'z-index:99999',
+      'width:22px', 'height:22px', 'border-radius:999px',
+      'background:rgba(45,212,191,0.94)', 'border:2.5px solid #ffffff',
+      'box-shadow:0 6px 18px rgba(0,0,0,0.55)',
+      'pointer-events:none', 'opacity:0', 'transform:translate(-50%,-50%)',
+      'transition:left 0.6s cubic-bezier(0.22,1,0.36,1), top 0.6s cubic-bezier(0.22,1,0.36,1), transform 0.16s ease, opacity 0.25s ease'
+    ].join(';');
+    document.body.appendChild(cursor);
+
+    function spoofUsbConnected() {
+      var cb = document.getElementById('btn-connect');
+      var cl = document.getElementById('btn-connect-label');
+      var sb = document.getElementById('btn-simulator');
+      var sl = document.getElementById('btn-simulator-label');
+      var st = document.getElementById('simulator-strip');
+      var to = document.getElementById('toast-container');
+      if (cb) { cb.classList.remove('liquid-btn-primary'); cb.classList.add('liquid-btn-danger'); }
+      if (cl) cl.textContent = 'Disconnetti';
+      if (sb) { sb.setAttribute('aria-pressed', 'false'); sb.classList.remove('liquid-btn-amber'); }
+      if (sl) sl.textContent = 'Simulatore';
+      if (st) st.style.display = 'none';
+      if (to) to.style.display = 'none';
+    }
+
+    function openDashboardImmediate() {
+      var landing = document.getElementById('landing-screen');
+      var startBtn = document.getElementById('btn-start-testing');
+      if (landing) { landing.classList.add('hidden'); landing.style.display = 'none'; }
+      if (startBtn) startBtn.click();
+    }
+
+    function startDataSilently() {
+      var sb = document.getElementById('btn-simulator');
+      if (sb && sb.getAttribute('aria-pressed') !== 'true') sb.click();
+      spoofUsbConnected();
+    }
+
+    function setScenario(val) {
+      var sel = document.getElementById('sim-scenario-select');
+      if (sel && !sel.disabled) { sel.value = val; sel.dispatchEvent(new Event('change', { bubbles: true })); }
+    }
+
+    function clickEl(selector, onAfter, skipRealClick) {
+      var el = document.querySelector(selector);
+      if (!el) { if (onAfter) onAfter(); return; }
+      var r = el.getBoundingClientRect();
+      cursor.style.opacity = '1';
+      cursor.style.left = Math.round(r.left + r.width / 2) + 'px';
+      cursor.style.top = Math.round(r.top + r.height / 2) + 'px';
+      setTimeout(function () {
+        cursor.style.transform = 'translate(-50%,-50%) scale(0.72)';
+        setTimeout(function () {
+          cursor.style.transform = 'translate(-50%,-50%) scale(1)';
+          if (!skipRealClick) { try { if (!el.disabled) el.click(); } catch (e) {} }
+          if (onAfter) onAfter();
+        }, 170);
+      }, 650);
+    }
+
+    function scrollIframeTo(el, offsetTop) {
+      if (!el) return;
+      var r = el.getBoundingClientRect();
+      var targetY = Math.max(0, global.scrollY + r.top - (offsetTop || 90));
+      global.scrollTo({ top: targetY, behavior: 'smooth' });
+    }
+
+    function highlightEl(selector, label, duration, onAfter) {
+      var el = document.querySelector(selector);
+      if (!el) { if (onAfter) onAfter(); return; }
+      var r0 = el.getBoundingClientRect();
+      var needsScroll = r0.top < 48 || r0.bottom > global.innerHeight - 48;
+      if (needsScroll) scrollIframeTo(el, 110);
+      setTimeout(function () {
+        var r = el.getBoundingClientRect();
+        var cs = global.getComputedStyle(el);
+        var rad = cs && cs.borderRadius ? cs.borderRadius : '18px';
+        var pad = r.height < 56 ? 4 : 6;
+        var box = document.createElement('div');
+        box.style.cssText = [
+          'position:absolute', 'z-index:99995', 'pointer-events:none',
+          'left:' + Math.round(global.scrollX + r.left - pad) + 'px',
+          'top:' + Math.round(global.scrollY + r.top - pad) + 'px',
+          'width:' + Math.round(r.width + pad * 2) + 'px',
+          'height:' + Math.round(r.height + pad * 2) + 'px',
+          'border-radius:' + rad,
+          'box-shadow:0 0 0 3px #2dd4bf, 0 0 26px rgba(45,212,191,0.5)',
+          'opacity:0', 'transition:opacity 0.25s ease'
+        ].join(';');
+        var tag = document.createElement('div');
+        tag.textContent = label;
+        tag.style.cssText = 'position:absolute;top:-24px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:3px 10px;border-radius:999px;background:#14b8a6;color:#042f2e;font-family:Inter,system-ui,sans-serif;font-size:12px;font-weight:800;';
+        box.appendChild(tag);
+        document.body.appendChild(box);
+        requestAnimationFrame(function () { box.style.opacity = '1'; });
+        setTimeout(function () {
+          box.style.opacity = '0';
+          setTimeout(function () { if (box.parentNode) box.parentNode.removeChild(box); if (onAfter) onAfter(); }, 260);
+        }, duration);
+      }, needsScroll ? 520 : 60);
+    }
+
+    function showSerialPicker(onPicked) {
+      var ov = document.createElement('div');
+      ov.style.cssText = 'position:fixed;inset:0;z-index:99990;background:rgba(2,6,23,0.55);backdrop-filter:blur(2px);display:flex;align-items:flex-start;justify-content:center;padding-top:78px;opacity:0;transition:opacity 0.2s ease;';
+      ov.innerHTML = '<div style="width:410px;max-width:92vw;border-radius:14px;background:#1e232c;color:#f1f5f9;font-family:Inter,system-ui,sans-serif;box-shadow:0 24px 60px rgba(0,0,0,0.75);overflow:hidden;"><div style="padding:16px 20px 10px;"><div style="font-size:15px;font-weight:700;color:#fff;">TruthMeter vuole connettersi a una porta seriale</div><div style="font-size:12px;color:#94a3b8;margin-top:4px;">Seleziona la scheda Basys MX3</div></div><div style="padding:6px 12px 12px;"><div style="padding:10px 12px;border-radius:8px;background:rgba(59,130,246,0.22);font-size:13px;font-weight:600;color:#fff;display:flex;justify-content:space-between;"><span>USB Serial Port (COM3)</span><span style="font-size:11px;color:#93c5fd;">Basys MX3</span></div><div style="padding:9px 12px;font-size:13px;color:#64748b;margin-top:4px;">Bluetooth Serial Link (COM4)</div></div><div style="display:flex;justify-content:flex-end;gap:8px;padding:12px 16px;background:#161a22;"><button type="button" style="padding:7px 14px;border-radius:999px;background:transparent;border:none;color:#cbd5e1;font-size:12px;font-weight:600;">Annulla</button><button type="button" id="demo-usb-connect" style="padding:7px 16px;border-radius:999px;background:#2563eb;border:none;color:#fff;font-size:12px;font-weight:700;">Connetti</button></div></div>';
+      document.body.appendChild(ov);
+      requestAnimationFrame(function () { ov.style.opacity = '1'; });
+      setTimeout(function () {
+        clickEl('#demo-usb-connect', function () {
+          ov.style.opacity = '0';
+          setTimeout(function () { if (ov.parentNode) ov.parentNode.removeChild(ov); if (onPicked) onPicked(); }, 220);
+        }, true);
+      }, 350);
+    }
+
+    function postHwState(state, lcd1, lcd2, badge) {
+      try {
+        if (global.parent && global.parent !== global) {
+          global.parent.postMessage({
+            type: 'tm-guide-hw',
+            step: Number(step),
+            state: state,
+            lcd1: lcd1,
+            lcd2: lcd2,
+            badge: badge
+          }, '*');
+        }
+      } catch (e) {}
+    }
+
+    // Mirror the real live WebUI verdict + KPIs straight to the mini Basys MX3 (100% synced)
+    var lastHwKey = '';
+    function syncHwFromLiveUI() {
+      var pill = document.getElementById('verdict-pill');
+      var bpmEl = document.getElementById('kpi-bpm');
+      var tempEl = document.getElementById('kpi-temp');
+      if (!pill) return;
+      var cls = pill.className || '';
+      var bpm = bpmEl ? bpmEl.textContent.trim() : '--';
+      var temp = tempEl ? tempEl.textContent.trim() : '--.-';
+      var line2 = bpm + ' BPM ' + temp + 'C';
+      var hwState = 'ready', lcd1 = 'TruthMeter Ready', badge = 'Ciano · Pronto';
+      if (cls.indexOf('verdict-cal') !== -1) {
+        hwState = 'calibrating'; lcd1 = 'Calibrating...'; line2 = 'Hold still'; badge = 'Blu · 10 s';
+      } else if (cls.indexOf('verdict-lie') !== -1) {
+        hwState = 'stress'; lcd1 = 'BUGIA / STRESS'; badge = 'Rosso · Bugia';
+      } else if (cls.indexOf('verdict-motion') !== -1) {
+        hwState = 'motion'; lcd1 = 'MOVIMENTO!'; line2 = 'Tieni fermo!'; badge = 'Giallo · Moto';
+      } else if (cls.indexOf('verdict-truth') !== -1) {
+        hwState = 'calm'; lcd1 = 'VERITA / CALMO'; badge = 'Verde · Calmo';
+      } else if (step === '5') {
+        hwState = 'ready'; lcd1 = 'Baseline OK'; badge = 'Ciano · Pronto';
+      } else if (step === '7') {
+        hwState = 'ready'; lcd1 = 'Stopped'; line2 = 'Flash Saved'; badge = 'Ciano · Pronto';
+      }
+      var key = hwState + '|' + lcd1 + '|' + line2 + '|' + badge;
+      if (key !== lastHwKey) {
+        lastHwKey = key;
+        postHwState(hwState, lcd1, line2, badge);
+      }
+    }
+    setInterval(syncHwFromLiveUI, 150);
+
+    function waitForVerdictClass(clsName, maxMs, onDone) {
+      var elapsed = 0;
+      var t = setInterval(function () {
+        elapsed += 120;
+        var pill = document.getElementById('verdict-pill');
+        if ((pill && pill.classList.contains(clsName)) || elapsed >= maxMs) {
+          clearInterval(t);
+          syncHwFromLiveUI();
+          if (onDone) onDone();
+        }
+      }, 120);
+    }
+
+    global.__tmGuidePaused = false;
+    global.__tmGuideTicksPerStep = 1;
+    openDashboardImmediate();
+
+    if (step === '4') {
+      setTimeout(function () {
+        clickEl('#btn-connect', function () {
+          showSerialPicker(function () {
+            startDataSilently();
+            cursor.style.opacity = '0';
+            setTimeout(function () {
+              var ppg = document.getElementById('btn-ppg-live');
+              var ppgHost = ppg ? ppg.closest('article, section, div.liquid-glass') : null;
+              if (ppgHost) ppgHost.setAttribute('data-guide-ppg', '1');
+              var tr = document.getElementById('btn-trend-live');
+              var trHost = tr ? tr.closest('article, section, div.liquid-glass') : null;
+              if (trHost) trHost.setAttribute('data-guide-trend', '1');
+              highlightEl('[data-guide-ppg="1"]', 'Oscilloscopio · Onda PPG', 1700, function () {
+                highlightEl('[data-guide-trend="1"]', 'BPM e Temperatura', 1800, function () {
+                  global.scrollTo({ top: 0, behavior: 'smooth' });
+                  global.__tmGuidePaused = true;
+                });
+              });
+            }, 850);
+          });
+        }, true);
+      }, 450);
+    } else if (step === '5') {
+      // ONLY Calibrazione: wait for finger hero to shrink, click Calibra, run to Baseline OK, pause
+      startDataSilently();
+      postHwState('calibrating', 'Calibrating...', 'Hold still', 'Blu · 10 s');
+      setTimeout(function () {
+        global.__tmGuideTicksPerStep = 3; // 10s calibration completes smoothly in ~3.3s
+        clickEl('#cmd-baseline', function () {
+          cursor.style.opacity = '0';
+          waitForVerdictClass('verdict-idle', 4500, function () {
+            global.__tmGuideTicksPerStep = 1;
+            postHwState('ready', 'Baseline OK', '72 BPM 32.4C', 'Ciano · Pronto');
+            global.__tmGuidePaused = true;
+          });
+        });
+      }, 3450);
+    } else if (step === '6') {
+      // From saved baseline: Avvia -> Verita/Calmo + D1 -> Bugia/Stress + D2 -> Movimento -> pause
+      startDataSilently();
+      // Quickly lock baseline in background so Paso 6 continues directly from Passo 5
+      global.__tmGuideTicksPerStep = 50;
+      var calBtn = document.getElementById('cmd-baseline');
+      if (calBtn && !calBtn.disabled) calBtn.click();
+      waitForVerdictClass('verdict-idle', 800, function () {
+        global.__tmGuideTicksPerStep = 1;
+        setScenario('normal');
+        setTimeout(function () {
+          clickEl('#cmd-start', function () {
+            // 1) Verita / Calmo + Segna Domanda (D1)
+            setTimeout(function () {
+              clickEl('#cmd-mark-question', function () {
+                // 2) Bugia / Stress (2.5x ticks so BPM crosses +10 and 2s sustain triggers real RED verdict)
+                setTimeout(function () {
+                  global.__tmGuideTicksPerStep = 3;
+                  setScenario('stress_lie');
+                  waitForVerdictClass('verdict-lie', 4000, function () {
+                    global.__tmGuideTicksPerStep = 1;
+                    clickEl('#cmd-mark-question', function () {
+                      // 3) Movimento (real YELLOW verdict)
+                      setTimeout(function () {
+                        setScenario('motion');
+                        waitForVerdictClass('verdict-motion', 1500, function () {
+                          cursor.style.opacity = '0';
+                          setTimeout(function () { global.__tmGuidePaused = true; }, 1800);
+                        });
+                      }, 1600);
+                    });
+                  });
+                }, 1200);
+              });
+            }, 1200);
+          });
+        }, 350);
+      });
+    } else if (step === '7') {
+      // Saving & exporting: build samples -> Stop -> expand & scroll to Salvataggio -> highlight & click Scarica -> highlight Esporta CSV
+      startDataSilently();
+      setScenario('normal');
+      global.__tmGuideTicksPerStep = 4;
+      var sb = document.getElementById('cmd-start');
+      if (sb && !sb.disabled) sb.click();
+      setTimeout(function () {
+        global.__tmGuideTicksPerStep = 1;
+        clickEl('#cmd-start', function () {
+          setTimeout(function () {
+            var col = document.querySelector('[data-collapse-section="flash"]');
+            if (col && col.getAttribute('aria-expanded') === 'false') col.click();
+            // Wait a tick for the expanded Salvataggio card layout, then scroll iframe down to show it clearly
+            setTimeout(function () {
+              var fs = document.getElementById('flash-status-badge') || document.getElementById('cmd-dump');
+              var flashCard = fs ? fs.closest('article, section, div.liquid-glass') || fs : null;
+              scrollIframeTo(flashCard, 20);
+              setTimeout(function () {
+                var dumpBtn = document.getElementById('cmd-dump');
+                if (dumpBtn) dumpBtn.setAttribute('data-guide-dump', '1');
+                highlightEl('[data-guide-dump="1"]', 'Scarica dati Flash', 1400, function () {
+                  clickEl('#cmd-dump', function () {
+                    setTimeout(function () {
+                      var ex = document.getElementById('btn-export-flash');
+                      if (ex) {
+                        ex.setAttribute('data-guide-export', '1');
+                        highlightEl('[data-guide-export="1"]', 'Esporta CSV', 2200, function () {
+                          cursor.style.opacity = '0';
+                          global.__tmGuidePaused = true;
+                        });
+                      } else { cursor.style.opacity = '0'; global.__tmGuidePaused = true; }
+                    }, 1200);
+                  });
+                });
+              }, 650);
+            }, 140);
+          }, 450);
+        });
+      }, 1100);
+    }
   }
 
   document.addEventListener('DOMContentLoaded', initApp);

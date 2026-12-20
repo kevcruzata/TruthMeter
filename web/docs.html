@@ -75,7 +75,7 @@
     /* guide: board labels look like the white print on the blue board */
     .silk { display: inline-block; padding: 0 6px; border-radius: 4px; background: #1b3f86; color: #ffffff; font-size: 0.82em; font-weight: 700; letter-spacing: 0.04em; line-height: 1.6; white-space: nowrap; }
     /* step slider: all steps share one grid cell, so the box keeps the height of the tallest step */
-    .guide { padding: 20px; border-radius: 20px; background: #0d0f12; border: 1px solid #1e222a; }
+    .guide { padding: 20px; border-radius: 20px; background: #101318; border: none; }
     .guide-track { display: grid; }
     .guide-slide {
       grid-area: 1 / 1;
@@ -89,7 +89,7 @@
       transition: opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1), transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.3s;
     }
     .guide-slide.is-before { transform: translateX(-24px); }
-    .guide-slide.is-active { opacity: 1; transform: none; visibility: visible; transition: opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1), transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s; }
+    .guide-slide.is-active { z-index: 5; opacity: 1; transform: none; visibility: visible; transition: opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1), transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s; }
     .guide-body { min-width: 0; }
     .guide-media { display: flex; justify-content: center; }
     @media (min-width: 768px) {
@@ -98,23 +98,188 @@
       .guide-body { display: flex; flex-direction: column; justify-content: center; }
       .guide-media { align-items: stretch; justify-content: stretch; }
     }
-    .guide-clip { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 360px; max-height: 500px; aspect-ratio: 4 / 3; padding: 16px; border-radius: 16px; background: #08090a; outline: 1px dashed #2a2e36; outline-offset: -1px; color: #64748b; font-size: 13px; text-align: center; object-fit: cover; }
-    .guide-clip svg { width: 28px; height: 28px; flex-shrink: 0; }
+    .guide-clip { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 360px; max-height: 500px; aspect-ratio: 4 / 3; padding: 0; border-radius: 16px; background: radial-gradient(circle at 50% 45%, #141923 0%, #080a0e 100%); border: none; color: #64748b; font-size: 13px; text-align: center; overflow: hidden; }
+    .guide-clip svg { flex-shrink: 0; }
+    /* hardware wiring stages (Steps 1, 2, 3) */
+    .hw-stage { position: relative; width: 100%; height: 100%; padding: 14px 16px 38px; display: flex; align-items: center; justify-content: center; }
+    .hw-layout { position: relative; z-index: 1; display: grid; grid-template-columns: 1.1fr 1.1fr 0.72fr; gap: 12px; align-items: center; width: 100%; height: 100%; }
+    .hw-layout-single { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; }
+    .hw-item { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; z-index: 1; }
+    .hw-item img { display: block; width: 100%; height: auto; max-height: 280px; object-fit: contain; border-radius: 8px; filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.55)); }
+    .hw-item-sensor img { max-height: 185px; }
+    .hw-item-board-lg { position: relative; width: min(350px, 78%); }
+    .hw-item-board-lg img { display: block; width: 100%; height: auto; border-radius: 10px; filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.65)); }
+    .hw-badge { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #cbd5e1; background: rgba(15, 23, 42, 0.85); border: none; padding: 3px 9px; border-radius: 999px; }
+    .hw-wires { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; overflow: visible; }
+    .hw-wire { fill: none; stroke-width: 3.2; stroke-linecap: round; stroke-dasharray: 1000; stroke-dashoffset: 1000; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.65)); }
+    .hw-wire-vcc { stroke: #ef4444; }
+    .hw-wire-gnd { stroke: #64748b; }
+    .hw-wire-sig { stroke: #facc15; }
+    .hw-pin-dot { opacity: 0; transform-origin: center; transform-box: fill-box; }
+    .guide-slide.is-active .hw-wire-1 { animation: hw-draw-1 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.15s forwards; }
+    .guide-slide.is-active .hw-wire-2 { animation: hw-draw-2 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.75s forwards; }
+    .guide-slide.is-active .hw-wire-3 { animation: hw-draw-3 1.0s cubic-bezier(0.22, 1, 0.36, 1) 1.35s forwards; }
+    .guide-slide.is-active .hw-dot-1 { animation: hw-dot 0.35s ease 0.15s forwards; }
+    .guide-slide.is-active .hw-dot-2 { animation: hw-dot 0.35s ease 0.75s forwards; }
+    .guide-slide.is-active .hw-dot-3 { animation: hw-dot 0.35s ease 1.35s forwards; }
+    @keyframes hw-draw-1 { from { stroke-dashoffset: 1000; } to { stroke-dashoffset: 0; } }
+    @keyframes hw-draw-2 { from { stroke-dashoffset: 1000; } to { stroke-dashoffset: 0; } }
+    @keyframes hw-draw-3 { from { stroke-dashoffset: 1000; } to { stroke-dashoffset: 0; } }
+    @keyframes hw-dot { from { opacity: 0; transform: scale(0.5); } to { opacity: 1; transform: scale(1); } }
+    .hw-caption { position: absolute; left: 12px; right: 12px; bottom: 10px; z-index: 4; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; font-size: 11px; font-weight: 600; color: #e2e8f0; pointer-events: none; }
+    .hw-chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; background: rgba(15, 23, 42, 0.88); border: none; }
+    .hw-chip i { width: 8px; height: 8px; border-radius: 999px; display: inline-block; }
+    /* Step 3: USB cables, LCD TruthMeter Ready, RGB LED + beep wave */
+    .boot-cable { position: absolute; display: flex; align-items: center; gap: 0; z-index: 4; pointer-events: none; opacity: 0; }
+    .boot-cable-line { width: 66px; height: 7px; border-radius: 999px; background: linear-gradient(180deg, #334155, #0f172a); box-shadow: 0 3px 8px rgba(0,0,0,0.6); }
+    .boot-cable-plug { width: 20px; height: 14px; border-radius: 3px; background: #cbd5e1; box-shadow: 0 2px 6px rgba(0,0,0,0.5); }
+    .boot-cable-tag { margin-right: 6px; font-size: 10px; font-weight: 700; letter-spacing: 0.05em; color: #e2e8f0; background: rgba(15, 23, 42, 0.9); border: none; padding: 2px 7px; border-radius: 6px; white-space: nowrap; }
+    .boot-debug { left: -108px; top: 58.2%; }
+    .boot-uart { left: -108px; top: 68.5%; }
+    .boot-power-ring { position: absolute; left: 7.2%; top: 43.2%; width: 13.5%; height: 9%; border-radius: 8px; border: 2px solid #22c55e; box-shadow: 0 0 12px rgba(34, 197, 94, 0.75); opacity: 0; pointer-events: none; }
+    .boot-lcd { position: absolute; left: 28.5%; top: 10.2%; width: 39%; height: 11.2%; border-radius: 3px; background: #3f6212; border: none; display: flex; flex-direction: column; justify-content: center; padding: 0 6px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: clamp(7px, 0.85vw, 10px); line-height: 1.2; font-weight: 700; color: #d9f99d; text-align: left; letter-spacing: 0.02em; text-shadow: 0 0 4px rgba(190, 242, 100, 0.4); opacity: 0; pointer-events: none; }
+    .boot-led { position: absolute; left: 29.2%; top: 63.5%; width: 16px; height: 16px; border-radius: 999px; background: radial-gradient(circle, #86efac 0%, #22c55e 45%, rgba(34,197,94,0) 75%); transform: translate(-50%, -50%); opacity: 0; pointer-events: none; }
+    .boot-beep { position: absolute; left: 12%; top: 16%; width: 36px; height: 36px; border-radius: 999px; border: 2px solid #5eead4; opacity: 0; pointer-events: none; transform: translate(-50%, -50%) scale(0.4); }
+    .boot-beep-label { position: absolute; left: 12%; top: 7%; transform: translateX(-50%); font-size: 10px; font-weight: 800; color: #5eead4; letter-spacing: 0.08em; opacity: 0; pointer-events: none; }
+    .guide-slide.is-active .boot-debug { animation: boot-debug 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.15s forwards; }
+    .guide-slide.is-active .boot-power-ring { animation: boot-power 1.1s ease 0.8s forwards; }
+    .guide-slide.is-active .boot-lcd { animation: boot-lcd 0.5s ease 1.15s forwards; }
+    .guide-slide.is-active .boot-led { animation: boot-led 0.9s ease 2.9s forwards; }
+    .guide-slide.is-active .boot-beep { animation: boot-beep 0.9s ease-out 2.9s forwards; }
+    .guide-slide.is-active .boot-beep-label { animation: boot-beep-txt 0.9s ease 2.9s forwards; }
+    .guide-slide.is-active .boot-uart { animation: boot-uart 0.65s cubic-bezier(0.22, 1, 0.36, 1) 3.4s forwards; }
+    @keyframes boot-debug { from { opacity: 0; transform: translateX(-34px); } to { opacity: 1; transform: translateX(0); } }
+    @keyframes boot-power { 0% { opacity: 0; transform: scale(0.85); } 30%, 75% { opacity: 1; transform: scale(1); } 100% { opacity: 0; } }
+    @keyframes boot-lcd { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes boot-led { 0% { opacity: 0; transform: translate(-50%, -50%) scale(0.6); } 35% { opacity: 1; transform: translate(-50%, -50%) scale(1.7); } 100% { opacity: 0.7; transform: translate(-50%, -50%) scale(1.1); } }
+    @keyframes boot-beep { 0% { opacity: 0; transform: translate(-50%, -50%) scale(0.4); } 25% { opacity: 0.95; transform: translate(-50%, -50%) scale(0.6); } 100% { opacity: 0; transform: translate(-50%, -50%) scale(2.1); } }
+    @keyframes boot-beep-txt { 0% { opacity: 0; transform: translate(-50%, 4px); } 30%, 80% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; } }
+    @keyframes boot-uart { from { opacity: 0; transform: translateX(-34px); } to { opacity: 1; transform: translateX(0); } }
+    /* Steps 4-7: real TruthMeter WebUI live preview iframe */
+    .webui-stage { position: relative; width: 100%; height: 100%; background: transparent; display: flex; flex-direction: column; }
+    .webui-chrome { display: flex; align-items: center; gap: 6px; padding: 7px 12px; background: #161b24; border-bottom: none; flex-shrink: 0; }
+    .webui-dot { width: 8px; height: 8px; border-radius: 999px; background: #334155; }
+    .webui-url { margin-left: 6px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .webui-live-pill { margin-left: auto; display: inline-flex; align-items: center; gap: 5px; font-size: 10px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: #5eead4; background: rgba(45, 212, 191, 0.14); border: none; padding: 2px 8px; border-radius: 999px; }
+    /* Mini Basys MX3 + finger-on-sensor PiP overlay (Steps 5, 6, 7) */
+    .hw-pip-backdrop { position: absolute; inset: 0; z-index: 5; background: rgba(5, 8, 14, 0.72); backdrop-filter: blur(4px); opacity: 0; pointer-events: none; }
+    .guide-slide.is-active .hw-pip-backdrop { animation: pip-backdrop-fade 3.3s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    @keyframes pip-backdrop-fade { 0%, 76% { opacity: 1; } 100% { opacity: 0; } }
+    .hw-pip { position: absolute; right: 10px; bottom: 10px; z-index: 6; display: flex; align-items: flex-end; gap: 8px; padding: 8px; border-radius: 14px; background: rgba(10, 14, 22, 0.92); backdrop-filter: blur(8px); box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65); pointer-events: none; transform-origin: 50% 50%; }
+    .hw-pip-sensors { display: flex; flex-direction: column; gap: 8px; width: 92px; }
+    .hw-pip-sensor { position: relative; border-radius: 10px; background: rgba(15, 23, 42, 0.72); padding: 6px; display: flex; flex-direction: column; align-items: center; overflow: visible; }
+    .hw-pip-sensor img { width: 100%; height: auto; aspect-ratio: 1 / 1.05; object-fit: contain; display: block; transform: scaleX(-1); }
+    .hw-pip-sensor-b31 img { aspect-ratio: 2.1 / 1; }
+    .hw-pip-sensor span { font-size: 9px; font-weight: 700; color: #94a3b8; letter-spacing: 0.04em; margin-top: 3px; }
+    .hw-finger { position: absolute; width: 22px; height: 32px; border-radius: 999px 999px 8px 8px; background: linear-gradient(180deg, #f5cba7 0%, #d9a074 100%); box-shadow: 0 4px 12px rgba(0,0,0,0.5), inset 0 3px 3px rgba(255,255,255,0.45); opacity: 0; pointer-events: none; }
+    .hw-finger::after { content: ''; position: absolute; top: 4px; left: 4px; right: 4px; height: 8px; border-radius: 999px; background: rgba(255, 235, 220, 0.68); }
+    /* With sensors flipped (scaleX(-1)): rounded fingertip enters B29 optical C-gap from the left, centered vertically */
+    .hw-finger-b29 { left: 22%; top: 38%; width: 22px; height: 28px; transform: translate(-120%, -50%) rotate(90deg); }
+    /* B31 black thermistor bead is on the left */
+    .hw-finger-b31 { left: 24%; top: 38%; width: 20px; height: 26px; transform: translate(-50%, -130%) rotate(12deg); }
+    .hw-pip-board { position: relative; width: 132px; flex-shrink: 0; }
+    .hw-pip-board img { width: 100%; height: auto; display: block; border-radius: 6px; }
+    .hw-pip-lcd { position: absolute; left: 28.5%; top: 10.2%; width: 39%; height: 11.2%; border-radius: 2px; background: #3f6212; display: flex; flex-direction: column; justify-content: center; padding: 0 3px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 5.5px; line-height: 1.15; font-weight: 700; color: #ecfccb; text-align: left; overflow: hidden; white-space: nowrap; }
+    /* RGB LED color states synced directly with the real WebUI via postMessage */
+    .hw-pip-led { position: absolute; left: 29.2%; top: 63.5%; width: 14px; height: 14px; border-radius: 999px; transform: translate(-50%, -50%); background: #22d3ee; box-shadow: 0 0 12px #22d3ee, 0 0 24px #22d3ee; transition: background-color 0.25s ease, box-shadow 0.25s ease; }
+    .hw-pip-led[data-led="calibrating"] { background: #3b82f6; box-shadow: 0 0 12px #3b82f6, 0 0 26px #3b82f6; }
+    .hw-pip-led[data-led="ready"] { background: #22d3ee; box-shadow: 0 0 12px #22d3ee, 0 0 26px #22d3ee; }
+    .hw-pip-led[data-led="calm"] { background: #22c55e; box-shadow: 0 0 12px #22c55e, 0 0 26px #22c55e; }
+    .hw-pip-led[data-led="stress"] { background: #ef4444; box-shadow: 0 0 14px #ef4444, 0 0 28px #ef4444; }
+    .hw-pip-led[data-led="motion"] { background: #facc15; box-shadow: 0 0 14px #facc15, 0 0 28px #facc15; }
+    .hw-pip-status { position: absolute; left: 50%; bottom: -6px; transform: translateX(-50%); font-size: 8px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: #f8fafc; background: rgba(15, 23, 42, 0.92); padding: 1px 6px; border-radius: 999px; white-space: nowrap; }
+    /* Step 5: start dead-center & large with dark overlay, show B29 then B31 finger, then shrink to bottom-right */
+    .guide-slide.is-active .pip-s5 { animation: pip-hero-to-corner 3.3s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .guide-slide.is-active .pip-s5 .hw-finger-b29 { animation: finger-b29-in 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.25s forwards; }
+    .guide-slide.is-active .pip-s5 .hw-finger-b31 { animation: finger-b31-in 0.85s cubic-bezier(0.22, 1, 0.36, 1) 1.3s forwards; }
+    @keyframes pip-hero-to-corner {
+      0%, 76% { transform: translate(50%, 50%) scale(1.52); right: 50%; bottom: 50%; }
+      100% { transform: translate(0, 0) scale(1); right: 10px; bottom: 10px; }
+    }
+    @keyframes finger-b29-in {
+      from { opacity: 0; transform: translate(-130%, -50%) rotate(90deg); }
+      to { opacity: 1; transform: translate(-45%, -50%) rotate(90deg); }
+    }
+    @keyframes finger-b31-in {
+      from { opacity: 0; transform: translate(-50%, -140%) rotate(12deg); }
+      to { opacity: 1; transform: translate(-50%, -50%) rotate(12deg); }
+    }
+    .webui-stage { position: relative; width: 100%; height: 100%; background: #090c12; display: flex; flex-direction: column; }
+    .webui-viewport { position: relative; flex: none; width: 100%; aspect-ratio: 1320 / 820; overflow: hidden; background: #090b10; }
+    .webui-frame { position: absolute; top: 0; left: 0; width: 1320px; height: 820px; border: 0; transform-origin: 0 0; pointer-events: none; background: #090b10; }
+    .webui-replay { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #5eead4; background: rgba(45, 212, 191, 0.14); border: none; padding: 3px 9px; border-radius: 999px; cursor: pointer; transition: background-color 0.2s ease, color 0.2s ease; }
+    .webui-replay:hover { background: rgba(45, 212, 191, 0.26); color: #ffffff; }
+    .guide-clip-webui { background: #090b10 !important; min-height: 0 !important; max-height: none !important; aspect-ratio: auto !important; align-self: center; }
+    /* Clean self-contained TruthMeter UI mockup cards (no live iframe drift) */
+    .mu-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid rgba(148,163,184,0.12); }
+    .mu-logo { height: 16px; width: auto; }
+    .mu-btn { display: inline-flex; align-items: center; gap: 5px; padding: 5px 11px; border-radius: 999px; font-size: 11px; font-weight: 700; color: #f8fafc; background: rgba(30,41,59,0.9); white-space: nowrap; }
+    .mu-btn-blue { background: #2563eb; }
+    .mu-btn-red { background: #dc2626; }
+    .mu-btn-green { background: #16a34a; }
+    .mu-btn-teal { background: #0d9488; }
+    .mu-btn-amber { background: #d97706; }
+    .mu-row { display: grid; grid-template-columns: 1.25fr 0.85fr 0.9fr; gap: 8px; }
+    .mu-card { background: rgba(20,25,35,0.95); border-radius: 12px; padding: 9px 11px; text-align: left; }
+    .mu-k { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #94a3b8; }
+    .mu-v { font-size: 18px; font-weight: 800; color: #f8fafc; line-height: 1.15; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .mu-sub { font-size: 9px; color: #94a3b8; margin-top: 2px; }
+    .mu-card-green { background: rgba(20, 83, 45, 0.45); }
+    .mu-card-red { background: rgba(127, 29, 29, 0.5); }
+    .mu-card-blue { background: rgba(30, 58, 138, 0.45); }
+    .mu-chart { background: rgba(15,20,29,0.95); border-radius: 12px; padding: 8px 11px; flex: 1; min-height: 76px; display: flex; flex-direction: column; justify-content: space-between; text-align: left; }
+    .mu-chart svg { width: 100%; height: 48px; display: block; }
+    .mu-chart-head { display: flex; justify-content: space-between; align-items: center; font-size: 10px; font-weight: 700; color: #cbd5e1; }
+    .mu-badge { font-size: 9px; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: rgba(45,212,191,0.16); color: #5eead4; }
+    .mu-dock { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 6px 10px; border-radius: 999px; background: rgba(20,25,35,0.95); width: fit-content; margin: 0 auto; }
+    .mu-ring { box-shadow: 0 0 0 2px #2dd4bf, 0 0 18px rgba(45,212,191,0.45); }
+    .mu-picker { position: absolute; left: 50%; top: 52px; transform: translateX(-50%); width: 280px; max-width: 86%; border-radius: 12px; background: #1e232c; padding: 12px; text-align: left; box-shadow: 0 20px 44px rgba(0,0,0,0.78); z-index: 6; opacity: 0; pointer-events: none; }
+    .mu-picker-row { margin-top: 8px; padding: 8px 10px; border-radius: 8px; background: rgba(59,130,246,0.22); font-size: 11px; font-weight: 700; color: #fff; display: flex; justify-content: space-between; }
+    .mu-picker-actions { display: flex; justify-content: flex-end; gap: 6px; margin-top: 10px; }
+    /* Step 4 animation: picker appears -> disappears -> connected dashboard + chart highlights */
+    .guide-slide.is-active .mu-s4-picker { animation: mu-picker-flow 2.4s ease 0.25s forwards; }
+    .guide-slide.is-active .mu-s4-btn-connect { animation: mu-hide 0.2s ease 2.45s forwards; }
+    .guide-slide.is-active .mu-s4-btn-disc { opacity: 0; animation: mu-show 0.25s ease 2.45s forwards; }
+    .guide-slide.is-active .mu-s4-ppg { animation: mu-pulse-ring 1.6s ease 2.9s forwards; }
+    .guide-slide.is-active .mu-s4-trend { animation: mu-pulse-ring 1.6s ease 4.1s forwards; }
+    /* Step 5: big finger-on-sensor intro fades to corner, then Calibra badge pulses */
+    .guide-slide.is-active .mu-s5-cal { animation: mu-pulse-ring 2.0s ease 3.4s forwards; }
+    /* Step 6: Calmo -> Stress highlight */
+    .guide-slide.is-active .mu-s6-d2 { animation: mu-pulse-ring 1.8s ease 2.2s forwards; }
+    /* Step 7: Flash panel expanded, Scarica -> stats -> Esporta CSV highlight */
+    .guide-slide.is-active .mu-s7-export { animation: mu-pulse-ring 2.2s ease 1.4s forwards; }
+    .mu-table { display: grid; gap: 4px; margin-top: 6px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; color: #cbd5e1; }
+    .mu-tr { display: grid; grid-template-columns: 1fr 1fr 1fr 1.2fr; padding: 4px 8px; border-radius: 6px; background: rgba(30,41,59,0.55); }
+    .mu-tr-head { background: rgba(15,23,42,0.8); color: #94a3b8; font-weight: 700; font-family: Inter, system-ui, sans-serif; font-size: 9px; text-transform: uppercase; }
+    @keyframes mu-picker-flow { 0% { opacity: 0; transform: translate(-50%, -6px); } 15%, 78% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, -6px); } }
+    @keyframes mu-show { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes mu-hide { from { opacity: 1; } to { opacity: 0; display: none; } }
+    @keyframes mu-pulse-ring { 0%, 100% { box-shadow: 0 0 0 0 rgba(45,212,191,0); } 25%, 75% { box-shadow: 0 0 0 2px #2dd4bf, 0 0 18px rgba(45,212,191,0.45); } }
+    @media (prefers-reduced-motion: reduce) {
+      .guide-slide.is-active .hw-wire-1, .guide-slide.is-active .hw-wire-2, .guide-slide.is-active .hw-wire-3,
+      .guide-slide.is-active .hw-dot-1, .guide-slide.is-active .hw-dot-2, .guide-slide.is-active .hw-dot-3,
+      .guide-slide.is-active .boot-debug, .guide-slide.is-active .boot-power-ring, .guide-slide.is-active .boot-lcd,
+      .guide-slide.is-active .boot-led, .guide-slide.is-active .boot-beep, .guide-slide.is-active .boot-beep-label,
+      .guide-slide.is-active .boot-uart { animation: none !important; opacity: 1; stroke-dashoffset: 0; }
+    }
     .guide-list { margin-top: 16px; display: grid; gap: 10px; max-width: 60ch; padding-left: 20px; list-style: disc; color: #cbd5e1; font-size: 16px; line-height: 1.55; }
     .guide-list li::marker { color: #2dd4bf; }
-    .guide-tip { margin-top: 20px; max-width: 60ch; padding: 12px 14px; border-radius: 12px; background: rgba(45, 212, 191, 0.08); border: 1px solid rgba(45, 212, 191, 0.2); color: #cbd5e1; font-size: 14px; line-height: 1.5; }
-    .guide-nav { margin-top: 22px; padding-top: 18px; border-top: 1px solid #1c2027; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .guide-tip { margin-top: 20px; max-width: 60ch; padding: 12px 14px; border-radius: 12px; background: rgba(45, 212, 191, 0.1); border: none; color: #cbd5e1; font-size: 14px; line-height: 1.5; }
+    .guide-nav { margin-top: 22px; padding-top: 16px; border-top: none; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
     .guide-nav button:disabled { opacity: 0.4; cursor: default; }
-    .guide-progress { flex: 1; max-width: 320px; min-width: 110px; display: flex; flex-direction: column; gap: 7px; }
-    .guide-progress-label { color: #94a3b8; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-align: center; font-variant-numeric: tabular-nums; }
-    .guide-progress-label strong { color: #5eead4; font-weight: 700; }
+    .guide-progress { flex: 1; max-width: 340px; min-width: 140px; display: flex; flex-direction: column; gap: 7px; }
     .guide-progress-track { position: relative; height: 8px; border-radius: 999px; background: #1e232c; overflow: hidden; }
     .guide-progress-fill { height: 100%; width: 14.2857%; border-radius: 999px; background: linear-gradient(90deg, #14b8a6, #5eead4); transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
+    .guide-pages { display: flex; justify-content: center; align-items: center; gap: 4px; }
+    .guide-page-btn { min-width: 24px; height: 24px; padding: 0 6px; border-radius: 999px; background: transparent; color: #64748b; font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; cursor: pointer; transition: background-color 0.2s ease, color 0.2s ease; }
+    .guide-page-btn:hover { background: rgba(148, 163, 184, 0.14); color: #e2e8f0; }
+    .guide-page-btn[aria-current="step"] { background: rgba(45, 212, 191, 0.2); color: #5eead4; }
+    .guide-page-btn:focus-visible { outline: 2px solid #60a5fa; outline-offset: 2px; }
     .guide-nav button:focus-visible { outline: 2px solid #60a5fa; outline-offset: 2px; }
-    /* trouble accordion: smooth CSS-grid height reveal with fade + gentle lift, no width/radius jump */
-    .trouble { border-radius: 18px; background: #0d0f12; border: 1px solid #222730; transition: border-color 0.25s ease, background-color 0.25s ease; }
-    .trouble:hover { border-color: #2f3642; }
-    .trouble.is-open { border-color: #333b48; background: #101318; }
+    /* trouble accordion: smooth CSS-grid height reveal using tonal contrast instead of borders */
+    .trouble { border-radius: 18px; background: #101318; border: none; transition: background-color 0.25s ease; }
+    .trouble:hover { background: #141921; }
+    .trouble.is-open { background: #141921; }
     .trouble-toggle { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 50px; padding: 12px 18px; border-radius: 18px; color: #e2e8f0; font-size: 14px; font-weight: 600; text-align: left; cursor: pointer; background: transparent; transition: color 0.2s ease, background-color 0.2s ease; }
     .trouble-toggle:hover { color: #ffffff; background: rgba(148, 163, 184, 0.05); }
     .trouble-toggle:focus-visible { outline: 2px solid #60a5fa; outline-offset: 2px; }
@@ -125,7 +290,7 @@
     .trouble-panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.38s cubic-bezier(0.22, 1, 0.36, 1); }
     .trouble.is-open .trouble-panel { grid-template-rows: 1fr; }
     .trouble-panel-clip { overflow: hidden; }
-    .trouble-list { display: grid; gap: 12px 24px; padding: 4px 18px 18px; color: #cbd5e1; font-size: 14px; line-height: 1.5; border-top: 1px solid #1d222b; padding-top: 14px; opacity: 0; transform: translateY(-6px); transition: opacity 0.24s ease, transform 0.36s cubic-bezier(0.22, 1, 0.36, 1); }
+    .trouble-list { display: grid; gap: 12px 24px; padding: 16px 18px 18px; color: #cbd5e1; font-size: 14px; line-height: 1.5; background: #0f1318; border-top: none; border-radius: 0 0 18px 18px; opacity: 0; transform: translateY(-6px); transition: opacity 0.24s ease, transform 0.36s cubic-bezier(0.22, 1, 0.36, 1); }
     .trouble.is-open .trouble-list { opacity: 1; transform: none; transition-delay: 0.05s; }
     @media (min-width: 768px) { .trouble-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     .trouble-list strong { color: #f8fafc; }
@@ -133,21 +298,22 @@
     /* back-to-top: green pill */
     .to-top-green { background: linear-gradient(180deg, #17663a 0%, #0e4026 100%); color: #ffffff; box-shadow: 0 8px 18px -6px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -2px 3px rgba(0, 0, 0, 0.4); }
     .to-top-green:hover { background: linear-gradient(180deg, #1c7a46 0%, #114a2c 100%); }
-    /* tables: a quiet framed surface, tinted header, hairline rows; words never break mid-word */
-    .doc-table-wrap { overflow-x: auto; border: 1px solid #22262d; border-radius: 16px; background: #0d0f12; scrollbar-width: thin; scrollbar-color: #3a404b transparent; }
+    /* tables: borderless tonal surface, darker/lighter rows for contrast; words never break mid-word */
+    .doc-table-wrap { overflow-x: auto; border: none; border-radius: 16px; background: #101318; scrollbar-width: thin; scrollbar-color: #3a404b transparent; }
     .doc-table { border-collapse: separate; border-spacing: 0; hyphens: none; overflow-wrap: normal; word-break: keep-all; }
     .doc-table th { font-weight: 600; color: #f1f5f9; text-align: left; }
-    .doc-table td, .doc-table th { padding: 14px 16px; border-top: 1px solid #1c2027; vertical-align: top; line-height: 1.45; }
-    .doc-table thead th { border-top: none; background: #13161b; color: #8b95a5; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; padding-top: 12px; padding-bottom: 12px; }
+    .doc-table td, .doc-table th { padding: 14px 16px; border-top: none; vertical-align: top; line-height: 1.45; }
+    .doc-table thead th { border-top: none; background: #181d25; color: #94a3b8; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; padding-top: 12px; padding-bottom: 12px; }
     .doc-table tbody tr { transition: background-color 0.15s ease; }
-    .doc-table tbody tr:hover { background: rgba(148, 163, 184, 0.04); }
+    .doc-table tbody tr:nth-child(even) { background: rgba(148, 163, 184, 0.04); }
+    .doc-table tbody tr:hover { background: rgba(148, 163, 184, 0.08); }
     .doc-table .sub { display: block; margin-top: 2px; color: #8b95a5; font-size: 12px; font-weight: 500; }
     .doc-table .nw { white-space: nowrap; }
     /* pins: one line each, the pin name as a small chip and its role beside it */
     .pin-list { display: grid; gap: 6px; white-space: nowrap; }
     .pin-list > span { display: flex; align-items: baseline; gap: 8px; color: #94a3b8; font-size: 12px; }
     .chip { display: inline-block; padding: 1px 7px; border-radius: 6px; background: #1a1e25; color: #bfdbfe; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; }
-    .chip-file { background: transparent; border: 1px solid #262b33; color: #94a3b8; font-weight: 500; }
+    .chip-file { background: #191f29; border: none; color: #94a3b8; font-weight: 500; }
     @media (prefers-reduced-motion: reduce) { .doc-table tbody tr { transition: none; } }
     .doc-link { text-decoration: underline; text-decoration-color: #3b4252; text-underline-offset: 3px; transition: text-decoration-color 0.2s ease, color 0.2s ease; }
     .doc-link:hover { color: #ffffff; text-decoration-color: #93c5fd; }
@@ -685,13 +851,32 @@
               <div class="guide-body">
                 <h3 class="font-display mt-0 text-xl font-bold text-white sm:text-2xl">Sensore battito B29</h3>
                 <p class="mt-1.5 text-sm text-slate-400">Tre fili dal B29 alla scheda. Il pin DOUT resta libero.</p>
-                <ul class="guide-list"><li><b class="silk">+5V</b> del sensore va su <b class="silk">3V3</b> dell'header <b class="silk">I2C</b>, colonna destra.</li><li><b class="silk">GND</b> del sensore va su <b class="silk">GND</b> dell'header <b class="silk">I2C</b>, colonna destra.</li><li><b class="silk">AOUT</b> va sul pin <b class="silk">AIN1</b> (RB3) del connettore Analog Discovery 2 sul retro della scheda.</li></ul>
+                <ul class="guide-list"><li><b class="silk">+5V</b> del sensore va su <b class="silk">3V3</b> dell'header <b class="silk">I2C</b>, colonna destra.</li><li><b class="silk">GND</b> del sensore va su <b class="silk">GND</b> dell'header <b class="silk">I2C</b>, colonna destra.</li><li><b class="silk">AOUT</b> va sul pin <b class="silk">AIN1</b> (RB3) sul retro: connettore Analog Discovery 2 in alto, <strong>fila superiore</strong> (pin metallici sul bordo), 4° pin da sinistra.</li></ul>
               </div>
               <div class="guide-media">
-                <!-- clip in loop, da inserire - <video class="guide-clip" src="clips/passo-1.mp4" autoplay muted loop playsinline></video> -->
-                <div class="guide-clip" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.7"/><path d="M20 4v4.7h-4.7"/><path d="M20 12a8 8 0 0 1-13.7 5.6L4 15.3"/><path d="M4 20v-4.7h4.7"/></svg>
-                  <span>[Clip - collegamento dei tre fili del B29]</span>
+                <div class="guide-clip" aria-label="Animazione collegamento sensore battito B29">
+                  <div class="hw-stage" data-wiring="b29">
+                    <svg class="hw-wires" aria-hidden="true"></svg>
+                    <div class="hw-layout">
+                      <div class="hw-item">
+                        <img src="img/board_back.png" alt="Basys MX3 retro">
+                        <span class="hw-badge">Retro · AIN1 (4° pin)</span>
+                      </div>
+                      <div class="hw-item">
+                        <img src="img/board.webp" alt="Basys MX3 fronte">
+                        <span class="hw-badge">Fronte · I2C</span>
+                      </div>
+                      <div class="hw-item hw-item-sensor">
+                        <img src="img/sensor_bpm.webp" alt="Sensore battito B29">
+                        <span class="hw-badge">B29</span>
+                      </div>
+                    </div>
+                    <div class="hw-caption">
+                      <span class="hw-chip"><i style="background:#ef4444"></i>+5V → 3V3</span>
+                      <span class="hw-chip"><i style="background:#64748b"></i>GND → GND</span>
+                      <span class="hw-chip"><i style="background:#facc15"></i>AOUT → AIN1 (RB3)</span>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -699,13 +884,32 @@
               <div class="guide-body">
                 <h3 class="font-display mt-0 text-xl font-bold text-white sm:text-2xl">Sensore temperatura B31</h3>
                 <p class="mt-1.5 text-sm text-slate-400">Stessi fili, nella colonna accanto.</p>
-                <ul class="guide-list"><li><b class="silk">+5V</b> del sensore va su <b class="silk">3V3</b> dell'header <b class="silk">I2C</b>, colonna sinistra.</li><li>Il pin centrale (GND) va su <b class="silk">GND</b> dell'header <b class="silk">I2C</b>, colonna sinistra.</li><li><b class="silk">OUT</b> va sul pin <b class="silk">BIN2</b> (RB5) del connettore Analog Discovery 2 sul retro.</li></ul>
+                <ul class="guide-list"><li><b class="silk">+5V</b> del sensore va su <b class="silk">3V3</b> dell'header <b class="silk">I2C</b>, colonna sinistra.</li><li>Il pin centrale (GND) va su <b class="silk">GND</b> dell'header <b class="silk">I2C</b>, colonna sinistra.</li><li><b class="silk">OUT</b> va sul pin <b class="silk">BIN2</b> (RB5) sul retro: connettore Analog Discovery 2 in alto, <strong>fila superiore</strong> (pin metallici sul bordo), 1° pin da sinistra.</li></ul>
               </div>
               <div class="guide-media">
-                <!-- clip in loop, da inserire - <video class="guide-clip" src="clips/passo-2.mp4" autoplay muted loop playsinline></video> -->
-                <div class="guide-clip" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.7"/><path d="M20 4v4.7h-4.7"/><path d="M20 12a8 8 0 0 1-13.7 5.6L4 15.3"/><path d="M4 20v-4.7h4.7"/></svg>
-                  <span>[Clip - collegamento dei tre fili del B31]</span>
+                <div class="guide-clip" aria-label="Animazione collegamento sensore temperatura B31">
+                  <div class="hw-stage" data-wiring="b31">
+                    <svg class="hw-wires" aria-hidden="true"></svg>
+                    <div class="hw-layout">
+                      <div class="hw-item">
+                        <img src="img/board_back.png" alt="Basys MX3 retro">
+                        <span class="hw-badge">Retro · BIN2 (1° pin)</span>
+                      </div>
+                      <div class="hw-item">
+                        <img src="img/board.webp" alt="Basys MX3 fronte">
+                        <span class="hw-badge">Fronte · I2C</span>
+                      </div>
+                      <div class="hw-item hw-item-sensor">
+                        <img src="img/sensor_temp.webp" alt="Sensore temperatura B31">
+                        <span class="hw-badge">B31</span>
+                      </div>
+                    </div>
+                    <div class="hw-caption">
+                      <span class="hw-chip"><i style="background:#ef4444"></i>+5V → 3V3</span>
+                      <span class="hw-chip"><i style="background:#64748b"></i>GND → GND</span>
+                      <span class="hw-chip"><i style="background:#facc15"></i>OUT → BIN2 (RB5)</span>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -716,10 +920,30 @@
                 <ul class="guide-list"><li>Collega un cavo micro-USB alla porta <b class="silk">DEBUG</b>, sul lato sinistro della scheda.</li><li>Porta l'interruttore <b class="silk">POWER</b> su <b class="silk">ON</b>.</li><li>In MPLAB X apri la cartella <code class="font-mono text-sm text-blue-200">mplab</code>, poi <em>Clean and Build</em> e <em>Make and Program Device</em>.</li><li>L'LCD mostra <span class="font-mono text-sm">TruthMeter Ready</span>, poi senti un beep e il LED lampeggia verde.</li><li>Con un secondo cavo micro-USB collega la porta <b class="silk">UART</b>, subito sotto <b class="silk">DEBUG</b>.</li></ul>
               </div>
               <div class="guide-media">
-                <!-- clip in loop, da inserire - <video class="guide-clip" src="clips/passo-3.mp4" autoplay muted loop playsinline></video> -->
-                <div class="guide-clip" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.7"/><path d="M20 4v4.7h-4.7"/><path d="M20 12a8 8 0 0 1-13.7 5.6L4 15.3"/><path d="M4 20v-4.7h4.7"/></svg>
-                  <span>[Clip - cavi DEBUG/UART e programmazione]</span>
+                <div class="guide-clip" aria-label="Animazione programmazione e collegamento UART">
+                  <div class="hw-stage">
+                    <div class="hw-layout-single">
+                      <div class="hw-item-board-lg">
+                        <img src="img/board.webp" alt="Basys MX3">
+                        <div class="boot-cable boot-debug" aria-hidden="true">
+                          <span class="boot-cable-tag">DEBUG</span><span class="boot-cable-line"></span><span class="boot-cable-plug"></span>
+                        </div>
+                        <div class="boot-cable boot-uart" aria-hidden="true">
+                          <span class="boot-cable-tag">UART</span><span class="boot-cable-line"></span><span class="boot-cable-plug"></span>
+                        </div>
+                        <div class="boot-power-ring" aria-hidden="true"></div>
+                        <div class="boot-lcd" aria-hidden="true"><span>TruthMeter Ready</span><span>Waiting USB...</span></div>
+                        <div class="boot-led" aria-hidden="true"></div>
+                        <div class="boot-beep" aria-hidden="true"></div>
+                        <span class="boot-beep-label" aria-hidden="true">BEEP!</span>
+                      </div>
+                    </div>
+                    <div class="hw-caption">
+                      <span class="hw-chip"><i style="background:#38bdf8"></i>1. DEBUG</span>
+                      <span class="hw-chip"><i style="background:#22c55e"></i>2. POWER ON &amp; Ready</span>
+                      <span class="hw-chip"><i style="background:#5eead4"></i>3. UART</span>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -730,10 +954,17 @@
                 <ul class="guide-list"><li>Apri <a class="doc-link font-semibold text-blue-200" href="index.html">TruthMeter</a> con Chrome o Edge e premi <strong class="text-white">Inizia il test</strong>.</li><li>Premi <strong class="text-white">Connetti USB</strong> e scegli la <strong class="text-white">Basys MX3</strong> (su Windows appare come <span class="font-mono text-sm">USB Serial Port (COM…)</span>).</li><li>Controlla l'interfaccia: nel grafico in alto compare il segnale del battito e nelle schede vedi in tempo reale <strong class="text-white">BPM</strong>, <strong class="text-white">Temperatura</strong>, <strong class="text-white">Stato</strong> (e <strong class="text-white">Stress %</strong>), oltre al grafico <strong class="text-white">BPM e Temperatura</strong>.</li></ul>
               </div>
               <div class="guide-media">
-                <!-- clip in loop, da inserire - <video class="guide-clip" src="clips/passo-4.mp4" autoplay muted loop playsinline></video> -->
-                <div class="guide-clip" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.7"/><path d="M20 4v4.7h-4.7"/><path d="M20 12a8 8 0 0 1-13.7 5.6L4 15.3"/><path d="M4 20v-4.7h4.7"/></svg>
-                  <span>[Clip - connessione dalla web app]</span>
+                <div class="guide-clip guide-clip-webui" aria-label="Anteprima animata della web app TruthMeter: apertura e connessione">
+                  <div class="webui-stage">
+                    <div class="webui-chrome">
+                      <span class="webui-dot"></span><span class="webui-dot"></span><span class="webui-dot"></span>
+                      <span class="webui-url">TruthMeter · Connessione</span>
+                      <button type="button" class="webui-replay" data-replay="4" title="Ripeti demo">↻ Ripeti</button>
+                    </div>
+                    <div class="webui-viewport">
+                      <iframe class="webui-frame" data-src="index.html?guide=4" title="Demo apertura TruthMeter" tabindex="-1" aria-hidden="true"></iframe>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -744,10 +975,38 @@
                 <ul class="guide-list"><li>Chi viene controllato appoggia il dito sul B29, fermo, e tiene il B31 a contatto con la pelle.</li><li>Chi fa il controllo (l'operatore) preme <strong class="text-white">Calibra</strong> nella web app. Il LED <b class="silk">LD8</b> resta blu per 10 s.</li><li>Quando diventa ciano con un beep, la baseline è salvata.</li></ul>
               </div>
               <div class="guide-media">
-                <!-- clip in loop, da inserire - <video class="guide-clip" src="clips/passo-5.mp4" autoplay muted loop playsinline></video> -->
-                <div class="guide-clip" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.7"/><path d="M20 4v4.7h-4.7"/><path d="M20 12a8 8 0 0 1-13.7 5.6L4 15.3"/><path d="M4 20v-4.7h4.7"/></svg>
-                  <span>[Clip - calibrazione con il dito sul sensore]</span>
+                <div class="guide-clip guide-clip-webui" aria-label="Anteprima animata della web app TruthMeter: calibrazione">
+                  <div class="webui-stage">
+                    <div class="webui-chrome">
+                      <span class="webui-dot"></span><span class="webui-dot"></span><span class="webui-dot"></span>
+                      <span class="webui-url">TruthMeter · Calibrazione</span>
+                      <button type="button" class="webui-replay" data-replay="5" title="Ripeti demo">↻ Ripeti</button>
+                    </div>
+                    <div class="webui-viewport">
+                      <iframe class="webui-frame" data-src="index.html?guide=5" title="Demo calibrazione TruthMeter" tabindex="-1" aria-hidden="true"></iframe>
+                      <div class="hw-pip-backdrop" aria-hidden="true"></div>
+                      <div class="hw-pip pip-s5" aria-hidden="true">
+                        <div class="hw-pip-sensors">
+                          <div class="hw-pip-sensor">
+                            <img src="img/sensor_bpm.webp" alt="">
+                            <div class="hw-finger hw-finger-b29"></div>
+                            <span>B29</span>
+                          </div>
+                          <div class="hw-pip-sensor hw-pip-sensor-b31">
+                            <img src="img/sensor_temp.webp" alt="">
+                            <div class="hw-finger hw-finger-b31"></div>
+                            <span>B31</span>
+                          </div>
+                        </div>
+                        <div class="hw-pip-board">
+                          <img src="img/board.webp" alt="">
+                          <div class="hw-pip-lcd" data-lcd="s5"><span>Calibrating...</span><span>Hold still</span></div>
+                          <div class="hw-pip-led" data-led-el="s5" data-led="calibrating"></div>
+                          <span class="hw-pip-status" data-status="s5">Blu · 10 s</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -755,13 +1014,32 @@
               <div class="guide-body">
                 <h3 class="font-display mt-0 text-xl font-bold text-white sm:text-2xl">Fai il test</h3>
                 <p class="mt-1.5 text-sm text-slate-400">L'operatore gestisce i pulsanti sulla web app, così chi viene controllato resta fermo e la scheda non si muove.</p>
-                <ul class="guide-list"><li>L'operatore preme il pulsante verde di avvio nel dock e fa le domande.</li><li>A ogni domanda l'operatore preme <strong class="text-white">Segna Domanda</strong>.</li><li>Il verdetto appare nella web app, sul LED (verde, rosso, giallo) e sull'LCD con BPM e temperatura.</li></ul>
+                <ul class="guide-list">
+                  <li>L'operatore preme il pulsante verde di avvio nel dock e fa le domande.</li>
+                  <li>A ogni domanda preme <strong class="text-white">Segna Domanda</strong> (<code>D1</code>, <code>D2</code>…).</li>
+                  <li>Il verdetto appare nella web app, sull'LCD e sul LED <b class="silk">LD8</b>: <strong class="text-green-300">Verde</strong> = Calmo / Verità, <strong class="text-red-300">Rosso</strong> = Bugia / Stress, <strong class="text-amber-300">Giallo</strong> = Movimento (la scheda si sta muovendo).</li>
+                </ul>
               </div>
               <div class="guide-media">
-                <!-- clip in loop, da inserire - <video class="guide-clip" src="clips/passo-6.mp4" autoplay muted loop playsinline></video> -->
-                <div class="guide-clip" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.7"/><path d="M20 4v4.7h-4.7"/><path d="M20 12a8 8 0 0 1-13.7 5.6L4 15.3"/><path d="M4 20v-4.7h4.7"/></svg>
-                  <span>[Clip - test con le domande]</span>
+                <div class="guide-clip guide-clip-webui" aria-label="Anteprima animata della web app TruthMeter: test e domande">
+                  <div class="webui-stage">
+                    <div class="webui-chrome">
+                      <span class="webui-dot"></span><span class="webui-dot"></span><span class="webui-dot"></span>
+                      <span class="webui-url">TruthMeter · Test e domande</span>
+                      <button type="button" class="webui-replay" data-replay="6" title="Ripeti demo">↻ Ripeti</button>
+                    </div>
+                    <div class="webui-viewport">
+                      <iframe class="webui-frame" data-src="index.html?guide=6" title="Demo test TruthMeter" tabindex="-1" aria-hidden="true"></iframe>
+                      <div class="hw-pip pip-s6" aria-hidden="true">
+                        <div class="hw-pip-board">
+                          <img src="img/board.webp" alt="">
+                          <div class="hw-pip-lcd" data-lcd="s6"><span>VERITA / CALMO</span><span>74 BPM 32.4C</span></div>
+                          <div class="hw-pip-led" data-led-el="s6" data-led="calm"></div>
+                          <span class="hw-pip-status" data-status="s6">Verde · Calmo</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -775,10 +1053,25 @@
                 </p>
               </div>
               <div class="guide-media">
-                <!-- clip in loop, da inserire - <video class="guide-clip" src="clips/passo-7.mp4" autoplay muted loop playsinline></video> -->
-                <div class="guide-clip" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.7"/><path d="M20 4v4.7h-4.7"/><path d="M20 12a8 8 0 0 1-13.7 5.6L4 15.3"/><path d="M4 20v-4.7h4.7"/></svg>
-                  <span>[Clip - download ed esportazione CSV]</span>
+                <div class="guide-clip guide-clip-webui" aria-label="Anteprima animata della web app TruthMeter: stop ed esportazione">
+                  <div class="webui-stage">
+                    <div class="webui-chrome">
+                      <span class="webui-dot"></span><span class="webui-dot"></span><span class="webui-dot"></span>
+                      <span class="webui-url">TruthMeter · Salvataggio</span>
+                      <button type="button" class="webui-replay" data-replay="7" title="Ripeti demo">↻ Ripeti</button>
+                    </div>
+                    <div class="webui-viewport">
+                      <iframe class="webui-frame" data-src="index.html?guide=7" title="Demo salvataggio TruthMeter" tabindex="-1" aria-hidden="true"></iframe>
+                      <div class="hw-pip pip-s7" aria-hidden="true">
+                        <div class="hw-pip-board">
+                          <img src="img/board.webp" alt="">
+                          <div class="hw-pip-lcd"><span>Stopped</span><span>Flash Saved</span></div>
+                          <div class="hw-pip-led"></div>
+                          <span class="hw-pip-status">Ciano · Pronto</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -789,9 +1082,17 @@
                 Indietro
               </button>
               <div class="guide-progress">
-                <p class="guide-progress-label">Passo <strong class="guide-progress-current">1</strong> di <span class="guide-progress-total">7</span></p>
                 <div class="guide-progress-track" role="progressbar" aria-label="Progresso della guida" aria-valuemin="1" aria-valuemax="7" aria-valuenow="1" aria-valuetext="Passo 1 di 7">
                   <div class="guide-progress-fill"></div>
+                </div>
+                <div class="guide-pages" aria-label="Vai al passo">
+                  <button type="button" class="guide-page-btn" data-step="0" aria-label="Vai al passo 1" aria-current="step">1</button>
+                  <button type="button" class="guide-page-btn" data-step="1" aria-label="Vai al passo 2">2</button>
+                  <button type="button" class="guide-page-btn" data-step="2" aria-label="Vai al passo 3">3</button>
+                  <button type="button" class="guide-page-btn" data-step="3" aria-label="Vai al passo 4">4</button>
+                  <button type="button" class="guide-page-btn" data-step="4" aria-label="Vai al passo 5">5</button>
+                  <button type="button" class="guide-page-btn" data-step="5" aria-label="Vai al passo 6">6</button>
+                  <button type="button" class="guide-page-btn" data-step="6" aria-label="Vai al passo 7">7</button>
                 </div>
               </div>
               <button type="button" class="guide-next liquid-btn liquid-btn-primary inline-flex min-h-[44px] items-center gap-2 rounded-full px-4 text-sm font-semibold">
@@ -1227,12 +1528,87 @@
       var slides = Array.prototype.slice.call(root.querySelectorAll('.guide-slide'));
       var progressTrack = root.querySelector('.guide-progress-track');
       var progressFill = root.querySelector('.guide-progress-fill');
-      var progressCurrent = root.querySelector('.guide-progress-current');
-      var progressTotal = root.querySelector('.guide-progress-total');
       var prev = root.querySelector('.guide-prev'), next = root.querySelector('.guide-next');
       var cur = 0, total = slides.length;
-      if (progressTotal) progressTotal.textContent = String(total);
       if (progressTrack) progressTrack.setAttribute('aria-valuemax', String(total));
+      function drawWiring() {
+        var NS = 'http://www.w3.org/2000/svg';
+        var SPECS = {
+          b29: [
+            { cls: 'hw-wire-vcc hw-wire-1', dot: 'hw-dot-1', color: '#ef4444', from: [2, 0.04, 0.688], to: [1, 0.313, 0.345], arch: -18 },
+            { cls: 'hw-wire-gnd hw-wire-2', dot: 'hw-dot-2', color: '#94a3b8', from: [2, 0.04, 0.741], to: [1, 0.313, 0.324], arch: -38 },
+            { cls: 'hw-wire-sig hw-wire-3', dot: 'hw-dot-3', color: '#facc15', from: [2, 0.04, 0.797], to: [0, 0.435, 0.045], arch: -58 }
+          ],
+          b31: [
+            { cls: 'hw-wire-vcc hw-wire-1', dot: 'hw-dot-1', color: '#ef4444', from: [2, 0.10, 0.266], to: [1, 0.292, 0.345], arch: -16 },
+            { cls: 'hw-wire-gnd hw-wire-2', dot: 'hw-dot-2', color: '#94a3b8', from: [2, 0.10, 0.460], to: [1, 0.292, 0.324], arch: -36 },
+            { cls: 'hw-wire-sig hw-wire-3', dot: 'hw-dot-3', color: '#facc15', from: [2, 0.10, 0.653], to: [0, 0.375, 0.045], arch: -54 }
+          ]
+        };
+        root.querySelectorAll('.hw-stage[data-wiring]').forEach(function (stage) {
+          var svg = stage.querySelector('.hw-wires');
+          var imgs = stage.querySelectorAll('img');
+          var sr = stage.getBoundingClientRect();
+          if (!svg || !sr.width || !sr.height || imgs.length < 3) return;
+          svg.setAttribute('viewBox', '0 0 ' + sr.width + ' ' + sr.height);
+          svg.innerHTML = '';
+          var list = SPECS[stage.getAttribute('data-wiring')] || [];
+          list.forEach(function (w) {
+            var rA = imgs[w.from[0]].getBoundingClientRect();
+            var rB = imgs[w.to[0]].getBoundingClientRect();
+            var x1 = (rA.left - sr.left) + rA.width * w.from[1];
+            var y1 = (rA.top - sr.top) + rA.height * w.from[2];
+            var x2 = (rB.left - sr.left) + rB.width * w.to[1];
+            var y2 = (rB.top - sr.top) + rB.height * w.to[2];
+            var mx = (x1 + x2) / 2;
+            var my = Math.min(y1, y2) + w.arch;
+            var path = document.createElementNS(NS, 'path');
+            path.setAttribute('d', 'M ' + x1 + ' ' + y1 + ' C ' + (x1 - 42) + ' ' + y1 + ', ' + mx + ' ' + my + ', ' + x2 + ' ' + y2);
+            path.setAttribute('class', 'hw-wire ' + w.cls);
+            svg.appendChild(path);
+            [[x1, y1], [x2, y2]].forEach(function (pt) {
+              var c = document.createElementNS(NS, 'circle');
+              c.setAttribute('cx', pt[0]);
+              c.setAttribute('cy', pt[1]);
+              c.setAttribute('r', '4.5');
+              c.setAttribute('fill', w.color);
+              c.setAttribute('stroke', '#0b0f17');
+              c.setAttribute('stroke-width', '1.8');
+              c.setAttribute('class', 'hw-pin-dot ' + w.dot);
+              svg.appendChild(c);
+            });
+          });
+        });
+      }
+      function applyHwState(stepNum, state, lcd1, lcd2, badge) {
+        var key = 's' + stepNum;
+        var lcd = root.querySelector('[data-lcd="' + key + '"]');
+        var st = root.querySelector('[data-status="' + key + '"]');
+        var led = root.querySelector('[data-led-el="' + key + '"]');
+        if (lcd) lcd.innerHTML = '<span>' + lcd1 + '</span><span>' + lcd2 + '</span>';
+        if (st) st.textContent = badge;
+        if (led) led.setAttribute('data-led', state);
+      }
+      function syncPipText(step) {
+        if (step === 5) applyHwState(5, 'calibrating', 'Calibrating...', 'Hold still', 'Blu · 10 s');
+        if (step === 6) applyHwState(6, 'calm', 'VERITA / CALMO', '74 BPM 32.4C', 'Verde · Calmo');
+      }
+      window.addEventListener('message', function (ev) {
+        if (!ev.data || ev.data.type !== 'tm-guide-hw') return;
+        applyHwState(ev.data.step, ev.data.state, ev.data.lcd1, ev.data.lcd2, ev.data.badge);
+      });
+      function scaleWebUIs() {
+        root.querySelectorAll('.webui-viewport').forEach(function (vp) {
+          var fr = vp.querySelector('iframe.webui-frame');
+          if (!fr) return;
+          var w = vp.clientWidth, h = vp.clientHeight;
+          if (!w || !h) return;
+          var s = Math.min(w / 1320, h / 820);
+          var ox = (w - 1320 * s) / 2;
+          var oy = (h - 820 * s) / 2;
+          fr.style.transform = 'translate(' + ox + 'px, ' + oy + 'px) scale(' + s + ')';
+        });
+      }
       function go(i) {
         cur = Math.max(0, Math.min(total - 1, i));
         slides.forEach(function (s, k) {
@@ -1243,9 +1619,18 @@
           else { s.setAttribute('aria-hidden', 'true'); s.setAttribute('inert', ''); }
           var v = s.querySelector('video');
           if (v) { if (on) v.play().catch(function () {}); else v.pause(); }
+          var fr = s.querySelector('iframe.webui-frame');
+          if (fr) {
+            if (on) fr.setAttribute('src', fr.getAttribute('data-src'));
+            else fr.removeAttribute('src');
+          }
         });
         var step = cur + 1;
-        if (progressCurrent) progressCurrent.textContent = String(step);
+        syncPipText(step);
+        root.querySelectorAll('.guide-page-btn').forEach(function (b, k) {
+          if (k === cur) b.setAttribute('aria-current', 'step');
+          else b.removeAttribute('aria-current');
+        });
         if (progressFill) progressFill.style.width = ((step / total) * 100) + '%';
         if (progressTrack) {
           progressTrack.setAttribute('aria-valuenow', String(step));
@@ -1253,9 +1638,33 @@
         }
         prev.disabled = cur === 0;
         next.disabled = cur === total - 1;
+        requestAnimationFrame(function () { drawWiring(); scaleWebUIs(); });
       }
+      window.addEventListener('resize', function () { drawWiring(); scaleWebUIs(); });
+      root.querySelectorAll('.webui-replay').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var s = Number(btn.getAttribute('data-replay'));
+          var slide = slides[s - 1];
+          if (!slide) return;
+          var fr = slide.querySelector('iframe.webui-frame');
+          if (fr) {
+            fr.removeAttribute('src');
+            requestAnimationFrame(function () { fr.setAttribute('src', fr.getAttribute('data-src')); });
+          }
+          slide.classList.remove('is-active');
+          void slide.offsetWidth;
+          slide.classList.add('is-active');
+          syncPipText(s);
+        });
+      });
+      root.querySelectorAll('.hw-stage img').forEach(function (img) {
+        if (!img.complete) img.addEventListener('load', drawWiring);
+      });
       prev.addEventListener('click', function () { go(cur - 1); });
       next.addEventListener('click', function () { go(cur + 1); });
+      root.querySelectorAll('.guide-page-btn').forEach(function (b) {
+        b.addEventListener('click', function () { go(Number(b.getAttribute('data-step'))); });
+      });
       root.addEventListener('keydown', function (e) {
         if (e.key === 'ArrowRight') { go(cur + 1); e.preventDefault(); }
         if (e.key === 'ArrowLeft') { go(cur - 1); e.preventDefault(); }
