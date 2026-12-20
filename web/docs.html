@@ -37,6 +37,7 @@
     .doc-stack-inner { position: relative; transform-origin: 50% 0; will-change: transform; }
     .doc-card { position: relative; z-index: 1; background: linear-gradient(180deg, #16191e 0%, #0d0f12 100%); }
     .doc-card > :first-child { margin-top: 0; }
+    .doc-stack.is-stacked .doc-card > * { opacity: var(--covered, 1); }
     /* block diagram: never taller than the screen allows, so the state row is seen before card 3 slides over it */
     @media (min-width: 640px) { .schema-svg { max-height: max(420px, calc(100dvh - 370px)); width: auto; max-width: 100%; } }
     /* each card fits the screen ('max-height' set by the script); longer content scrolls inside it */
@@ -768,13 +769,16 @@
           var inner = sec.firstElementChild;
           var next = sections[i + 1];
           var p = 0;
-          if (next && !still.matches) {
+          if (next) {
             var r = sec.firstElementChild.getBoundingClientRect();
             var nr = next.firstElementChild.getBoundingClientRect();
             p = Math.max(0, Math.min(1, (r.bottom - nr.top) / Math.max(1, r.height * 0.8)));
           }
-          inner.style.transform = p ? 'scale(' + (1 - 0.05 * p).toFixed(4) + ')' : '';
-          inner.style.filter = p ? 'brightness(' + (1 - 0.4 * p).toFixed(3) + ')' : '';
+          var fx = p && !still.matches; // no shrink or dim with reduced motion, only the text fade
+          inner.style.transform = fx ? 'scale(' + (1 - 0.05 * p).toFixed(4) + ')' : '';
+          inner.style.filter = fx ? 'brightness(' + (1 - 0.4 * p).toFixed(3) + ')' : '';
+          // a covered card's text fades out, so it never shows in the gaps between the cards above it
+          inner.style.setProperty('--covered', Math.max(0, 1 - p * 1.5).toFixed(3));
         });
       }
 
