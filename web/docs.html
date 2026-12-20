@@ -760,7 +760,6 @@
         // closing block fills one screen, so logo and credits end up in the middle
         end.style.minHeight = vh + 'px';
         update();
-        if (typeof readTops === 'function') readTops();
       }
 
       function update() {
@@ -793,43 +792,51 @@
       }
       window.addEventListener('scroll', queue, { passive: true });
 
-      // short pause when a card lands: scrolling down stops there for a moment, so a fast scroll
-      // shows each card instead of flying past it
-      var HOLD_MS = 450;
-      var hold = null, prevY = window.scrollY, prevTops = [];
-      function readTops() { prevTops = sections.map(function (sec) { return sec.getBoundingClientRect().top; }); prevY = window.scrollY; }
-      function jump(y) { window.scrollTo({ top: y, behavior: 'instant' }); }
-      function onScroll() {
-        if (!wide.matches) return;
-        var y = window.scrollY;
-        if (hold) {
-          if (performance.now() < hold.until) { if (y > hold.y) jump(hold.y); return; }
-          hold = null; readTops(); return;
-        }
-        if (y > prevY) {
-          for (var i = 1; i < sections.length; i++) {
-            var stick = parseFloat(sections[i].style.top) || 0;
-            var top = sections[i].getBoundingClientRect().top;
-            if (prevTops[i] > stick + 1 && top <= stick + 1) {
-              // where the card landed exactly (it moved 1:1 with the page until it stuck)
-              var land = Math.round(prevY + (prevTops[i] - stick));
-              hold = { y: land, until: performance.now() + HOLD_MS };
-              jump(land);
-              return;
-            }
+      // scrolling down stops where each card lands; the next wheel gesture is absorbed and the one
+      // after moves on, so a fast scroll shows every card. No stop after the last card (credits scroll freely)
+      var GAP = 180; // ms of quiet that ends one wheel gesture
+      var lock = null, lastWheel = 0, expected = window.scrollY;
+      function nextLanding(from) {
+        var best = null;
+        for (var i = 1; i < sections.length - 1; i++) {
+          var stick = parseFloat(sections[i].style.top) || 0;
+          var top = sections[i].getBoundingClientRect().top;
+          if (top > stick + 1) {
+            var land = Math.round(window.scrollY + top - stick);
+            if (land > from - 1 && (best === null || land < best)) best = land;
           }
         }
-        readTops();
+        return best;
       }
-      window.addEventListener('scroll', onScroll, { passive: true });
-      // during the pause, wheel and touch scrolling down is ignored
-      function block(e) {
-        if (!hold || performance.now() >= hold.until) return;
-        if (e.type === 'wheel' && e.deltaY <= 0) return;
-        e.preventDefault();
+      function onWheel(e) {
+        if (!wide.matches || e.ctrlKey) return;
+        // a long card scrolls its own content first; leave that alone
+        var inner = e.target.closest && e.target.closest('.doc-card');
+        if (inner && inner.scrollHeight > inner.clientHeight + 1 &&
+            (e.deltaY > 0 ? inner.scrollTop + inner.clientHeight < inner.scrollHeight - 1 : inner.scrollTop > 0)) { lastWheel = performance.now(); return; }
+        var now = performance.now(), newGesture = now - lastWheel > GAP;
+        lastWheel = now;
+        if (lock) {
+          if (e.deltaY <= 0) { lock = null; return; } // going back up is always free
+          if (newGesture) lock.gestures++;
+          if (lock.gestures < 2) { e.preventDefault(); return; } // first new gesture is absorbed
+          lock = null;
+          expected = window.scrollY;
+        }
+        if (e.deltaY <= 0) { expected = window.scrollY; return; }
+        if (newGesture) expected = window.scrollY;
+        var dy = e.deltaMode === 1 ? e.deltaY * 40 : e.deltaMode === 2 ? e.deltaY * window.innerHeight : e.deltaY;
+        var land = nextLanding(window.scrollY);
+        if (land !== null && expected + dy >= land - 2) {
+          e.preventDefault();
+          window.scrollTo({ top: land, behavior: still.matches ? 'auto' : 'smooth' });
+          lock = { gestures: 0 };
+          expected = land;
+          return;
+        }
+        expected += dy;
       }
-      window.addEventListener('wheel', block, { passive: false });
-      window.addEventListener('touchmove', block, { passive: false });
+      window.addEventListener('wheel', onWheel, { passive: false });
       window.addEventListener('resize', setTops);
       if ('ResizeObserver' in window) {
         var ro = new ResizeObserver(function () { requestAnimationFrame(setTops); });
