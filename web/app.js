@@ -1370,7 +1370,7 @@
       },
       {
         getEl: function () { return els.controlDock; },
-        radius: 28,
+        radius: 'auto', // pill on desktop, rounded box on mobile
         pad: 8,
         title: '2. Dock dei controlli',
         desc: 'Da qui comandi la sessione: Play/Stop centrale per avviare o fermare, Calibra per la baseline, Riavvia e Segna Domanda.'
@@ -1459,7 +1459,13 @@
       els.walkthroughSpotlight.style.top = spotTop + 'px';
       els.walkthroughSpotlight.style.width = spotWidth + 'px';
       els.walkthroughSpotlight.style.height = spotHeight + 'px';
-      els.walkthroughSpotlight.style.borderRadius = (typeof step.radius === 'number' ? step.radius : 20) + 'px';
+      var radius = typeof step.radius === 'number' ? step.radius : 20;
+      if (step.radius === 'auto') {
+        // follow the target's own corners, grown by the padding so the ring stays parallel
+        var own = parseFloat(global.getComputedStyle(target).borderTopLeftRadius) || 0;
+        radius = Math.min(own + pad, spotHeight / 2);
+      }
+      els.walkthroughSpotlight.style.borderRadius = radius + 'px';
 
       var margin = 16;
       var gap = 14;
