@@ -731,6 +731,7 @@
           return;
         }
         var TOP = 40, BOTTOM = 40; // free space kept above and below the stopped cards
+        var GAP = BOTTOM + 72; // the next card (with its label) starts below the screen while the current one is in place
         // every sticky box reaches the same bottom line (vh - BOTTOM), so the whole stack lets go at once:
         // when the last card reaches the top of the stack, all cards scroll up together
         sections.forEach(function (sec, i) {
@@ -755,7 +756,7 @@
             extra = Math.min(extra, Math.max(0, stopTop - (prevBottom - 72)));
           }
           sec.style.minHeight = (sec.offsetHeight + extra) + 'px';
-          if (next) next.style.marginTop = (48 - extra) + 'px'; // pulled up, so the gap between cards stays 48
+          if (next) next.style.marginTop = Math.max(GAP - extra, BOTTOM + 12) + 'px'; // pulled up, but never onto the screen while this card is in place
         });
         // closing block fills one screen, so logo and credits end up in the middle
         end.style.minHeight = vh + 'px';
