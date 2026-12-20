@@ -86,6 +86,11 @@
     .schema-svg.is-live .sb.is-current { transform: scale(1.06); }
     .schema-scroll:focus, .schema-svg:focus, .schema-svg .sb:focus { outline: none; }
     .schema-info { min-height: calc(1.45em * 2 + 12px); }
+    /* interactive mode keeps it clean: block subtitles and pin labels appear only on the lit links */
+    .schema-svg .sb text, .schema-svg text[data-links] { transition: opacity 0.18s ease, transform 0.18s ease; }
+    .schema-svg.is-live .sb:not(.is-hot) text:nth-of-type(2) { opacity: 0; }
+    .schema-svg.is-live .sb:not(.is-hot) text:nth-of-type(1) { transform: translateY(8px); } /* title centred while alone */
+    .schema-svg.is-live.is-live.is-live text[data-links]:not(.is-hot) { opacity: 0; } /* beats the dim rule */
     .schema-svg.is-live line.is-hot { stroke: #60a5fa; stroke-dasharray: 6 4; animation: schema-flow 0.8s linear infinite; }
     .schema-svg.is-live line.is-hot[marker-end] { marker-end: url(#arr-hot); }
     .schema-svg.is-live line.is-hot[marker-start] { marker-start: url(#arr-hot); }
@@ -98,6 +103,7 @@
     @media (prefers-reduced-motion: reduce) {
       .schema-svg.is-live line.is-hot { animation: none; }
       .schema-svg .sb, .schema-svg.is-live .sb.is-current { transition: none; transform: none; }
+      .schema-svg .sb text, .schema-svg text[data-links] { transition: none; }
       .schema-switch, .schema-switch > span { transition: none; }
     }
   </style>
