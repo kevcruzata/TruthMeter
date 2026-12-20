@@ -61,9 +61,22 @@
     /* back-to-top: green pill */
     .to-top-green { background: linear-gradient(180deg, #17663a 0%, #0e4026 100%); color: #ffffff; box-shadow: 0 8px 18px -6px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -2px 3px rgba(0, 0, 0, 0.4); }
     .to-top-green:hover { background: linear-gradient(180deg, #1c7a46 0%, #114a2c 100%); }
-    .doc-table th { font-weight: 600; color: #e2e8f0; text-align: left; }
-    .doc-table td, .doc-table th { padding: 10px 12px; border-top: 1px solid #262a31; vertical-align: top; }
-    .doc-table thead th { border-top: none; color: #94a3b8; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; }
+    /* tables: a quiet framed surface, tinted header, hairline rows; words never break mid-word */
+    .doc-table-wrap { overflow-x: auto; border: 1px solid #22262d; border-radius: 16px; background: #0d0f12; scrollbar-width: thin; scrollbar-color: #3a404b transparent; }
+    .doc-table { border-collapse: separate; border-spacing: 0; hyphens: none; overflow-wrap: normal; word-break: keep-all; }
+    .doc-table th { font-weight: 600; color: #f1f5f9; text-align: left; }
+    .doc-table td, .doc-table th { padding: 14px 16px; border-top: 1px solid #1c2027; vertical-align: top; line-height: 1.45; }
+    .doc-table thead th { border-top: none; background: #13161b; color: #8b95a5; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; padding-top: 12px; padding-bottom: 12px; }
+    .doc-table tbody tr { transition: background-color 0.15s ease; }
+    .doc-table tbody tr:hover { background: rgba(148, 163, 184, 0.04); }
+    .doc-table .sub { display: block; margin-top: 2px; color: #8b95a5; font-size: 12px; font-weight: 500; }
+    .doc-table .nw { white-space: nowrap; }
+    /* pins: one line each, the pin name as a small chip and its role beside it */
+    .pin-list { display: grid; gap: 6px; white-space: nowrap; }
+    .pin-list > span { display: flex; align-items: baseline; gap: 8px; color: #94a3b8; font-size: 12px; }
+    .chip { display: inline-block; padding: 1px 7px; border-radius: 6px; background: #1a1e25; color: #bfdbfe; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; }
+    .chip-file { background: transparent; border: 1px solid #262b33; color: #94a3b8; font-weight: 500; }
+    @media (prefers-reduced-motion: reduce) { .doc-table tbody tr { transition: none; } }
     .doc-link { text-decoration: underline; text-decoration-color: #3b4252; text-underline-offset: 3px; transition: text-decoration-color 0.2s ease, color 0.2s ease; }
     .doc-link:hover { color: #ffffff; text-decoration-color: #93c5fd; }
     @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto !important; } }
@@ -463,26 +476,48 @@
             Microcontrollore PIC32MX370F512L. Clock di sistema 80 MHz (quarzo 8 MHz con PLL), clock delle periferiche 20 MHz. Tutti i valori sono presi dal firmware in <code class="font-mono text-sm text-blue-200">mplab/src</code>.
           </p>
 
-          <div class="mt-6 overflow-x-auto">
-            <table class="doc-table w-full min-w-[680px] text-sm text-slate-300 tabular-nums">
+          <div class="doc-table-wrap mt-6">
+            <table class="doc-table w-full min-w-[820px] text-sm text-slate-300 tabular-nums">
+              <colgroup><col style="width:19%"><col style="width:14%"><col style="width:22%"><col><col style="width:13%"></colgroup>
               <thead>
-                <tr><th>Dispositivo</th><th>Periferica PIC32</th><th>Pin</th><th>Impostazioni</th><th>File</th></tr>
+                <tr><th>Dispositivo</th><th>Periferica</th><th>Pin</th><th>Impostazioni</th><th>File</th></tr>
               </thead>
               <tbody>
-                <tr><th>Sensore battito B29</th><td>ADC1, canale AN3</td><td class="font-mono whitespace-nowrap">RB3</td><td>Ingresso analogico, 10 bit, campionamento manuale</td><td class="font-mono text-xs">ADC_Sensors</td></tr>
-                <tr><th>Sensore temperatura B31 (NTC 10 kΩ)</th><td>ADC1, canale AN5</td><td class="font-mono whitespace-nowrap">RB5</td><td>Formula Beta (B = 3950, 10 kΩ a 25 °C)</td><td class="font-mono text-xs">ADC_Sensors</td></tr>
-                <tr><th>Accelerometro MMA8652FC</th><td>I2C1</td><td class="font-mono whitespace-nowrap">RG2 SCL1<br>RG3 SDA1</td><td>Indirizzo 0x1D, 100 kHz, movimento se la variazione X+Y+Z supera 150</td><td class="font-mono text-xs">I2C_Accel</td></tr>
-                <tr><th>USB-UART verso il PC</th><td>UART4</td><td class="font-mono whitespace-nowrap">RF12 TX<br>RF13 RX</td><td>115200 baud, 8N1, interrupt RX (priorità 3), buffer 64 byte</td><td class="font-mono text-xs">UART_Serial</td></tr>
-                <tr><th>Flash SPI S25FL132K</th><td>SPI1</td><td class="font-mono whitespace-nowrap">RF6 SCK1<br>RF2 SDO1 (MOSI)<br>RF7 SDI1 (MISO)<br>RF8 CS (GPIO)</td><td>Master, modo 0, 8 bit, 1,25 MHz</td><td class="font-mono text-xs">SPI_Flash</td></tr>
-                <tr><th>Display LCD 2×16</th><td>PMP</td><td class="font-mono whitespace-nowrap">RE0–RE7 PMD0–7 dati<br>RB15 PMA0 = RS<br>RD4 PMWR = E<br>RD5 PMRD = R/W</td><td>Master mode 1, bus 8 bit, attese massime</td><td class="font-mono text-xs">PMP_Lcd</td></tr>
-                <tr><th>Altoparlante</th><td>OC1 + Timer3</td><td class="font-mono whitespace-nowrap">RB14</td><td>PWM (OCM = 6), OCTSEL = 1 (Timer3), duty 50 %, prescaler 1:8</td><td class="font-mono text-xs">PWM_Audio</td></tr>
-                <tr><th>LED RGB LD8</th><td>GPIO</td><td class="font-mono">RD2 rosso<br>RD12 verde<br>RD3 blu</td><td>Uscite digitali, acceso/spento</td><td class="font-mono text-xs">GPIO_RgbLed</td></tr>
-                <tr><th>Campionamento</th><td>Timer1</td><td class="font-mono">interno</td><td>Prescaler 1:64, PR1 = 6249, interrupt ogni 20 ms (priorità 4)</td><td class="font-mono text-xs">TMR_Sampling</td></tr>
-                <tr><th>Ritardi</th><td>Core Timer</td><td class="font-mono">interno</td><td>40 MHz, attese attive in µs e ms</td><td class="font-mono text-xs">TMR_Sampling</td></tr>
+                <tr><th>Sensore battito B29<span class="sub">esterno</span></th><td class="nw">ADC1, canale AN3</td><td><div class="pin-list"><span><b class="chip">RB3</b>AOUT</span></div></td><td>Ingresso analogico, 10&nbsp;bit, <span class="nw">campionamento manuale</span></td><td><span class="chip chip-file">ADC_Sensors</span></td></tr>
+                <tr><th>Sensore temperatura B31<span class="sub">esterno, NTC 10&nbsp;kΩ</span></th><td class="nw">ADC1, canale AN5</td><td><div class="pin-list"><span><b class="chip">RB5</b>OUT</span></div></td><td>Formula Beta, <span class="nw">B = 3950</span>, <span class="nw">10&nbsp;kΩ a 25&nbsp;°C</span></td><td><span class="chip chip-file">ADC_Sensors</span></td></tr>
+                <tr><th>Accelerometro<span class="sub">MMA8652FC</span></th><td class="nw">I2C1</td><td><div class="pin-list"><span><b class="chip">RG2</b>SCL1</span><span><b class="chip">RG3</b>SDA1</span></div></td><td>Indirizzo 0x1D, 100&nbsp;kHz. Movimento se la variazione <span class="nw">X+Y+Z</span> supera 150</td><td><span class="chip chip-file">I2C_Accel</span></td></tr>
+                <tr><th>USB-UART<span class="sub">verso il PC</span></th><td class="nw">UART4</td><td><div class="pin-list"><span><b class="chip">RF12</b>TX</span><span><b class="chip">RF13</b>RX</span></div></td><td>115200&nbsp;baud, 8N1, interrupt RX <span class="nw">(priorità 3)</span>, buffer 64&nbsp;byte</td><td><span class="chip chip-file">UART_Serial</span></td></tr>
+                <tr><th>Flash SPI<span class="sub">S25FL132K</span></th><td class="nw">SPI1</td><td><div class="pin-list"><span><b class="chip">RF6</b>SCK1</span><span><b class="chip">RF2</b>SDO1 · MOSI</span><span><b class="chip">RF7</b>SDI1 · MISO</span><span><b class="chip">RF8</b>CS · GPIO</span></div></td><td>Master, modo 0, 8&nbsp;bit, <span class="nw">1,25&nbsp;MHz</span></td><td><span class="chip chip-file">SPI_Flash</span></td></tr>
+                <tr><th>Display LCD<span class="sub">2×16 caratteri</span></th><td class="nw">PMP</td><td><div class="pin-list"><span><b class="chip">RE0–RE7</b>PMD0–7 · dati</span><span><b class="chip">RB15</b>PMA0 · RS</span><span><b class="chip">RD4</b>PMWR · E</span><span><b class="chip">RD5</b>PMRD · R/W</span></div></td><td>Master mode 1, bus 8&nbsp;bit, attese massime</td><td><span class="chip chip-file">PMP_Lcd</span></td></tr>
+                <tr><th>Altoparlante</th><td class="nw">OC1 + Timer3</td><td><div class="pin-list"><span><b class="chip">RB14</b>OC1</span></div></td><td>PWM <span class="nw">(OCM = 6)</span>, <span class="nw">OCTSEL = 1</span> <span class="nw">(Timer3)</span>, duty 50 %, <span class="nw">prescaler 1:8</span></td><td><span class="chip chip-file">PWM_Audio</span></td></tr>
+                <tr><th>LED RGB<span class="sub">LD8</span></th><td class="nw">GPIO</td><td><div class="pin-list"><span><b class="chip">RD2</b>rosso</span><span><b class="chip">RD12</b>verde</span><span><b class="chip">RD3</b>blu</span></div></td><td>Uscite digitali, acceso o spento</td><td><span class="chip chip-file">GPIO_RgbLed</span></td></tr>
+                <tr><th>Campionamento</th><td class="nw">Timer1</td><td><span class="text-slate-500">interno</span></td><td>Prescaler 1:64, <span class="nw">PR1 = 6249</span>, interrupt <span class="nw">ogni 20&nbsp;ms</span> <span class="nw">(priorità 4)</span></td><td><span class="chip chip-file">TMR_Sampling</span></td></tr>
+                <tr><th>Ritardi</th><td class="nw">Core Timer</td><td><span class="text-slate-500">interno</span></td><td>40&nbsp;MHz, attese attive in µs e ms</td><td><span class="chip chip-file">TMR_Sampling</span></td></tr>
               </tbody>
             </table>
           </div>
-          <p class="mt-4 text-sm text-slate-400">Connettori dei sensori esterni sulla scheda - [da completare con il connettore e il numero di pin usati per B29 e B31].</p>
+
+          <h3 class="mt-8 text-base font-semibold text-white">Collegamento dei sensori esterni</h3>
+          <p class="mt-2 max-w-[68ch] text-base leading-[1.45] text-slate-300">
+            I segnali dei sensori entrano su RB3 e RB5, che escono sul connettore di debug 2×15 sul retro della scheda, quello pensato per l'Analog Discovery 2. Sulla Basys MX3 questi due pin servono anche al driver dei motori (AIN1 e BIN2), quindi il driver non va usato insieme ai sensori.
+          </p>
+          <div class="doc-table-wrap mt-4">
+            <table class="doc-table w-full min-w-[640px] text-sm text-slate-300 tabular-nums">
+              <colgroup><col style="width:24%"><col style="width:18%"><col style="width:26%"><col></colgroup>
+              <thead><tr><th>Sensore</th><th>Pin del sensore</th><th>Pin della scheda</th><th>Connettore</th></tr></thead>
+              <tbody>
+                <tr><th rowspan="3">Battito B29</th><td><b class="chip">AOUT</b></td><td><div class="pin-list"><span><b class="chip">RB3</b>AN3</span></div></td><td>Debug 2×15 sul retro <span class="sub">condiviso con AIN1 del driver motori</span></td></tr>
+                <tr><td><b class="chip">+5V</b></td><td><div class="pin-list"><span><b class="chip">3V3</b></span></div></td><td>Header I2C, colonna destra</td></tr>
+                <tr><td><b class="chip">GND</b></td><td><div class="pin-list"><span><b class="chip">GND</b></span></div></td><td>Header I2C, colonna destra</td></tr>
+                <tr><th rowspan="3">Temperatura B31</th><td><b class="chip">OUT</b></td><td><div class="pin-list"><span><b class="chip">RB5</b>AN5</span></div></td><td>Debug 2×15 sul retro <span class="sub">condiviso con BIN2 del driver motori</span></td></tr>
+                <tr><td><b class="chip">+5V</b></td><td><div class="pin-list"><span><b class="chip">3V3</b></span></div></td><td>Header I2C, colonna sinistra</td></tr>
+                <tr><td><b class="chip">GND</b></td><td><div class="pin-list"><span><b class="chip">GND</b></span></div></td><td>Header I2C, colonna sinistra</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="mt-3 max-w-[68ch] text-sm leading-[1.45] text-slate-400">
+            L'ADC confronta con 3,3 V, quindi i sensori vanno alimentati a 3,3 V anche se il pin è marcato +5V. Così il segnale non supera mai il fondo scala.
+          </p>
           </div>
           </div>
         </section>
@@ -500,15 +535,15 @@
           </p>
 
           <h3 class="mt-6 text-base font-semibold text-white">Stati</h3>
-          <div class="mt-3 overflow-x-auto">
-            <table class="doc-table w-full min-w-[560px] text-sm text-slate-300 tabular-nums">
+          <div class="doc-table-wrap mt-3">
+            <table class="doc-table w-full min-w-[640px] text-sm text-slate-300 tabular-nums">
               <thead><tr><th>Codice</th><th>Stato</th><th>LED</th><th>LCD</th><th>Quando</th></tr></thead>
               <tbody>
                 <tr><td class="font-mono">0</td><th>Pronto</th><td>spento / ciano</td><td class="font-mono">PRONTO</td><td>All'avvio, dopo Pausa o a calibrazione finita</td></tr>
-                <tr><td class="font-mono">1</td><th>Calibrazione</th><td>blu</td><td class="font-mono">CALIBRA</td><td>10 s (500 campioni) per calcolare la baseline</td></tr>
+                <tr><td class="font-mono">1</td><th>Calibrazione</th><td>blu</td><td class="font-mono">CALIBRA</td><td><span class="nw">10&nbsp;s (500&nbsp;campioni)</span> per calcolare la baseline</td></tr>
                 <tr><td class="font-mono">2</td><th>Verità / Calmo</th><td>verde</td><td class="font-mono">VERITA</td><td>Valori vicini alla baseline</td></tr>
-                <tr><td class="font-mono">3</td><th>Bugia / Stress</th><td>rosso</td><td class="font-mono">BUGIA</td><td>BPM &gt; baseline + 10 oppure temperatura &lt; baseline − 0,3 °C</td></tr>
-                <tr><td class="font-mono">4</td><th>Movimento</th><td>giallo</td><td class="font-mono">MOTO</td><td>L'accelerometro rileva movimento (ha la priorità)</td></tr>
+                <tr><td class="font-mono">3</td><th>Bugia / Stress</th><td>rosso</td><td class="font-mono">BUGIA</td><td><span class="nw">BPM &gt; baseline + 10</span> oppure <span class="nw">temperatura &lt; baseline − 0,3&nbsp;°C</span></td></tr>
+                <tr><td class="font-mono">4</td><th>Movimento</th><td>giallo</td><td class="font-mono">MOTO</td><td>L'accelerometro rileva movimento <span class="nw">(ha la priorità)</span></td></tr>
               </tbody>
             </table>
           </div>
