@@ -4,6 +4,7 @@
 // commands from PC: R = calibrate (10 s), S = start test, P = pause,
 //                   D = download flash, E = erase flash
 
+#include <p32xxxx.h>
 #include <stdint.h>
 #include <stdio.h>
 #include "ADC_Sensors.h"
@@ -11,10 +12,39 @@
 #include "I2C_Accel.h"
 #include "PWM_Audio.h"
 #include "SPI_Flash.h"
-#include "SYS_Config.h"
 #include "TMR_Sampling.h"
 #include "UART_Serial.h"
 #include "PMP_Lcd.h"
+
+// Clock and config bits for Basys MX3 (SYSCLK = 80 MHz, PBCLK = 20 MHz)
+#pragma config FSRSSEL = PRIORITY_7     // shadow register set priority
+#pragma config PMDL1WAY = OFF           // allow peripheral disable changes
+#pragma config IOL1WAY = OFF            // allow multiple pin remaps
+
+#pragma config FPLLIDIV = DIV_2         // 8 MHz crystal / 2 = 4 MHz
+#pragma config FPLLMUL = MUL_20         // 4 MHz * 20 = 80 MHz
+#pragma config FPLLODIV = DIV_1         // keep 80 MHz CPU clock
+
+#pragma config FNOSC = PRIPLL           // use external crystal with PLL
+#pragma config FSOSCEN = OFF            // secondary oscillator off
+#pragma config IESO = OFF
+#pragma config POSCMOD = XT             // crystal mode
+#pragma config OSCIOFNC = OFF
+#pragma config FPBDIV = DIV_4           // peripheral clock = 80 / 4 = 20 MHz
+#pragma config FCKSM = CSDCMD
+#pragma config WDTPS = PS1048576
+#pragma config WINDIS = OFF
+#pragma config FWDTEN = OFF             // watchdog off
+
+#pragma config DEBUG = OFF
+#pragma config JTAGEN = OFF             // disable JTAG to free GPIO pins
+#pragma config ICESEL = ICS_PGx1        // debugger channel 1
+#pragma config PWP = OFF
+#pragma config BWP = OFF
+#pragma config CP = OFF
+
+#define SYSCLK_HZ 80000000UL
+#define PBCLK_HZ  20000000UL
 
 // states (same numbers as the web page)
 #define STATE_IDLE 0        // waiting

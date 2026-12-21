@@ -1366,14 +1366,14 @@
         radius: 9999,
         pad: 6,
         title: 'Connetti USB o Simulatore',
-        desc: 'Premi Connetti USB per collegare la scheda Basys MX3, oppure usa il tasto Simulatore qui accanto per testare subito senza hardware.'
+        desc: 'Premi Connetti USB per collegare la scheda, oppure usa il tasto Simulatore qui accanto per testare subito senza hardware.'
       },
       {
         getEl: function () { return els.controlDock; },
         radius: 'auto', // pill on desktop, rounded box on mobile
         pad: 8,
         title: 'Dock dei controlli',
-        desc: 'Da qui comandi la sessione: Play/Stop centrale per avviare o fermare, Calibra per la baseline, Riavvia e Segna Domanda.'
+        desc: 'Da qui comandi la sessione: Play/Stop a sinistra per avviare o fermare, Calibra per la baseline, Riavvia e Segna Domanda.'
       },
       {
         getEl: function () { return els.dashboardMainBody; },
@@ -1389,7 +1389,7 @@
         pad: 6,
         scrollIntoView: true,
         title: 'Salvataggio',
-        desc: 'Apri questa sezione per scaricare le registrazioni dalla memoria Flash della Basys MX3, rivedere il grafico, cancellare o esportare tutto in CSV.'
+        desc: 'Apri questa sezione per scaricare le registrazioni dalla memoria Flash, rivedere il grafico, cancellare o esportare tutto in CSV.'
       },
       {
         getEl: function () { return els.sectionTerminal; },
@@ -1403,7 +1403,7 @@
         getEl: function () { return els.btnHelp; },
         radius: 9999,
         pad: 8,
-        title: 'Guida rapida (?)',
+        title: 'Guida rapida',
         desc: 'Clicca qui in qualsiasi momento per aprire la guida passo passo con tutte le icone e le informazioni sul progetto.'
       }
     ];

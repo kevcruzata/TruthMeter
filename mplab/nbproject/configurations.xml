@@ -9,7 +9,6 @@
       <itemPath>src/I2C_Accel.h</itemPath>
       <itemPath>src/PWM_Audio.h</itemPath>
       <itemPath>src/SPI_Flash.h</itemPath>
-      <itemPath>src/SYS_Config.h</itemPath>
       <itemPath>src/TMR_Sampling.h</itemPath>
       <itemPath>src/UART_Serial.h</itemPath>
       <itemPath>src/PMP_Lcd.h</itemPath>

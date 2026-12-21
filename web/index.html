@@ -132,7 +132,7 @@
             </button>
             <div class="info-tooltip info-tooltip-right space-y-1" role="tooltip">
               <p><strong class="text-white">Scheda:</strong> Digilent Basys MX3, acquisisce i sensori e invia i dati al PC via USB.</p>
-              <p><strong class="text-white">Sensori:</strong> B29 (battito), B31 (temperatura) e accelerometro MMA8652FCR1 (movimento mano).</p>
+              <p><strong class="text-white">Sensori:</strong> sensore di battito, sensore di temperatura e accelerometro integrato per il movimento della mano.</p>
             </div>
           </div>
 
@@ -194,7 +194,7 @@
               <div class="info-tooltip info-tooltip-right space-y-1" role="tooltip">
                 <p><strong class="text-white">Verdetto:</strong> calcolato dalla scheda rispetto alla baseline.</p>
                 <p><strong class="text-white">Soglie:</strong> <strong>+10 BPM</strong> o <strong>-0.3 °C</strong> per 2 s indicano <em>Stress / Bugia</em>; lo <strong>Stress %</strong> ne mostra la vicinanza.</p>
-                <p><strong class="text-white">Movimento:</strong> l'accelerometro (MMA8652FCR1) sospende l'analisi se la mano si muove.</p>
+                <p><strong class="text-white">Movimento:</strong> l'accelerometro integrato sospende l'analisi se la mano si muove.</p>
               </div>
             </div>
           </div>
@@ -271,7 +271,7 @@
                 </button>
                 <div class="info-tooltip space-y-1" role="tooltip">
                   <p><strong class="text-white">Funzione:</strong> mostra in tempo reale l'onda del battito sul dito.</p>
-                  <p><strong class="text-white">Sensori:</strong> B29 (Heartbeat Sensor) per il polso e accelerometro MMA8652FCR1 per rilevare disturbi da movimento.</p>
+                  <p><strong class="text-white">Sensori:</strong> sensore di battito per il polso e accelerometro integrato per rilevare disturbi da movimento.</p>
                 </div>
               </div>
             </div>
@@ -316,7 +316,7 @@
                 </button>
                 <div class="info-tooltip space-y-1" role="tooltip">
                   <p><strong class="text-white">Funzione:</strong> confronta BPM e temperatura cutanea con la baseline.</p>
-                  <p><strong class="text-white">Sensori:</strong> B29 (Heartbeat Sensor) per i BPM e B31 (termistore NTC) per la temperatura (°C).</p>
+                  <p><strong class="text-white">Sensori:</strong> sensore di battito per i BPM e sensore di temperatura per la pelle (°C).</p>
                 </div>
               </div>
               <div class="flex flex-wrap items-center gap-1.5 text-xs font-medium text-slate-200">
@@ -366,7 +366,7 @@
               </button>
               <div class="info-tooltip space-y-1" role="tooltip">
                 <p><strong class="text-white">Funzione:</strong> salva la sessione sulla scheda per scaricarla, rivederla o esportarla in CSV.</p>
-                <p><strong class="text-white">Memoria:</strong> Flash integrata S25FL132K (4 MB) sulla Basys MX3.</p>
+                <p><strong class="text-white">Memoria:</strong> memoria Flash integrata (4 MB) sulla scheda Basys MX3.</p>
               </div>
             </div>
             <span id="flash-status-badge" class="liquid-pill rounded-full px-3 py-1 text-xs font-semibold text-slate-300">Pronto</span>

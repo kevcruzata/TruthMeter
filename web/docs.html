@@ -704,9 +704,9 @@
               alle domande e li confronta con i suoi valori a riposo.
             </p>
             <ol class="app-steps">
-              <li><strong class="text-white">Calibrazione (10 s):</strong> la scheda fa la media di BPM e temperatura e la salva come <em>baseline</em>.</li>
+              <li><strong class="text-white">Calibrazione (10 s):</strong> la scheda fa la media di BPM e temperatura su 500 campioni e la salva come <em>baseline</em>. Dieci secondi bastano per stabilizzare il valore a riposo della singola persona senza allungare troppo la preparazione.</li>
               <li><strong class="text-white">Test:</strong> ogni 20 ms legge i sensori. Se i BPM superano la baseline di più di 10 o la temperatura scende di più di 0,3 °C, lo stato diventa <strong class="text-red-300">Bugia / Stress</strong>, altrimenti <strong class="text-green-300">Verità / Calmo</strong>.</li>
-              <li><strong class="text-white">Movimento:</strong> se l'accelerometro rileva che la scheda si muove, la misura non è affidabile e lo stato diventa <strong class="text-amber-300">Movimento</strong>.</li>
+              <li><strong class="text-white">Movimento:</strong> se l'accelerometro integrato rileva che la scheda si muove, il segnale ottico del battito non è affidabile e lo stato diventa <strong class="text-amber-300">Movimento</strong>.</li>
               <li><strong class="text-white">Feedback:</strong> LED RGB, display LCD e altoparlante mostrano lo stato sulla scheda. La web app mostra grafici, verdetto e marcatori delle domande.</li>
               <li><strong class="text-white">Salvataggio:</strong> durante il test i campioni vengono scritti nella Flash SPI e possono essere scaricati ed esportati in CSV.</li>
             </ol>
@@ -932,7 +932,7 @@
           <h2 class="doc-tab font-display">3. Mappa delle periferiche e dei pin</h2>
           <div class="doc-card liquid-glass rounded-3xl">
           <p class="doc-lead">
-            Microcontrollore PIC32MX370F512L. Clock di sistema 80 MHz (quarzo 8 MHz con PLL), clock delle periferiche 20 MHz.
+            Clock di sistema a 80 MHz (quarzo da 8 MHz con PLL) e clock delle periferiche a 20 MHz. Nella tabella sotto sono raccolti tutti i dispositivi, le periferiche, i pin e i parametri usati dal firmware.
           </p>
 
           <div class="doc-table-wrap mt-5">
@@ -959,7 +959,7 @@
           <div class="print-keep">
           <h3 class="doc-sub">Collegamento dei sensori esterni</h3>
           <p class="doc-lead">
-            I segnali dei sensori entrano su RB3 e RB5, che escono sul connettore di debug 2×15 sul retro della scheda, quello pensato per l'Analog Discovery 2. Sulla Basys MX3 questi due pin servono anche al driver dei motori (AIN1 e BIN2), quindi il driver non va usato insieme ai sensori.
+            I segnali analogici dei due sensori entrano dal connettore di debug 2×15 sul retro della scheda (quello pensato per l'Analog Discovery 2). Sulla Basys MX3 questi ingressi sono condivisi con il driver dei motori, quindi il driver non va usato insieme ai sensori.
           </p>
           <div class="doc-table-wrap mt-5">
             <table class="doc-table w-full min-w-[640px] text-sm text-slate-300 tabular-nums">
@@ -991,8 +991,8 @@
 
           <h3 class="doc-sub">Ciclo principale</h3>
           <p class="doc-lead">
-            Il main controlla i comandi ricevuti dal PC. Ogni volta che Timer1 alza il flag dei 20 ms legge i sensori, aggiorna i BPM,
-            esegue la macchina a stati, salva il campione in Flash (solo durante il test) e invia una riga via UART. L'LCD si aggiorna ogni 300 ms.
+            Il main controlla i comandi ricevuti dal PC. Ogni volta che Timer1 alza il flag dei 20 ms (50 Hz) legge i sensori, aggiorna i BPM,
+            esegue la macchina a stati, salva il campione in Flash durante il test e invia una riga via UART. Abbiamo scelto 50 Hz perché permette di seguire bene la forma d'onda del battito senza sovraccaricare la CPU. L'LCD si aggiorna ogni 300 ms così i numeri restano stabili e leggibili senza sfarfallio.
           </p>
 
           <h3 class="doc-sub">Stati</h3>
@@ -1011,15 +1011,15 @@
 
           <h3 class="doc-sub">Calcolo dei BPM</h3>
           <p class="doc-lead">
-            Il segnale analogico del sensore B29 viene filtrato sottraendo una media mobile lenta per eliminare la componente continua.
-            Quando il segnale supera la media e sono trascorsi almeno 360 ms dal battito precedente, il firmware conta un nuovo battito.
-            L'intervallo tra due battiti consecutivi viene convertito in BPM (valori accettati da 30 a 166) e smussato con la misura precedente.
+            Il segnale analogico del sensore di battito viene filtrato sottraendo una media mobile lenta per eliminare la componente continua dovuta a luce ambiente e pressione del dito.
+            Quando il segnale supera la media e sono trascorsi almeno 360 ms dal battito precedente, il firmware conta un nuovo battito. L'attesa di 360 ms evita di contare picchi di rumore sopra i 166 BPM.
+            L'intervallo tra due battiti consecutivi viene convertito in BPM (valori accettati da 30 a 166) e mediato con la misura precedente per stabilizzare la lettura.
           </p>
 
           <div class="print-keep">
           <h3 class="doc-sub">Protocollo UART (115200 baud, 8N1)</h3>
           <p class="doc-lead">
-            La scheda e la web app si scambiano righe di testo ASCII sulla porta UART. La scheda invia continuamente i dati dei sensori e riceve comandi da un solo carattere.
+            La scheda e la web app si scambiano righe di testo ASCII sulla porta seriale. Abbiamo scelto 115200 baud invece dei classici 9600 baud perché a 9600 baud una riga CSV da circa 16 byte impiegherebbe quasi 17 ms su 20 ms disponibili, bloccando il ciclo a 50 Hz e rallentando molto il download della Flash. A 115200 baud la stessa riga passa in circa 1,4 ms. I comandi dal PC sono di un solo carattere per tenere il parser semplice e immediato.
           </p>
           <div class="uart-print-wrap mt-4 overflow-x-auto rounded-2xl bg-[#101318] p-4 sm:p-5">
             <svg viewBox="0 0 920 336" class="mx-auto block h-auto w-full min-w-[700px]" role="img" aria-label="Diagramma del protocollo UART tra Basys MX3 e PC" font-family="Lato, sans-serif">
@@ -1121,7 +1121,7 @@
             </svg>
           </div>
           <p class="doc-note">
-            In Flash ogni campione occupa 4 byte (ADC alto, ADC basso, BPM, stato). Sono riservati 8 KB, cioè 1200 campioni = 24 s di test a 50 Hz.
+            In Flash ogni campione occupa 4 byte (ADC alto, ADC basso, BPM, stato). Riserviamo 8 KB (due settori da 4 KB che si cancellano rapidamente a ogni avvio), cioè 1200 campioni pari a 24 s di test a 50 Hz.
           </p>
           </div>
           </div>
@@ -1143,7 +1143,7 @@
               <div class="guide-body">
                 <h3 class="guide-title">Sensore battito B29</h3>
                 <p class="guide-desc">Tre fili dal B29 alla scheda. Il pin DOUT resta libero.</p>
-                <ul class="guide-list"><li><b class="silk">+5V</b> del sensore va su <b class="silk">3V3</b> dell'header <b class="silk">I2C</b>, colonna destra.</li><li><b class="silk">GND</b> del sensore va su <b class="silk">GND</b> dell'header <b class="silk">I2C</b>, colonna destra.</li><li><b class="silk">AOUT</b> va sul pin <b class="silk">AIN1</b> (RB3) sul retro: connettore Analog Discovery 2 in alto, <strong>fila superiore</strong> (pin metallici sul bordo), 4° pin da sinistra.</li></ul>
+                <ul class="guide-list"><li><b class="silk">+5V</b> del sensore va su <b class="silk">3V3</b> dell'header <b class="silk">I2C</b>, colonna destra.</li><li><b class="silk">GND</b> del sensore va su <b class="silk">GND</b> dell'header <b class="silk">I2C</b>, colonna destra.</li><li><b class="silk">AOUT</b> va sul pin <b class="silk">AIN1</b> sul retro: connettore Analog Discovery 2 in alto, <strong>fila superiore</strong> (pin metallici sul bordo), 4° pin da sinistra.</li></ul>
               </div>
               <div class="guide-media">
                 <div class="guide-clip" aria-label="Animazione collegamento sensore battito B29">
@@ -1176,7 +1176,7 @@
               <div class="guide-body">
                 <h3 class="guide-title">Sensore temperatura B31</h3>
                 <p class="guide-desc">Stessi fili, nella colonna accanto.</p>
-                <ul class="guide-list"><li><b class="silk">+5V</b> del sensore va su <b class="silk">3V3</b> dell'header <b class="silk">I2C</b>, colonna sinistra.</li><li>Il pin centrale (GND) va su <b class="silk">GND</b> dell'header <b class="silk">I2C</b>, colonna sinistra.</li><li><b class="silk">OUT</b> va sul pin <b class="silk">BIN2</b> (RB5) sul retro: connettore Analog Discovery 2 in alto, <strong>fila superiore</strong> (pin metallici sul bordo), 1° pin da sinistra.</li></ul>
+                <ul class="guide-list"><li><b class="silk">+5V</b> del sensore va su <b class="silk">3V3</b> dell'header <b class="silk">I2C</b>, colonna sinistra.</li><li>Il pin centrale (GND) va su <b class="silk">GND</b> dell'header <b class="silk">I2C</b>, colonna sinistra.</li><li><b class="silk">OUT</b> va sul pin <b class="silk">BIN2</b> sul retro: connettore Analog Discovery 2 in alto, <strong>fila superiore</strong> (pin metallici sul bordo), 1° pin da sinistra.</li></ul>
               </div>
               <div class="guide-media">
                 <div class="guide-clip" aria-label="Animazione collegamento sensore temperatura B31">
@@ -1407,9 +1407,9 @@
                 <ul class="trouble-list">
                   <li><strong>Connetti USB manca o è grigio.</strong> Usa Chrome o Edge. Firefox e Safari non supportano Web Serial.</li>
                   <li><strong>La porta COM non compare.</strong> Controlla che il cavo sia nella porta <b class="silk">UART</b> e non in <b class="silk">DEBUG</b>, poi prova un altro cavo o un'altra porta del PC.</li>
-                  <li><strong>I BPM restano a zero.</strong> Controlla che <b class="silk">AOUT</b> del B29 arrivi su <b class="silk">AIN1</b> (RB3) e che il dito copra bene il sensore.</li>
-                  <li><strong>La temperatura resta a 0 °C.</strong> Il B31 non è collegato. Controlla il filo da <b class="silk">OUT</b> a <b class="silk">BIN2</b> (RB5).</li>
-                  <li><strong>Valori strani o che saltano.</strong> Il driver motori usa gli stessi pin RB3 e RB5. Non collegare nulla al morsetto <b class="silk">MOTOR OUT</b>.</li>
+                  <li><strong>I BPM restano a zero.</strong> Controlla che <b class="silk">AOUT</b> del sensore battito arrivi su <b class="silk">AIN1</b> e che il dito copra bene il sensore.</li>
+                  <li><strong>La temperatura resta a 0 °C.</strong> Il sensore temperatura non è collegato. Controlla il filo da <b class="silk">OUT</b> a <b class="silk">BIN2</b>.</li>
+                  <li><strong>Valori strani o che saltano.</strong> Il driver motori condivide gli stessi ingressi dei sensori. Non collegare nulla al morsetto <b class="silk">MOTOR OUT</b>.</li>
                   <li><strong>La scheda non si accende.</strong> Porta <b class="silk">POWER</b> su <b class="silk">ON</b> e controlla il cavo nella porta <b class="silk">DEBUG</b>.</li>
                 </ul>
               </div>
@@ -1458,9 +1458,8 @@
                 </a>
               </h3>
               <ul class="file-list">
-                <li><span class="chip">main.c</span><span>ciclo principale, stati, BPM, comandi</span></li>
-                <li><span class="chip">SYS_Config.h</span><span>clock e bit di configurazione</span></li>
-                <li><span class="chip">ADC_Sensors.c/.h</span><span>lettura B29 e B31</span></li>
+                <li><span class="chip">main.c</span><span>configurazione clock, ciclo principale, stati, BPM, comandi</span></li>
+                <li><span class="chip">ADC_Sensors.c/.h</span><span>lettura sensori battito e temperatura</span></li>
                 <li><span class="chip">I2C_Accel.c/.h</span><span>accelerometro e movimento</span></li>
                 <li><span class="chip">UART_Serial.c/.h</span><span>comunicazione con il PC</span></li>
                 <li><span class="chip">SPI_Flash.c/.h</span><span>lettura e scrittura Flash</span></li>
@@ -1570,16 +1569,16 @@
       var info = document.getElementById('schema-info');
       // one text per function (keyed by the block's links): what happens and how it is wired
       var FUNCS = {
-        'pulse': ['Battito cardiaco', "Il sensore ottico B29 (PPG) manda un segnale analogico su RB3/AN3. ADC1 lo legge ogni 20 ms e il firmware conta i battiti per ricavare i BPM."],
-        'temp': ['Temperatura della pelle', "Il B31 è un NTC da 10 kΩ collegato a RB5/AN5. ADC1 legge la tensione e la formula Beta la converte in °C."],
-        'pulse temp': ['Lettura analogica', "ADC1 a 10 bit, in modo manuale, legge a turno AN3 (battito, RB3) e AN5 (temperatura, RB5) a ogni tick di 20 ms."],
-        'accel': ['Rilevamento del movimento', "L'MMA8652FC sulla scheda comunica con I2C1 a 100 kHz su RG2 (SCL) e RG3 (SDA), indirizzo 0x1D. Se la variazione X+Y+Z supera 150 lo stato diventa Movimento."],
-        'timer': ['Ritmo del sistema', "Timer1 genera un interrupt ogni 20 ms. A ogni tick main.c legge i sensori, aggiorna BPM e stato, salva in Flash durante il test e invia una riga al PC. Il Core Timer serve per i ritardi in µs e ms."],
-        'uart': ['Comunicazione con il PC', "UART4 a 115200 baud 8N1 su RF12 (TX) e RF13 (RX). Ogni 20 ms invia ADC,BPM,TEMP,STATO e riceve i comandi S, P, R, D, E. La web app li legge con Web Serial in Chrome o Edge."],
-        'spi': ['Salvataggio in Flash', "SPI1 master a 1,25 MHz, modo 0, con SCK su RF6, MOSI su RF2, MISO su RF7 e CS su RF8 gestito a mano. Nella S25FL132K ogni campione occupa 4 byte, fino a 1200 campioni (24 s di test)."],
-        'pmp': ['Display LCD', "La PMP in master mode 1 a 8 bit usa RE0–RE7 per i dati, RB15 per RS, RD4 per E e RD5 per R/W. Ogni 300 ms scrive lo stato sulla prima riga e BPM e temperatura sulla seconda."],
-        'oc': ['Suono', "OC1 genera un PWM al 50 % con Timer3 (OCTSEL = 1) e lo manda all'altoparlante su RB14. Il beep suona all'accensione, all'inizio e alla fine della calibrazione e all'avvio del test."],
-        'gpio': ['Colore dello stato', "RD2, RD12 e RD3 accendono il rosso, il verde e il blu del LED RGB LD8. Blu calibrazione, ciano pronto, verde calmo, rosso stress, giallo movimento."]
+        'pulse': ['Battito cardiaco', "Il sensore ottico invia un segnale analogico campionato dall'ADC ogni 20 ms. Il firmware filtra il segnale e conta i battiti per ricavare i BPM."],
+        'temp': ['Temperatura della pelle', "Il sensore di temperatura varia la sua resistenza con il calore del dito. L'ADC legge la tensione e la formula Beta la converte in °C."],
+        'pulse temp': ['Lettura analogica', "L'ADC a 10 bit in modo manuale legge a turno battito e temperatura a ogni tick di 20 ms (dettagli dei pin nella tabella sotto)."],
+        'accel': ['Rilevamento del movimento', "L'accelerometro integrato comunica via I2C a 100 kHz. Se la variazione totale sugli assi supera 150, lo stato passa a Movimento per evitare false letture ottiche."],
+        'timer': ['Ritmo del sistema', "Timer1 genera un interrupt ogni 20 ms (50 Hz). A ogni tick main.c legge i sensori, aggiorna BPM e stato, salva in Flash durante il test e invia una riga al PC. Il Core Timer gestisce i ritardi in µs e ms."],
+        'uart': ['Comunicazione con il PC', "La porta seriale lavora a 115200 baud (molto più veloce di 9600 baud per non rallentare il ciclo da 20 ms). Invia le righe CSV e riceve i comandi a singolo carattere dalla web app."],
+        'spi': ['Salvataggio in Flash', "Il bus SPI a 1,25 MHz scrive nella memoria Flash integrata 4 byte per campione, fino a 1200 campioni (24 s di test) in due settori da 4 KB."],
+        'pmp': ['Display LCD', "Il bus parallelo a 8 bit pilota il display 2×16. Si aggiorna ogni 300 ms così lo stato, i BPM e la temperatura restano leggibili senza sfarfallio."],
+        'oc': ['Suono', "Il modulo PWM con Timer3 genera un tono al 50 % sull'altoparlante di bordo per confermare accensione, calibrazione e avvio del test."],
+        'gpio': ['Colore dello stato', "Tre uscite digitali pilotano il LED RGB di bordo. Blu calibrazione, ciano pronto, verde calmo, rosso stress, giallo movimento."]
       };
       var HINT = 'Passa sopra un blocco per vedere cosa succede e come è collegato.';
       function showInfo(key) {
