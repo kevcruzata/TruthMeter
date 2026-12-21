@@ -1232,17 +1232,130 @@ canvas.is-dragging {
   cursor: grabbing !important;
 }
 
-/* tour card hierarchy: title, dotted accent rule, text, then a dotted line above the controls */
+/* tour card hierarchy: title, dotted subtle gray rule matching title width, text, then a dotted line above the controls */
+.walkthrough-title {
+  width: fit-content;
+  max-width: 100%;
+}
+
 .walkthrough-title::after {
   content: '';
   display: block;
   width: 100%;
   height: 0;
-  margin: 10px 0 12px;
-  border-bottom: 2.5px dotted rgba(96, 165, 250, 0.65);
+  margin: 8px 0 12px;
+  border-bottom: 4px dotted rgba(148, 163, 184, 0.34);
 }
 
 .walkthrough-foot {
   padding-top: 16px;
-  border-top: 2px dotted rgba(148, 163, 184, 0.3);
+  border-top: 3px dotted rgba(148, 163, 184, 0.28);
+}
+
+/* Liquid icon-to-label expanding pills */
+.liquid-expand {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  padding: 0 12px;
+  border-radius: 999px;
+  white-space: nowrap;
+  transition: padding 0.42s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease, transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+}
+
+.liquid-expand svg {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.liquid-expand-label {
+  display: inline-block;
+  max-width: 0;
+  opacity: 0;
+  overflow: hidden;
+  margin-left: 0;
+  margin-right: 0;
+  transform: translateX(-6px);
+  transition: max-width 0.46s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease, margin 0.42s cubic-bezier(0.22, 1, 0.36, 1), transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.liquid-expand-rev .liquid-expand-label {
+  transform: translateX(6px);
+}
+
+.liquid-expand:not(:disabled):hover,
+.liquid-expand:not(:disabled):focus-visible {
+  padding: 0 18px 0 14px;
+}
+
+.liquid-expand-rev:not(:disabled):hover,
+.liquid-expand-rev:not(:disabled):focus-visible {
+  padding: 0 14px 0 18px;
+}
+
+.liquid-expand:not(:disabled):hover .liquid-expand-label,
+.liquid-expand:not(:disabled):focus-visible .liquid-expand-label {
+  max-width: 170px;
+  opacity: 1;
+  margin-left: 9px;
+  transform: none;
+}
+
+.liquid-expand-rev:not(:disabled):hover .liquid-expand-label,
+.liquid-expand-rev:not(:disabled):focus-visible .liquid-expand-label {
+  margin-left: 0;
+  margin-right: 9px;
+}
+
+.liquid-expand:not(:disabled):hover svg {
+  transform: scale(1.06);
+}
+
+.liquid-expand-lg {
+  height: 58px;
+  padding: 0 17px;
+  font-size: 15.5px;
+}
+
+.liquid-expand-lg svg {
+  width: 24px;
+  height: 24px;
+}
+
+.liquid-expand-lg:not(:disabled):hover,
+.liquid-expand-lg:not(:disabled):focus-visible {
+  padding: 0 24px 0 19px;
+}
+
+.liquid-expand-lg:not(:disabled):hover .liquid-expand-label,
+.liquid-expand-lg:not(:disabled):focus-visible .liquid-expand-label {
+  max-width: 190px;
+  margin-left: 10px;
+}
+
+.liquid-expand-sm {
+  height: 38px;
+  padding: 0 10px;
+  font-size: 12.5px;
+}
+
+.liquid-expand-sm svg {
+  width: 18px;
+  height: 18px;
+}
+
+.liquid-expand-sm:not(:disabled):hover,
+.liquid-expand-sm:not(:disabled):focus-visible {
+  padding: 0 14px 0 11px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .liquid-expand,
+  .liquid-expand svg,
+  .liquid-expand-label {
+    transition: none;
+  }
 }

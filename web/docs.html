@@ -46,14 +46,15 @@
     .app-flow .doc-lead { max-width: 64ch; }
     .doc-note { margin-top: 16px; max-width: none; font-family: var(--font-body); font-size: 13.5px; font-style: italic; line-height: 1.6; color: #7c8799; }
     .doc-sub {
-      margin-top: 38px; margin-bottom: 16px; padding-bottom: 11px;
+      width: fit-content; max-width: 100%;
+      margin-top: 38px; margin-bottom: 16px; padding-bottom: 10px;
       font-family: var(--font-head); font-size: 20px; font-weight: 700; line-height: 1.25; letter-spacing: -0.018em; color: #ffffff;
       position: relative;
     }
     @media (min-width: 640px) { .doc-sub { font-size: 22px; } }
     .doc-sub::after {
       content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 0;
-      border-bottom: 2.5px dotted var(--tab, #38bdf8); opacity: 0.65;
+      border-bottom: 4px dotted rgba(148, 163, 184, 0.34);
     }
     .doc-card > .doc-sub:first-child { margin-top: 0; }
     /* section 1: circled numbers list */
@@ -115,8 +116,8 @@
     .doc-stack .doc-section.is-current .doc-card { box-shadow: 0 40px 90px -24px rgba(0, 0, 0, 0.95), 0 12px 32px -12px rgba(0, 0, 0, 0.7); }
     .doc-card { transition: box-shadow 0.4s ease; }
     @media (prefers-reduced-motion: reduce) { .doc-stack-inner, .doc-card { transition: none; } }
-    /* guide: board labels look like the white print on the blue board */
-    .silk { display: inline-block; padding: 1px 6px; border-radius: 4px; background: #ffffff; color: #0b0d10; font-family: var(--font-mono); font-size: 0.8em; font-weight: 700; letter-spacing: 0.03em; line-height: 1.55; white-space: nowrap; }
+    /* guide: board labels rendered as clean bold text without pill backgrounds */
+    .silk { display: inline; padding: 0; border-radius: 0; background: transparent; color: #ffffff; font-family: var(--font-mono); font-size: inherit; font-weight: 700; letter-spacing: 0.01em; white-space: nowrap; }
     /* step slider: all steps share one grid cell, so the box keeps the height of the tallest step */
     .guide { padding: 0; border-radius: 0; background: transparent; border: none; }
     .guide-track { display: grid; }
@@ -260,13 +261,14 @@
       .guide-slide.is-active .boot-uart { animation: none !important; opacity: 1; stroke-dashoffset: 0; }
     }
     .guide-title {
-      margin: 0 0 14px; padding-bottom: 11px; position: relative;
+      width: fit-content; max-width: 100%;
+      margin: 0 0 14px; padding-bottom: 10px; position: relative;
       font-family: var(--font-head); font-size: 21px; font-weight: 700; line-height: 1.25; letter-spacing: -0.018em; color: #ffffff;
     }
     @media (min-width: 640px) { .guide-title { font-size: 24px; } }
     .guide-title::after {
       content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 0;
-      border-bottom: 2.5px dotted var(--tab, #2dd4bf); opacity: 0.65;
+      border-bottom: 4px dotted rgba(148, 163, 184, 0.34);
     }
     .guide-desc { margin: 0; font-family: var(--font-body); font-size: 15px; line-height: 1.6; color: #94a3b8; }
     .guide-list { margin-top: 20px; display: grid; gap: 13px; max-width: 60ch; padding-left: 20px; list-style: disc; font-family: var(--font-body); color: #cbd5e1; font-size: 15.5px; line-height: 1.65; }
@@ -304,8 +306,8 @@
     /* pins: one line each, the pin name as a small chip and its role beside it */
     .pin-list { display: grid; gap: 6px; white-space: nowrap; }
     .pin-list > span { display: flex; align-items: baseline; gap: 8px; color: #94a3b8; font-size: 12px; }
-    .chip { display: inline-block; padding: 2px 8px; border-radius: 6px; background: #1b2435; color: #bfdbfe; font-family: var(--font-mono); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
-    .chip-file { background: #191f2a; border: none; color: #94a3b8; font-weight: 500; }
+    .chip { display: inline; padding: 0; border-radius: 0; background: transparent; color: #ffffff; font-family: var(--font-mono); font-size: inherit; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .chip-file { background: transparent; border: none; color: #f8fafc; font-weight: 700; }
     @media (prefers-reduced-motion: reduce) { .doc-table tbody tr { transition: none; } }
     .doc-link { text-decoration: underline; text-decoration-color: #3b4252; text-underline-offset: 3px; transition: text-decoration-color 0.2s ease, color 0.2s ease; }
     .doc-link:hover { color: #ffffff; text-decoration-color: #93c5fd; }
@@ -339,8 +341,8 @@
     .schema-info-box { display: none; height: 100%; padding: 14px 16px; border-radius: 12px; background: #16191e; color: #cbd5e1; font-family: var(--font-body); font-size: 13px; line-height: 1.55; }
     .schema-svg.is-live .schema-info-box { display: block; }
     .schema-svg:not(.is-live) #schema-info-wrap { display: none; } /* no info card when interactive mode is off */
-    .schema-info-box b { display: block; margin-bottom: 10px; color: #ffffff; font-family: var(--font-head); font-size: 16px; font-weight: 700; line-height: 1.2; letter-spacing: -0.015em; }
-    .schema-info-box b::after { content: ''; display: block; width: 100%; height: 0; margin-top: 10px; border-bottom: 2.5px dotted var(--tab, #38bdf8); opacity: 0.65; }
+    .schema-info-box b { display: block; width: fit-content; max-width: 100%; margin-bottom: 10px; color: #ffffff; font-family: var(--font-head); font-size: 16px; font-weight: 700; line-height: 1.2; letter-spacing: -0.015em; }
+    .schema-info-box b::after { content: ''; display: block; width: 100%; height: 0; margin-top: 8px; border-bottom: 4px dotted rgba(148, 163, 184, 0.34); }
     .schema-svg.is-live .schema-info-box.is-idle { display: flex; align-items: center; justify-content: center; text-align: center; color: #94a3b8; } /* hint in the middle of the box */
     /* interactive mode keeps it clean: block subtitles and pin labels appear only on the lit links */
     .schema-svg .sb text, .schema-svg text[data-links] { transition: opacity 0.18s ease, transform 0.18s ease; }
@@ -472,7 +474,6 @@
       }
       .guide-nav { flex-wrap: wrap; gap: 12px; margin-top: 18px; }
       .guide-progress { order: -1; flex: 1 0 100%; max-width: none; }
-      .guide-prev, .guide-next { flex: 1; justify-content: center; min-height: 42px; }
       .file-list li, .file-list-web li { grid-template-columns: 1fr; gap: 4px; }
       .cats-bonus { right: auto; left: 50%; transform: translateX(-50%) rotate(-3deg); }
       .cats-bonus svg { display: none; }
@@ -481,8 +482,9 @@
         14%, 74% { opacity: 1; transform: translateX(-50%) rotate(-3deg) translateY(0); }
         100% { opacity: 0; transform: translateX(-50%) rotate(-3deg) translateY(-6px); }
       }
-      #to-top, #start-test-fab { height: 40px; padding-left: 12px; padding-right: 14px; font-size: 12.5px; }
     }
+    /* top-left liquid expanding icon pills */
+    .header-actions { display: flex; align-items: center; gap: 10px; }
     .print-only, .print-page-bg { display: none; }
     .print-shell, .print-shell > tbody, .print-shell > tbody > tr, .print-shell > tbody > tr > td { display: block; width: auto; }
     .print-shell-head, .print-shell-foot { display: none; }
@@ -523,7 +525,7 @@
       .doc-lead, .app-flow .doc-lead { max-width: none !important; font-size: 11pt !important; line-height: 1.5 !important; }
       .doc-note { color: #475569 !important; font-size: 9.5pt !important; margin-top: 6px !important; break-inside: avoid !important; }
       .doc-sub { color: #0f172a !important; font-size: 14pt !important; margin-top: 16px !important; margin-bottom: 8px !important; padding-bottom: 5px !important; break-after: avoid !important; page-break-after: avoid !important; }
-      .doc-sub::after { background: none !important; border-bottom: 2.5px dotted var(--tab, #38bdf8) !important; opacity: 0.85 !important; }
+      .doc-sub::after { background: none !important; border-bottom: 3.5px dotted #cbd5e1 !important; opacity: 1 !important; }
       strong, b, th { color: #0f172a !important; }
       .text-red-300 { color: #b91c1c !important; }
       .text-green-300 { color: #15803d !important; }
@@ -549,12 +551,12 @@
       #pin .doc-table .sub { font-size: 8pt !important; margin-top: 1px !important; }
       #pin .doc-sub { margin-top: 14px !important; margin-bottom: 6px !important; font-size: 14pt !important; }
       #pin .doc-lead { font-size: 10.5pt !important; line-height: 1.45 !important; margin-bottom: 6px !important; }
-      #pin .chip { padding: 0.5px 5px !important; font-size: 8pt !important; }
+      #pin .chip { padding: 0 !important; font-size: inherit !important; }
       .doc-table tbody tr { background: transparent !important; break-inside: avoid !important; page-break-inside: avoid !important; }
       .doc-table .sub { color: #64748b !important; font-size: 8.5pt !important; }
-      .chip { background: #eff6ff !important; color: #1e40af !important; padding: 1px 6px !important; font-size: 8.5pt !important; }
-      .chip-file { background: #f1f5f9 !important; color: #334155 !important; }
-      .silk { background: #0f172a !important; color: #ffffff !important; font-size: 8.5pt !important; }
+      .chip { background: transparent !important; color: #0f172a !important; padding: 0 !important; font-size: inherit !important; font-weight: 700 !important; }
+      .chip-file { background: transparent !important; color: #0f172a !important; font-weight: 700 !important; }
+      .silk { background: transparent !important; color: #0f172a !important; padding: 0 !important; font-size: inherit !important; font-weight: 700 !important; }
       #schema-panel { background: #11151d !important; padding: 10px !important; border-radius: 12px !important; break-inside: avoid !important; page-break-inside: avoid !important; }
       #schema-panel li { color: #cbd5e1 !important; }
       .schema-svg { min-width: 0 !important; max-height: none !important; width: 100% !important; }
@@ -621,14 +623,14 @@
 
     <!-- Top bar -->
     <header class="doc-anim mb-10 flex items-start justify-between gap-4">
-      <div class="header-actions flex shrink-0 flex-col items-start gap-2.5">
-        <a href="index.html" class="liquid-btn inline-flex shrink-0 whitespace-nowrap min-h-[44px] items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400">
-          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>
-          Torna all'inizio
+      <div class="header-actions shrink-0">
+        <a href="index.html" aria-label="Torna all'inizio" class="liquid-btn liquid-expand text-sm font-semibold text-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>
+          <span class="liquid-expand-label">Torna all'inizio</span>
         </a>
-        <button type="button" id="btn-export-pdf" onclick="window.print()" title="Esporta documentazione in PDF (A4)" class="liquid-btn inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold text-slate-200 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400">
-          <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-          Esporta PDF
+        <button type="button" id="btn-export-pdf" onclick="window.print()" aria-label="Esporta PDF" class="liquid-btn liquid-expand text-sm font-semibold text-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          <span class="liquid-expand-label">Esporta PDF</span>
         </button>
       </div>
       <img src="tm_title.svg" alt="TruthMeter" data-logo3d class="h-16 w-auto min-w-0 select-none sm:h-24">
@@ -1356,9 +1358,9 @@
             </div>
             </div>
             <div class="guide-nav">
-              <button type="button" class="guide-prev liquid-btn inline-flex min-h-[44px] items-center gap-1.5 rounded-full py-2.5 pr-5 pl-3.5 text-sm font-semibold text-slate-100" disabled>
-                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
-                Indietro
+              <button type="button" class="guide-prev liquid-btn liquid-expand text-sm font-semibold text-slate-100" aria-label="Indietro" disabled>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+                <span class="liquid-expand-label">Indietro</span>
               </button>
               <div class="guide-progress">
                 <div class="guide-progress-track" role="progressbar" aria-label="Progresso della guida" aria-valuemin="1" aria-valuemax="7" aria-valuenow="1" aria-valuetext="Passo 1 di 7">
@@ -1374,9 +1376,9 @@
                   <button type="button" class="guide-page-btn" data-step="6" aria-label="Vai al passo 7">7</button>
                 </div>
               </div>
-              <button type="button" class="guide-next liquid-btn liquid-btn-primary inline-flex min-h-[44px] items-center gap-1.5 rounded-full py-2.5 pr-3.5 pl-5 text-sm font-semibold">
-                Avanti
-                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+              <button type="button" class="guide-next liquid-btn liquid-btn-primary liquid-expand liquid-expand-rev text-sm font-semibold" aria-label="Avanti">
+                <span class="liquid-expand-label">Avanti</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
               </button>
             </div>
           </div>
@@ -1393,8 +1395,9 @@
             <p class="doc-lead">
               Dimostrazione del sistema con calibrazione, test dei sensori, verdetto live e download dalla Flash.
             </p>
-            <a href="videos/demo.mp4" download="truthmeter-demo.mp4" title="Scarica il video" aria-label="Scarica il video" class="video-screen-only liquid-btn inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-slate-200 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-400">
-              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
+            <a href="videos/demo.mp4" download="truthmeter-demo.mp4" aria-label="Scarica il video" class="video-screen-only liquid-btn liquid-expand liquid-expand-sm shrink-0 font-semibold text-slate-200 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-400">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
+              <span class="liquid-expand-label">Scarica video</span>
             </a>
           </div>
           <div class="video-screen-only relative mt-5 overflow-hidden rounded-2xl bg-[#080a0e]">
@@ -1422,8 +1425,9 @@
             <div>
               <h3 class="doc-sub flex items-center gap-3" style="margin-top:0">
                 <span>Firmware</span>
-                <a href="downloads/truthmeter-mplab.zip" download="truthmeter-mplab.zip" title="Scarica MPLAB (.zip)" aria-label="Scarica MPLAB (.zip)" class="file-dl-btn liquid-btn inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-slate-200 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-400">
-                  <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
+                <a href="downloads/truthmeter-mplab.zip" download="truthmeter-mplab.zip" aria-label="Scarica MPLAB (.zip)" class="file-dl-btn liquid-btn liquid-expand liquid-expand-sm shrink-0 font-semibold text-slate-200 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-400">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
+                  <span class="liquid-expand-label">Scarica mplab.zip</span>
                 </a>
               </h3>
               <ul class="file-list">
@@ -1441,8 +1445,9 @@
             <div>
               <h3 class="doc-sub flex items-center gap-3" style="margin-top:0">
                 <span>Web app</span>
-                <a href="downloads/truthmeter-web.zip" download="truthmeter-web.zip" title="Scarica Web app (.zip)" aria-label="Scarica Web app (.zip)" class="file-dl-btn liquid-btn inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-slate-200 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-400">
-                  <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
+                <a href="downloads/truthmeter-web.zip" download="truthmeter-web.zip" aria-label="Scarica Web app (.zip)" class="file-dl-btn liquid-btn liquid-expand liquid-expand-sm shrink-0 font-semibold text-slate-200 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-400">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
+                  <span class="liquid-expand-label">Scarica webui.zip</span>
                 </a>
               </h3>
               <ul class="file-list file-list-web">
@@ -1491,13 +1496,13 @@
   </table>
 
   <div class="pointer-events-none fixed right-4 bottom-4 z-50 flex items-center gap-2.5 sm:right-6 sm:bottom-6">
-    <a href="index.html?start=1" id="start-test-fab" class="to-top liquid-btn liquid-btn-primary inline-flex h-11 items-center gap-2 rounded-full pr-5 pl-4 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-300" tabindex="-1">
-      <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5.14v14l11-7-11-7z"></path></svg>
-      Inizia il test
+    <a href="index.html?start=1" id="start-test-fab" aria-label="Inizia il test" class="to-top liquid-btn liquid-btn-primary liquid-expand text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-300" tabindex="-1">
+      <svg class="ml-0.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5.14v14l11-7-11-7z"></path></svg>
+      <span class="liquid-expand-label">Inizia il test</span>
     </a>
-    <a href="#top" id="to-top" class="to-top to-top-green inline-flex h-11 items-center gap-2 rounded-full pr-5 pl-4 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-300" tabindex="-1">
-      <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"></path><path d="m5 12 7-7 7 7"></path></svg>
-      Torna su
+    <a href="#top" id="to-top" aria-label="Torna su" class="to-top to-top-green liquid-expand text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-300" tabindex="-1">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"></path><path d="m5 12 7-7 7 7"></path></svg>
+      <span class="liquid-expand-label">Torna su</span>
     </a>
   </div>
 
