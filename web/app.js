@@ -103,6 +103,7 @@
       appDashboard: document.getElementById('app-dashboard'),
       btnStartTesting: document.getElementById('btn-start-testing'),
       btnBackStart: document.getElementById('btn-back-start'),
+      btnBackStartChevron: document.getElementById('btn-back-start-chevron'),
 
       baudSelect: document.getElementById('baud-select'),
       btnConnect: document.getElementById('btn-connect'),
@@ -377,26 +378,31 @@
       }, reducedMotion ? 0 : 400);
     });
 
+    function handleBackToStart(e) {
+      if (e && typeof e.preventDefault === 'function') {
+        e.preventDefault();
+      }
+      clearWalkthroughLaunchTimer();
+      closeWalkthrough();
+      els.appDashboard.classList.remove('dashboard-entering');
+      hideFlexEl(els.appDashboard);
+      document.body.classList.remove('dashboard-active', 'is-transitioning');
+      els.landingScreen.classList.remove('landing-leaving');
+      showFlexEl(els.landingScreen);
+      if (typeof global.scrollTo === 'function') {
+        global.scrollTo(0, 0);
+      }
+      syncHeaderScroll();
+      if (typeof global.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
+        global.dispatchEvent(new CustomEvent('truthmeter:enter-startup'));
+      }
+    }
+
     if (els.btnBackStart) {
-      els.btnBackStart.addEventListener('click', function (e) {
-        if (e && typeof e.preventDefault === 'function') {
-          e.preventDefault();
-        }
-        clearWalkthroughLaunchTimer();
-        closeWalkthrough();
-        els.appDashboard.classList.remove('dashboard-entering');
-        hideFlexEl(els.appDashboard);
-        document.body.classList.remove('dashboard-active', 'is-transitioning');
-        els.landingScreen.classList.remove('landing-leaving');
-        showFlexEl(els.landingScreen);
-        if (typeof global.scrollTo === 'function') {
-          global.scrollTo(0, 0);
-        }
-        syncHeaderScroll();
-        if (typeof global.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
-          global.dispatchEvent(new CustomEvent('truthmeter:enter-startup'));
-        }
-      });
+      els.btnBackStart.addEventListener('click', handleBackToStart);
+    }
+    if (els.btnBackStartChevron) {
+      els.btnBackStartChevron.addEventListener('click', handleBackToStart);
     }
 
     // --- Section Collapse Manager ---

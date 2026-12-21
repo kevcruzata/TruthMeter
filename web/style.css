@@ -1232,18 +1232,17 @@ canvas.is-dragging {
   cursor: grabbing !important;
 }
 
-/* tour card hierarchy: title, short rule, text, then a line above the controls */
+/* tour card hierarchy: title, dotted accent rule, text, then a dotted line above the controls */
 .walkthrough-title::after {
   content: '';
   display: block;
-  width: 40px;
-  height: 3px;
+  width: 100%;
+  height: 0;
   margin: 10px 0 12px;
-  border-radius: 999px;
-  background: #3a404b;
+  border-bottom: 2.5px dotted rgba(96, 165, 250, 0.65);
 }
 
 .walkthrough-foot {
   padding-top: 16px;
-  border-top: 1px solid rgba(148, 163, 184, 0.14);
+  border-top: 2px dotted rgba(148, 163, 184, 0.3);
 }

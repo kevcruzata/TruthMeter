@@ -98,8 +98,11 @@
     <!-- Fixed Top Header (transparent at top, blurs & shrinks top padding smoothly while scrolling) -->
     <header id="main-header" class="main-header fixed top-0 right-0 left-0 z-40">
       <div class="main-header-inner mx-auto flex w-full max-w-[1440px] items-center justify-between gap-2 px-3 sm:gap-3 sm:px-6">
-        <!-- Left: Clickable Logo + ? Help Modal Trigger -->
-        <div class="flex min-w-0 items-center text-left">
+        <!-- Left: Back to Start Chevron + Clickable Logo + ? Help Modal Trigger -->
+        <div class="flex min-w-0 items-center gap-2 text-left sm:gap-3">
+          <a id="btn-back-start-chevron" href="#landing-screen" aria-label="Torna alla schermata iniziale" title="Torna alla schermata iniziale" class="liquid-btn inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-slate-200 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400 sm:h-10 sm:w-10">
+            <svg class="h-4 w-4 sm:h-5 sm:w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
+          </a>
           <div class="relative inline-flex items-start">
             <a id="btn-back-start" href="#landing-screen" aria-label="Torna alla schermata iniziale" title="Torna alla schermata iniziale" class="inline-flex cursor-pointer items-center transition-opacity hover:opacity-90 focus-visible:outline-none">
               <img
@@ -131,8 +134,8 @@
               </svg>
             </button>
             <div class="info-tooltip info-tooltip-right space-y-1" role="tooltip">
-              <p><strong class="text-white">Scheda:</strong> Digilent Basys MX3, acquisisce i sensori e invia i dati al PC via USB.</p>
-              <p><strong class="text-white">Sensori:</strong> sensore di battito, sensore di temperatura e accelerometro integrato per il movimento della mano.</p>
+              <p>La scheda Digilent Basys MX3 acquisisce i sensori e invia i dati al PC via USB.</p>
+              <p>Usa il sensore di battito, il sensore di temperatura e l'accelerometro integrato per il movimento della mano.</p>
             </div>
           </div>
 
@@ -192,9 +195,9 @@
                 </svg>
               </button>
               <div class="info-tooltip info-tooltip-right space-y-1" role="tooltip">
-                <p><strong class="text-white">Verdetto:</strong> calcolato dalla scheda rispetto alla baseline.</p>
-                <p><strong class="text-white">Soglie:</strong> <strong>+10 BPM</strong> o <strong>-0.3 °C</strong> per 2 s indicano <em>Stress / Bugia</em>; lo <strong>Stress %</strong> ne mostra la vicinanza.</p>
-                <p><strong class="text-white">Movimento:</strong> l'accelerometro integrato sospende l'analisi se la mano si muove.</p>
+                <p>Il verdetto viene calcolato dalla scheda rispetto alla baseline.</p>
+                <p>Un aumento di <strong>+10 BPM</strong> o un calo di <strong>-0.3°C</strong> per 2s indicano <em>Stress / Bugia</em>, mentre lo <strong>Stress %</strong> mostra la vicinanza alle soglie.</p>
+                <p>L'accelerometro integrato sospende l'analisi se la mano si muove.</p>
               </div>
             </div>
           </div>
@@ -270,8 +273,8 @@
                   </svg>
                 </button>
                 <div class="info-tooltip space-y-1" role="tooltip">
-                  <p><strong class="text-white">Funzione:</strong> mostra in tempo reale l'onda del battito sul dito.</p>
-                  <p><strong class="text-white">Sensori:</strong> sensore di battito per il polso e accelerometro integrato per rilevare disturbi da movimento.</p>
+                  <p>Mostra in tempo reale l'onda del battito rilevata sul dito.</p>
+                  <p>Usa il sensore di battito per il polso e l'accelerometro integrato per rilevare disturbi da movimento.</p>
                 </div>
               </div>
             </div>
@@ -315,8 +318,8 @@
                   </svg>
                 </button>
                 <div class="info-tooltip space-y-1" role="tooltip">
-                  <p><strong class="text-white">Funzione:</strong> confronta BPM e temperatura cutanea con la baseline.</p>
-                  <p><strong class="text-white">Sensori:</strong> sensore di battito per i BPM e sensore di temperatura per la pelle (°C).</p>
+                  <p>Confronta i BPM e la temperatura cutanea con la baseline.</p>
+                  <p>Usa il sensore di battito per i BPM e il sensore di temperatura per la pelle (°C).</p>
                 </div>
               </div>
               <div class="flex flex-wrap items-center gap-1.5 text-xs font-medium text-slate-200">
@@ -365,8 +368,7 @@
                 </svg>
               </button>
               <div class="info-tooltip space-y-1" role="tooltip">
-                <p><strong class="text-white">Funzione:</strong> salva la sessione sulla scheda per scaricarla, rivederla o esportarla in CSV.</p>
-                <p><strong class="text-white">Memoria:</strong> memoria Flash integrata (4 MB) sulla scheda Basys MX3.</p>
+                <p>Salva la sessione sulla memoria Flash integrata (4MB) della Basys MX3 per scaricarla, rivederla o esportarla in CSV.</p>
               </div>
             </div>
             <span id="flash-status-badge" class="liquid-pill rounded-full px-3 py-1 text-xs font-semibold text-slate-300">Pronto</span>
@@ -425,7 +427,7 @@
             <div class="liquid-inset max-h-56 overflow-auto rounded-2xl">
               <table class="w-full border-collapse text-left text-xs">
                 <thead class="sticky top-0 z-10 bg-slate-950/85 backdrop-blur-md">
-                  <tr class="border-b border-white/10 text-slate-300">
+                  <tr class="divide-x-2 divide-dotted divide-slate-950/25 border-b-2 border-dotted border-slate-950/25 bg-blue-400 text-[#0b0d10]">
                     <th class="px-4 py-2.5 font-semibold">#</th>
                     <th class="px-4 py-2.5 font-semibold">Tempo</th>
                     <th class="px-4 py-2.5 font-semibold">ADC</th>
@@ -434,7 +436,7 @@
                     <th class="px-4 py-2.5 font-semibold">Stato</th>
                   </tr>
                 </thead>
-                <tbody id="flash-table-body" class="divide-y divide-white/5 text-slate-200">
+                <tbody id="flash-table-body" class="divide-y-2 divide-dotted divide-slate-400/20 text-slate-200 [&>tr]:divide-x-2 [&>tr]:divide-dotted [&>tr]:divide-slate-400/20">
                   <tr>
                     <td colspan="6" class="px-4 py-6 text-center text-slate-400">
                       Nessun dato scaricato. Premi <strong>Scarica</strong> per leggere i dati salvati.
@@ -578,7 +580,7 @@
     <div class="liquid-glass max-h-[88vh] w-full max-w-xl overflow-y-auto rounded-3xl p-5 shadow-2xl sm:p-6">
       <div class="mb-5 flex items-center justify-between gap-3">
         <div class="flex items-center gap-3">
-          <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-blue-500/20 text-blue-300" aria-hidden="true">
+          <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-500/20 text-blue-300" aria-hidden="true">
             <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="12" r="10"></circle>
               <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
@@ -595,87 +597,55 @@
         </button>
       </div>
 
-      <ol class="mb-5 space-y-4 text-sm leading-relaxed text-slate-200">
+      <ol class="mb-6 space-y-3.5 text-sm leading-relaxed text-slate-300">
         <li class="flex items-start gap-3">
-          <span class="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-blue-500/25 text-xs font-bold text-blue-200">1</span>
+          <span class="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white text-xs font-bold text-[#0b0d10]">1</span>
           <div>
-            <strong class="text-white">Collega il dispositivo:</strong> premi
-            <span class="mx-1 inline-flex items-center gap-1 rounded-full bg-blue-600 px-2.5 py-0.5 align-middle text-[11px] font-semibold text-white">
-              <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-                <path d="M12 2v6m0 0l3-3m-3 3L9 5M5 10h14a2 2 0 0 1 2 2v3a7 7 0 0 1-7 7h-4a7 7 0 0 1-7-7v-3a2 2 0 0 1 2-2z"></path>
-              </svg>
-              Connetti USB
-            </span>
-            con la Basys MX3 collegata, oppure prova gli scenari con
-            <span class="mx-1 inline-flex items-center gap-1 rounded-full bg-slate-800/90 px-2.5 py-0.5 align-middle text-[11px] font-semibold text-slate-100">
-              <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-                <rect x="2" y="3" width="20" height="14" rx="2"></rect>
-                <path d="M8 21h8m-4-4v4"></path>
-              </svg>
-              Simulatore
-            </span>.
+            Premi <strong class="text-white">Connetti USB</strong> con la Basys MX3 collegata, oppure usa <strong class="text-white">Simulatore</strong> per provare gli scenari senza scheda.
           </div>
         </li>
 
         <li class="flex items-start gap-3">
-          <span class="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-blue-500/25 text-xs font-bold text-blue-200">2</span>
+          <span class="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white text-xs font-bold text-[#0b0d10]">2</span>
           <div>
-            <strong class="text-white">Calibra a riposo (10 s):</strong> tieni il dito fermo sul sensore e premi
-            <span class="mx-1 inline-flex items-center rounded-full bg-blue-500 px-2.5 py-0.5 align-middle text-[11px] font-semibold text-white">Calibra</span>
-            per salvare la baseline di BPM e temperatura prima delle domande.
+            Tieni il dito fermo sul sensore e premi <strong class="text-white">Calibra</strong> (10s) per salvare la baseline di BPM e temperatura prima delle domande.
           </div>
         </li>
 
         <li class="flex items-start gap-3">
-          <span class="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-blue-500/25 text-xs font-bold text-blue-200">3</span>
+          <span class="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white text-xs font-bold text-[#0b0d10]">3</span>
           <div>
-            <strong class="text-white">Avvia o ferma il test:</strong> premi
-            <span class="mx-1 inline-flex h-6 w-6 items-center justify-center rounded-full bg-green-600 align-middle text-white" aria-hidden="true">
-              <svg class="h-3 w-3" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5.14v14l11-7-11-7z"></path></svg>
-            </span>
-            nel dock per iniziare; diventa
-            <span class="mx-1 inline-flex h-6 w-6 items-center justify-center rounded-full bg-red-600 align-middle text-white" aria-hidden="true">
-              <svg class="h-2.5 w-2.5" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"></rect></svg>
-            </span>
-            per fermare subito, mentre
-            <span class="mx-1 inline-flex h-6 w-6 items-center justify-center rounded-full bg-slate-800/90 align-middle text-slate-100" aria-hidden="true">
-              <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
-            </span>
-            azzera tutta la sessione.
+            Premi <strong class="text-white">Avvia</strong> nel dock per iniziare il test e <strong class="text-white">Stop</strong> per fermare. Il pulsante <strong class="text-white">Riavvia</strong> azzera tutta la sessione.
           </div>
         </li>
 
         <li class="flex items-start gap-3">
-          <span class="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-blue-500/25 text-xs font-bold text-blue-200">4</span>
+          <span class="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white text-xs font-bold text-[#0b0d10]">4</span>
           <div>
-            <strong class="text-white">Segna ogni domanda:</strong> premi
-            <span class="mx-1 inline-flex items-center rounded-full bg-amber-500 px-2.5 py-0.5 align-middle text-[11px] font-semibold text-white">Segna Domanda</span>
-            mentre parli per aggiungere i riferimenti <code class="font-mono text-amber-300">D1, D2...</code> sui grafici e osservare lo Stress % nella card Stato.
+            Premi <strong class="text-white">Segna Domanda</strong> mentre parli per aggiungere i riferimenti <strong class="text-white">D1, D2...</strong> sui grafici e osservare lo Stress % nella card Stato.
           </div>
         </li>
 
         <li class="flex items-start gap-3">
-          <span class="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-blue-500/25 text-xs font-bold text-blue-200">5</span>
+          <span class="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white text-xs font-bold text-[#0b0d10]">5</span>
           <div>
-            <strong class="text-white">Rivedi ed esporta CSV:</strong> clicca un punto sui grafici per vedere il valore esatto; apri <strong class="text-white">Salvataggio</strong> e usa
-            <span class="mx-1 inline-flex h-6 w-6 items-center justify-center rounded-full bg-slate-800/90 align-middle text-slate-100" aria-hidden="true">
-              <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-            </span>
-            Scarica,
-            <span class="mx-1 inline-flex h-6 w-6 items-center justify-center rounded-full bg-slate-800/90 align-middle text-slate-100" aria-hidden="true">
-              <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path></svg>
-            </span>
-            Cancella o <span class="mx-1 inline-flex items-center rounded-full bg-slate-800/90 px-2.5 py-0.5 align-middle text-[11px] font-semibold text-slate-100">Esporta CSV</span>.
+            Clicca un punto sui grafici per leggere il valore esatto. Apri <strong class="text-white">Salvataggio</strong> e usa <strong class="text-white">Scarica</strong>, <strong class="text-white">Cancella</strong> o <strong class="text-white">Esporta CSV</strong>.
           </div>
         </li>
       </ol>
 
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <button id="btn-help-tour" type="button" class="liquid-btn rounded-full px-4 py-2 text-xs font-semibold text-slate-200">Rivedi tour</button>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-help-tour" type="button" class="liquid-btn rounded-full px-4 py-2 text-xs font-semibold text-slate-200">Rivedi tour</button>
+          <a href="docs.html" class="liquid-btn inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold text-slate-200 hover:text-white">
+            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"></path></svg>
+            Documentazione
+          </a>
+        </div>
         <button id="btn-help-close" type="button" class="liquid-btn liquid-btn-primary rounded-full px-5 py-2 text-sm font-semibold">Ho capito</button>
       </div>
 
-      <div class="mt-5 border-t border-white/10 pt-3 text-center text-xs leading-relaxed text-slate-300/85">
+      <div class="mt-5 border-t-2 border-dotted border-blue-400/55 pt-3 text-center text-xs leading-relaxed text-slate-300/85">
         <p class="font-semibold text-white">Progetto in ProMC 2026-2027</p>
         <p>Voltjan Dollamaja | Kevin Cruzata | Natalia Cvetkov</p>
         <p class="text-[11px] text-slate-400">Studenti I2A | SUPSI-DTI</p>
